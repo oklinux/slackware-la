@@ -1,0 +1,402 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
+// 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
+// 用户要求长期停在 0.x，不升 1.0。
+const Version = "0.5"
+const Revision = 40 // 每次改动代码 +1
+
+// ---------- 配置 ----------
+
+type Config struct {
+	Root string
+
+	PkgGroups    []string
+	MaxPasses    int
+	PkgTimeout   int // 秒，0 = 不限
+	BootTimeout  int // 秒，bootstrap 阶段专用；0 = 沿用 PkgTimeout
+	ArchOverride string
+	PkgArch      string
+	Jobs         int
+	X11Stages    []string
+
+	Src       string
+	Out       string
+	Work      string
+	LogFile   string
+	StateFile string
+	ArtDir    string
+	DepDB     string
+
+	SyncOnly bool
+	ListOnly bool
+	Reset    bool
+	OrderRun bool // --order：只重算依赖树
+	DepRun   bool // --deps：只导出依赖表
+	NoLock    bool // 跳过 flock，只读操作可用
+	ShowDB   bool // --db：打印统计
+	ImportLegacy bool // --import：把历史数据导进依赖库
+	Bootstrap    bool // --bootstrap：自举工具链并产出初始化镜像
+	MkImage     bool // --mkimage：从官方包仓库造 rootfs 并导入成镜像
+	AMI         bool // --AMI：造镜像 → 自举工具链 → 全量构建，一条命令跑完
+	FullImage   bool // --full：六组全量造镜像（rsync）
+	Minimal     bool // --minimal：只取白名单里的核心包
+	ForceRebuild bool // --force：--mkimage 时删旧 rootfs 重来
+	PkgMirror   string // 官方二进制包仓库（造镜像用）
+
+	OnlyGroup string
+	OnlyPkg   string
+
+	SkipPkgs map[string]bool
+
+	StageBuild bool
+	DoInstall  bool
+	DoChroot   bool
+	DoDocker   bool
+
+	DockerImage string
+	Proxy       string
+	NoProxy     string
+	DockerPriv  bool
+	DoTC        bool
+
+	Sysroot   string
+	RsyncBase string
+
+	dockerImageSet bool // build.conf 是否显式指定了 DOCKER_IMAGE
+}
+
+// 与 compile.sh 的行为一致：KEY=VALUE，允许 # 注释、单双引号、${VAR:-default}
+func loadBuildConf(path string, c *Config) {
+	f, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		i := strings.Index(line, "=")
+		if i <= 0 {
+			continue
+		}
+		k := strings.TrimSpace(line[:i])
+		v := strings.TrimSpace(line[i+1:])
+		// 去掉包裹引号
+		if len(v) >= 2 && (v[0] == '"' && v[len(v)-1] == '"' || v[0] == '\'' && v[len(v)-1] == '\'') {
+			v = v[1 : len(v)-1]
+		}
+		switch k {
+		case "RSYNC_BASE":
+			c.RsyncBase = v
+		case "PKG_GROUPS":
+			c.PkgGroups = strings.Fields(v)
+		case "SYSROOT":
+			c.Sysroot = v
+		case "PKG_MIRROR":
+			c.PkgMirror = v
+		case "DOCKER_IMAGE":
+			c.DockerImage = v
+			c.dockerImageSet = true
+		case "JOBS":
+			if n, err := strconv.Atoi(v); err == nil && n > 0 {
+				c.Jobs = n
+			}
+		case "PROXY":
+			c.Proxy = v
+		case "ARCH_OVERRIDE":
+			c.ArchOverride = v
+		case "PKG_ARCH":
+			c.PkgArch = v
+		case "PKG_TIMEOUT":
+			if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+				c.PkgTimeout = n
+			}
+		case "BOOT_TIMEOUT":
+			if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+				c.BootTimeout = n
+			}
+		}
+	}
+}
+
+func defaultConfig(root string) *Config {
+	c := &Config{
+		Root:         root,
+		MaxPasses:    6,
+		PkgTimeout:   1800,
+		BootTimeout:  7200,
+		ArchOverride: "loongarch64",
+		PkgArch:      "loong64",
+		Jobs:         runtime.NumCPU(),
+		X11Stages:    strings.Fields("proto data util xcb lib app doc xserver driver font"),
+		StageBuild:   true,
+		DockerImage:  "sai-build:loong64",
+		Proxy:        "http://47.236.139.20:9880",
+		NoProxy:      "localhost,127.0.0.1,10.0.0.0/8,mirrors.nju.edu.cn,127.0.0.0/8",
+		DockerPriv:   true,
+		DoTC:         true,
+		SkipPkgs: map[string]bool{
+			"aaa_libraries": true, "aaa_elflibs": true, "devs": true, "kernel-firmware": true,
+		},
+	}
+	c.Src = filepath.Join(root, "upstream", "source")
+	c.Out = filepath.Join(root, "out", "packages")
+	c.Work = filepath.Join(root, "work")
+	c.LogFile = filepath.Join(root, "log", "compile.log")
+	c.StateFile = filepath.Join(root, "out", ".state")
+	c.ArtDir = filepath.Join(root, "out", ".artifacts")
+	c.DepDB = filepath.Join(root, "out", "deps.db")
+	loadBuildConf(filepath.Join(root, "build.conf"), c)
+	if c.PkgMirror == "" {
+		c.PkgMirror = "rsync://mirrors.nju.edu.cn/slackwareloong/slackwareloong64-current"
+	}
+	if len(c.PkgGroups) == 0 {
+		c.PkgGroups = strings.Fields("a ap d e f k l n t tcl x xap")
+	}
+	// 自举产出的初始化镜像优先级高于内置默认值，低于 build.conf 显式配置
+	if !c.dockerImageSet {
+		if b, err := os.ReadFile(filepath.Join(root, "out", "bootstrap.image")); err == nil {
+			if img := strings.TrimSpace(string(b)); img != "" {
+				c.DockerImage = img
+			}
+		}
+	}
+	return c
+}
+
+// ---------- 日志 ----------
+
+type Logger struct {
+	mu  sync.Mutex
+	path string
+}
+
+func newLogger(path string) *Logger {
+	os.MkdirAll(filepath.Dir(path), 0o755)
+	return &Logger{path: path}
+}
+
+func (l *Logger) write(level, format string, a ...any) {
+	msg := fmt.Sprintf(format, a...)
+	line := fmt.Sprintf("%s [%-6s] %s\n", time.Now().Format("2006-01-02 15:04:05"), level, msg)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	os.Stdout.WriteString(line)
+	if f, err := os.OpenFile(l.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
+		f.WriteString(line)
+		f.Close()
+	}
+}
+
+func (l *Logger) Info(f string, a ...any)   { l.write("info", f, a...) }
+func (l *Logger) Warn(f string, a ...any)   { l.write("warn", f, a...) }
+func (l *Logger) Err(f string, a ...any)    { l.write("ERR", f, a...) }
+func (l *Logger) Pkg(f string, a ...any)    { l.write("pkg", f, a...) }
+func (l *Logger) Sync(f string, a ...any)   { l.write("sync", f, a...) }
+func (l *Logger) Skip(f string, a ...any)   { l.write("skip", f, a...) }
+func (l *Logger) Tc(f string, a ...any)     { l.write("tc", f, a...) }
+func (l *Logger) Hook(f string, a ...any)   { l.write("hook", f, a...) }
+func (l *Logger) Pass(f string, a ...any)   { l.write("pass", f, a...) }
+func (l *Logger) Build(f string, a ...any)  { l.write("build", f, a...) }
+func (l *Logger) Deps(f string, a ...any)   { l.write("deps", f, a...) }
+func (l *Logger) Result(name, st string, rc int) {
+	l.write("RESULT", "%s %s rc=%d", pad(name, 18), pad(st, 4), rc)
+}
+
+func pad(s string, n int) string {
+	for len(s) < n {
+		s += " "
+	}
+	return s
+}
+
+// ---------- 状态 ----------
+
+type State struct {
+	mu sync.Mutex
+	m  map[string]string
+	c  *Config
+}
+
+func loadState(c *Config) *State {
+	s := &State{m: map[string]string{}, c: c}
+	f, err := os.Open(c.StateFile)
+	if err != nil {
+		return s
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		p := strings.Fields(sc.Text())
+		if len(p) >= 2 {
+			s.m[p[0]] = p[1]
+		}
+	}
+	return s
+}
+
+func (s *State) Get(pkg string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.m[pkg]
+}
+
+func (s *State) Set(pkg, v string) {
+	s.mu.Lock()
+	s.m[pkg] = v
+	s.mu.Unlock()
+	s.Save()
+}
+
+func (s *State) Snapshot() map[string]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make(map[string]string, len(s.m))
+	for k, v := range s.m {
+		out[k] = v
+	}
+	return out
+}
+
+func (s *State) Save() {
+	s.mu.Lock()
+	keys := make([]string, 0, len(s.m))
+	for k := range s.m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	for _, k := range keys {
+		fmt.Fprintf(&b, "%s %s\n", k, s.m[k])
+	}
+	s.mu.Unlock()
+	os.MkdirAll(filepath.Dir(s.c.StateFile), 0o755)
+	os.WriteFile(s.c.StateFile, []byte(b.String()), 0o644)
+}
+
+// ---------- 文件锁（flock）----------
+
+func acquireLock(path string) (*os.File, bool) {
+	os.MkdirAll(filepath.Dir(path), 0o755)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o644)
+	if err != nil {
+		return nil, false
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		f.Close()
+		return nil, false
+	}
+	return f, true
+}
+
+// ---------- 命令执行 ----------
+
+type Runner struct {
+	cfg *Config
+	log *Logger
+	env []string
+}
+
+func (r *Runner) Run(name string, args ...string) (string, error) {
+	cmd := exec.Command(name, args...)
+	if r.env != nil {
+		cmd.Env = append(os.Environ(), r.env...)
+	}
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// 把输出直接追加到日志文件
+func (r *Runner) RunTo(file, name string, args ...string) error {
+	cmd := exec.Command(name, args...)
+	cmd.Env = append(os.Environ(), r.env...)
+	f, err := os.OpenFile(file, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	cmd.Stdout = f
+	cmd.Stderr = f
+	return cmd.Run()
+}
+
+func exists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
+}
+
+func isDir(p string) bool {
+	st, err := os.Stat(p)
+	return err == nil && st.IsDir()
+}
+
+// 目录下的包目录（含 *.SlackBuild）
+func listPkgDirs(dir string) []string {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range ents {
+		if !e.IsDir() {
+			continue
+		}
+		p := filepath.Join(dir, e.Name())
+		if hasSlackBuild(p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func hasSlackBuild(dir string) bool {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return false
+	}
+	for _, e := range ents {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".SlackBuild") {
+			return true
+		}
+	}
+	return false
+}
+
+func findSlackBuild(dir string) string {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return ""
+	}
+	for _, e := range ents {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".SlackBuild") {
+			return filepath.Join(dir, e.Name())
+		}
+	}
+	return ""
+}
+
+func mkdirp(p string) { os.MkdirAll(p, 0o755) }
+
+func copyTree(src, dst string) error {
+	// cp -a 语义：用系统 cp 保证权限/符号链接一致
+	cmd := exec.Command("cp", "-a", src+"/.", dst)
+	return cmd.Run()
+}

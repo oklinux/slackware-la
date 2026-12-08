@@ -1,0 +1,15 @@
+#!/bin/sh
+# rc.sai —— SAI 钩子，由 sai-build 投放到 initramfs 的 /sbin/rc.sai
+# inittab 里 ::sysinit 指向本脚本，本脚本跑完 SAI 再交回官方 rc.S。
+# 顺序必须早于 rc.S 里的假登录 read，否则无头机器会卡在等回车。
+
+if [ -x /sbin/sai ]; then
+    /sbin/sai
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+        echo "sai: exit $rc, fallback to stock setup in 5s"
+        sleep 5
+    fi
+fi
+
+exec /bin/sh /etc/rc.d/rc.S

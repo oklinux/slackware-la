@@ -1,0 +1,14 @@
+[Unit]
+Description=SAI Slackware loongarch 安装器构建流水线
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sai-build
+ExecStart=/opt/sai-build/build.sh
+StandardOutput=append:/var/log/sai-build/run.log
+StandardError=append:/var/log/sai-build/err.log
+TimeoutStartSec=0
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,9 @@
+--- a/etc/inittab
++++ b/etc/inittab
+@@ -2,5 +2,5 @@
+ # Boot-time system configuration/initialization script.
+ # This is run first except when booting in single-user mode.
+-::sysinit:/etc/rc.d/rc.S
++::sysinit:/sbin/rc.sai
+ 
+ # Login /bin/sh invocations on selected ttys.

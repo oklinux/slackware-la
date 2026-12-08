@@ -1,0 +1,11 @@
+[Unit]
+Description=每日跟随上游检查并构建 SAI
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=30min
+Persistent=true
+Unit=sai-build.service
+
+[Install]
+WantedBy=timers.target

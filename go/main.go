@@ -1,0 +1,305 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
+
+  ./sab                     全量编译（多轮，按依赖树排序）
+  ./sab --sync              只同步源码树
+  ./sab --list              列出将编译的包
+  ./sab --group a           只编某个组
+  ./sab --only bash         只编指定包
+  ./sab --install           编完装进沙箱
+  ./sab --chroot            在 SYSROOT 里编
+  ./sab --docker            在 Docker 容器里编
+  ./sab --reset             清空状态与产物
+  ./sab --deps              解析依赖并重建依赖树
+  ./sab --order             只重算构建顺序
+  ./sab --AMI               一条命令：造镜像 → 自举工具链 → 全量构建
+  ./sab --mkimage [--full|--minimal]  造基础镜像，默认取本机工具链（零下载）
+  ./sab --bootstrap         自举：建 seed 镜像 → 容器内重编工具链 → 初始化镜像
+  ./sab --import            把 .state 与 deps.tsv 导入依赖库
+  ./sab --db                打印依赖库统计
+  ./sab --no-skip           不跳过提取型包
+  ./sab --no-stage-build    x11 不分阶段
+  ./sab --no-priv           容器不用 --privileged
+  ./sab --no-tc             不修补工具链
+  ./sab --selftest          自检
+  ./sab --version           版本
+  ./sab --root DIR          指定编译根目录
+
+退出码：0 全绿；20 仍有失败（看 out/FAILED.txt）`
+
+func main() {
+	root := ""
+	args := os.Args[1:]
+	// 先抓 --root，其余照常解析
+	var rest []string
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--root" && i+1 < len(args) {
+			root = args[i+1]
+			i++
+			continue
+		}
+		rest = append(rest, args[i])
+	}
+	if root == "" {
+		wd, _ := os.Getwd()
+		root = wd
+	}
+	abs, _ := filepath.Abs(root)
+	cfg := defaultConfig(abs)
+
+	if len(rest) > 0 && rest[0] == "--selftest" {
+		os.Exit(selftest())
+	}
+	if len(rest) > 0 && (rest[0] == "--version" || rest[0] == "-v") {
+		fmt.Printf("SAB %s.%d\n", Version, Revision)
+		os.Exit(0)
+	}
+	for i := 0; i < len(rest); i++ {
+		switch rest[i] {
+		case "--sync":
+			cfg.SyncOnly = true
+		case "--list":
+			cfg.ListOnly = true
+		case "--reset":
+			cfg.Reset = true
+		case "--deps":
+			cfg.DepRun = true
+		case "--order":
+			cfg.OrderRun = true
+		case "--AMI", "--ami":
+			cfg.AMI = true
+		case "--mkimage":
+			cfg.MkImage = true
+		case "--full":
+			cfg.FullImage = true
+		case "--minimal":
+			cfg.Minimal = true
+		case "--force":
+			cfg.ForceRebuild = true
+		case "--bootstrap":
+			cfg.Bootstrap = true
+		case "--import":
+			cfg.ImportLegacy = true
+		case "--nolock":
+			cfg.NoLock = true
+		case "--db":
+			cfg.ShowDB = true
+		case "--install":
+			cfg.DoInstall = true
+		case "--chroot":
+			cfg.DoChroot, cfg.DoInstall = true, true
+		case "--docker":
+			cfg.DoDocker, cfg.DoInstall = true, true
+		case "--no-skip":
+			cfg.SkipPkgs = map[string]bool{}
+		case "--no-stage-build":
+			cfg.StageBuild = false
+		case "--no-priv":
+			cfg.DockerPriv = false
+		case "--no-tc":
+			cfg.DoTC = false
+		case "--group":
+			if i+1 < len(rest) {
+				cfg.OnlyGroup = rest[i+1]
+				i++
+			}
+		case "--only":
+			if i+1 < len(rest) {
+				cfg.OnlyPkg = rest[i+1]
+				i++
+			}
+		case "-h", "--help":
+			fmt.Println(usage)
+			os.Exit(0)
+		default:
+			fmt.Fprintf(os.Stderr, "未知参数：%s\n", rest[i])
+			os.Exit(2)
+		}
+	}
+
+	if cfg.OnlyGroup == "all" {
+		cfg.OnlyGroup = ""
+	}
+	if cfg.OnlyGroup != "" {
+		cfg.PkgGroups = strings.Fields(cfg.OnlyGroup)
+	}
+
+	mkdirp(filepath.Join(cfg.Root, "log", "pkg"))
+	mkdirp(cfg.Out)
+	mkdirp(filepath.Join(cfg.Work, "tmp"))
+	mkdirp(cfg.Src)
+
+	log := newLogger(cfg.LogFile)
+
+	db, err := openDepDB(cfg.DepDB)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "打开依赖库失败：%v\n", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	app := &App{cfg: cfg, log: log, st: loadState(cfg), sbx: newSandbox(cfg, log), db: db}
+
+	// 只读命令不需要锁
+	switch {
+	case cfg.ShowDB:
+		db.PrintStats()
+		os.Exit(0)
+	case cfg.DepRun, cfg.OrderRun, cfg.ImportLegacy:
+		if cfg.ImportLegacy {
+			np, nd, err := db.ImportLegacy(cfg.Root)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "导入失败：%v\n", err)
+				os.Exit(1)
+			}
+			log.Deps("导入历史数据：包 %d 个，依赖边 %d 条", np, nd)
+		}
+		app.rebuildOrder()
+		db.PrintStats()
+		os.Exit(0)
+	}
+
+	// --nolock：造镜像/查库这种只读动作不该被正在跑的自举挡住
+	if cfg.NoLock {
+		log.Info("跳过文件锁（--nolock）")
+	} else {
+		lock, ok := acquireLock(filepath.Join(cfg.Root, "log", ".compile.lock"))
+		if !ok {
+			log.Info("已有编译实例在跑，退出")
+			os.Exit(0)
+		}
+		defer lock.Close()
+	}
+
+	if cfg.Reset {
+		log.Info("清空状态与产物")
+		os.Remove(cfg.StateFile)
+		os.RemoveAll(cfg.Out)
+		os.RemoveAll(filepath.Join(cfg.Work, "pkg"))
+		os.RemoveAll(cfg.ArtDir)
+		// WAL 模式：只删主库会从 -wal 恢复旧数据，三个文件一起清
+		os.Remove(cfg.DepDB)
+		os.Remove(cfg.DepDB + "-wal")
+		os.Remove(cfg.DepDB + "-shm")
+		mkdirp(cfg.Out)
+		mkdirp(filepath.Join(cfg.Work, "pkg"))
+	}
+
+	if cfg.SyncOnly {
+		if err := app.syncTree(); err != nil {
+			log.Result("sync", "FAIL", 20)
+			os.Exit(20)
+		}
+		log.Result("sync", "OK", 0)
+		os.Exit(0)
+	}
+
+	if cfg.ListOnly {
+		for _, p := range app.scanPackages() {
+			fmt.Printf("%s/%s\n", p.Group, p.Name)
+		}
+		os.Exit(0)
+	}
+
+	// 一条命令走完三步：本机工具链造镜像 → 容器内自举工具链 → 用新工具链全量构建
+	if cfg.AMI {
+		if rc := app.mkImageFromHost(); rc != 0 {
+			log.Err("第一步失败：造镜像")
+			os.Exit(rc)
+		}
+		if rc := app.bootstrap(); rc != 0 {
+			log.Err("第二步失败：自举工具链")
+			os.Exit(rc)
+		}
+		if b, err := os.ReadFile(filepath.Join(cfg.Root, "out", "bootstrap.image")); err == nil {
+			if img := strings.TrimSpace(string(b)); img != "" {
+				log.Info("切换构建镜像：%s → %s", cfg.DockerImage, img)
+				cfg.DockerImage = img
+			}
+		}
+		cfg.DoDocker, cfg.DoInstall = true, true
+		log.Build("第三步：用自举出的工具链全量构建")
+	}
+
+	// 第二步：容器内自举工具链。之前重构时把这段分支删掉了，
+	// --bootstrap 会直接掉进全量构建，报"按依赖树排序 1144 个包"
+	if cfg.Bootstrap {
+		os.Exit(app.bootstrap())
+	}
+
+	// 造镜像与自举都不碰源码树，放在缺失组检查之前，省掉那六分钟 rsync
+	if !cfg.AMI && cfg.MkImage {
+		switch {
+		case cfg.Minimal:
+			os.Exit(app.mkMinImage())
+		case cfg.FullImage:
+			os.Exit(app.mkImage())
+		default:
+			os.Exit(app.mkImageFromHost())
+		}
+	}
+
+	// 编译前补齐缺失的组：直接编译会静默跳过没有源码的组
+	missing := false
+	for _, g := range cfg.PkgGroups {
+		d := filepath.Join(cfg.Src, g)
+		if !isDir(d) || len(listPkgDirs(d)) == 0 {
+			missing = true
+			log.Sync("组未同步：%s", g)
+		}
+	}
+	if missing {
+		log.Sync("开始同步缺失分组")
+		if err := app.syncTree(); err != nil {
+			log.Err("同步失败，编译中止")
+			os.Exit(20)
+		}
+	}
+
+	if !hasAnySlackBuild(cfg.Src) {
+		log.Err("源码树为空，先跑 ./sab --sync")
+		os.Exit(20)
+	}
+
+	// 沙箱
+	switch {
+	case cfg.DoDocker:
+		if err := app.sbx.dockerPrepare(); err != nil {
+			log.Err("%v", err)
+			os.Exit(1)
+		}
+		defer app.sbx.dockerRelease()
+		app.sbx.toolchainUpgrade()
+	case cfg.DoChroot:
+		if err := app.sbx.chrootPrepare(); err != nil {
+			log.Err("%v", err)
+			os.Exit(1)
+		}
+		defer app.sbx.chrootRelease()
+	}
+
+	os.Exit(app.buildAll())
+}
+
+func hasAnySlackBuild(root string) bool {
+	found := false
+	filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
+		if err != nil {
+			return nil
+		}
+		if !info.IsDir() && strings.HasSuffix(p, ".SlackBuild") {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
+}

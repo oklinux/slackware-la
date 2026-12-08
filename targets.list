@@ -1,0 +1,15 @@
+# kind  name      path（相对各自根目录）
+#   src  = 官方 source 树（${MIRROR_OFFICIAL}）
+#   bin  = loong 二进制安装树（${MIRROR_LOONG}）
+# 顺序无关，name 同时作为 upstream/<name>/ 与 patches/<name>/ 的目录名。
+
+# 基线：官方 initrd 产物，解包后打补丁再重打包
+bin  initrd      isolinux/initrd.img
+
+# 参照：initrd 骨架源码，inittab 与 rc.S 的原始文本在这里，用于核对补丁与生成新补丁
+src  skeleton    installer/sources/initrd/skeleton_initrd.tar.gz
+
+# 随镜像发布的引导件
+bin  vmlinuz     kernels/generic/vmlinuz
+bin  efi-boot    EFI/BOOT/BOOTLOONGARCH64.EFI
+bin  grub-cfg    EFI/BOOT/grub.cfg
