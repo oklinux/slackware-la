@@ -30,3 +30,6 @@
 *.exe
 *.out
 *.app
+SAI/sai
+SAB/sab
+SAB/sab-loong64
