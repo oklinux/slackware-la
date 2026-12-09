@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 58 // 每次改动代码 +1
+const Revision = 70 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -68,6 +68,8 @@ type Config struct {
 	DoInstall  bool
 	DoChroot   bool
 	DoDocker   bool
+	// ChReboot：不用 docker，用 chroot 自建 rootfs 换根自举（思路来自 oktools/f21sys）
+	ChReboot bool
 
 	DockerImage string
 	Proxy       string

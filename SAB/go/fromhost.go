@@ -60,6 +60,10 @@ var hostLibPatterns = []string{
 	"libsframe.so*", "libdebuginfod.so*", "libipt.so*", "libzstd.so*",
 	"libxml2.so*", "libjansson.so*", "libjson-c.so*", "libgssapi_krb5.so*", "libkrb5.so*", "libk5crypto.so*",
 	"libpython3*.so*",
+	// gettext：libstdc++/gcc 的 po 目录要用 msgfmt，msgfmt 动态链 libgettextsrc，
+	// 只带 /usr/bin/msgfmt 不带库就会 Error 127 把 stage1 判死
+	"libgettextsrc-*.so*", "libgettextlib-*.so*", "libgettextpo*.so*",
+	"libasprintf*.so*", "libunistring.so*",
 	// rust：rustc 与 cargo 都动态链 librustc_driver，后者带私有 LLVM
 	"librustc_driver-*.so*", "libLLVM*.so*", "libstd-*.so*",
 	"ld-linux-loongarch64-linux-gnu.so*", "libc.so*", "libm.so*", "libdl.so*",
@@ -95,6 +99,8 @@ func (a *App) mkImageFromHost() int {
 		"lib/firmware", "lib/modules", "lib/udev", "tmp/*",
 		"etc/ssh", "etc/shadow", "etc/shadow-", "etc/gshadow", "etc/gshadow-",
 		"etc/ssl/private", "etc/passwd-", "etc/group-",
+		// ccache 是宿主缓存包装，容器里没有它的库就报 127，sqlite configure 会判编译器不可用
+		"usr/bin/ccache",
 	} {
 		args = append(args, "--exclude="+e)
 	}
@@ -161,7 +167,10 @@ func (a *App) buildHostList() ([]string, int) {
 
 	// 目录：整个带走
 	for _, d := range []string{
-		"bin", "sbin", "etc", "lib", "lib64",
+		// usr/bin、usr/sbin 整个带走：逐文件白名单漏过 cmp、ccache 这类
+		// 编译期随手调用的小工具，gcc 的 s-tm-texi 一步就靠 cmp
+		"bin", "sbin", "usr/bin", "usr/sbin",
+		"etc", "lib", "lib64",
 		"usr/lib64/gcc", "usr/lib64/gconv", "usr/lib64/ldscripts",
 		"tmp", "usr/libexec/gcc", "usr/share/aclocal", "usr/share/pkgconfig", "usr/share/libtool",
 		// 工具数据：只有二进制没有数据，工具一跑就 "cannot open"。

@@ -17,6 +17,7 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --install           编完装进沙箱
   ./sab --chroot            在 SYSROOT 里编
   ./sab --docker            在 Docker 容器里编
+  ./sab --chreboot          chroot 换根自举（自建 rootfs，不用 docker）
   ./sab --reset             清空状态与产物
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
@@ -96,6 +97,9 @@ func main() {
 			cfg.DoInstall = true
 		case "--chroot":
 			cfg.DoChroot, cfg.DoInstall = true, true
+		case "--chreboot":
+			// chroot 换根自举：自建 rootfs，全程在根里编，装完 glibc 换根
+			cfg.ChReboot, cfg.Bootstrap = true, true
 		case "--docker":
 			cfg.DoDocker, cfg.DoInstall = true, true
 		case "--no-skip":
@@ -123,6 +127,12 @@ func main() {
 			fmt.Fprintf(os.Stderr, "未知参数：%s\n", rest[i])
 			os.Exit(2)
 		}
+	}
+
+	// docker 已从 g3 卸掉：--bootstrap 默认走 chreboot（chroot 造根换根），
+	// 只有显式 --docker 才走容器路线
+	if cfg.Bootstrap && !cfg.DoDocker {
+		cfg.ChReboot = true
 	}
 
 	if cfg.OnlyGroup == "all" {
@@ -232,6 +242,9 @@ func main() {
 	// 第二步：容器内自举工具链。之前重构时把这段分支删掉了，
 	// --bootstrap 会直接掉进全量构建，报"按依赖树排序 1144 个包"
 	if cfg.Bootstrap {
+		if cfg.ChReboot {
+			os.Exit(app.bootstrapChroot())
+		}
 		os.Exit(app.bootstrap())
 	}
 

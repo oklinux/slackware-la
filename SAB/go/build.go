@@ -178,11 +178,14 @@ func (a *App) installPkgOne(one, logf string) error {
 		return nil
 	}
 	if isGlibcCore(one) {
-		if a.sbx.cid == "" {
-			a.log.Warn("%s 非容器模式，跳过（自举靠容器换根）", one)
-			return nil
+		if a.sbx.cid != "" {
+			return a.installGlibcRaw(one, logf)
 		}
-		return a.installGlibcRaw(one, logf)
+		if c.DoChroot && c.Sysroot != "" {
+			return a.installGlibcRawChroot(one, logf)
+		}
+		a.log.Warn("%s 既没容器也没 chroot 根，跳过", one)
+		return nil
 	}
 	switch {
 	case a.sbx.cid != "":
@@ -242,6 +245,33 @@ func (a *App) installGlibcRaw(one, logf string) error {
 	cmd = exec.Command("docker", "exec", cid, "sh", "-c",
 		"mkdir -p /var/log/packages && echo 'PACKAGE NAME:  "+base+"' > /var/log/packages/"+base)
 	if err := runToLog(cmd, logf); err != nil {
+		return fmt.Errorf("写包记录 %s 失败：%v", base, err)
+	}
+	return nil
+}
+
+// installGlibcRawChroot：chroot 模式下的 glibc 换根。
+// tar 进程在宿主跑（宿主 loader 还有效），只往 rootfs 写文件，不触发根内任何 exec，
+// 写完再用根里自己的 loader 起 /bin/sh 验证——这就是换根。
+func (a *App) installGlibcRawChroot(one, logf string) error {
+	root := a.cfg.Sysroot
+	cmd := exec.Command("tar", "-xJf", filepath.Join(a.cfg.Out, one), "-C", root)
+	if err := runToLog(cmd, logf); err != nil {
+		return fmt.Errorf("解包 %s 到 %s 失败：%v", one, root, err)
+	}
+	full := exec.Command("chroot", root, chrootLoader,
+		"--library-path", "/lib64:/usr/lib64", "/bin/sh", "-c", "echo LOADER_OK")
+	if err := runToLog(full, logf); err != nil {
+		return fmt.Errorf("新 loader 无法执行 /bin/sh：%v", err)
+	}
+	exec.Command("chroot", root, chrootLoader,
+		"--library-path", "/lib64:/usr/lib64", "/sbin/ldconfig").Run()
+	base := strings.TrimSuffix(filepath.Base(one), ".txz")
+	pdir := filepath.Join(root, "var", "log", "packages")
+	if err := os.MkdirAll(pdir, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(pdir, base), []byte("PACKAGE NAME:  "+base+"\n"), 0o644); err != nil {
 		return fmt.Errorf("写包记录 %s 失败：%v", base, err)
 	}
 	return nil
@@ -935,7 +965,9 @@ var bootstrapChain = []string{
 	"bison", "lzip", "texinfo", "glibc", "gcc",
 	"zlib", "bzip2", "xz",
 	"expat", "gdbm", "ncurses", "readline", "libffi", "openssl",
-	"tcl", "sqlite", "python3",
+	"tcl", "icu4c", // sqlite 的 --enable-icu 要 unicode/utypes.h，链里补源码
+	"sqlite", "python3",
+	"python-setuptools", // meson 的 setup.py 要 setuptools
 	"meson",
 }
 
@@ -993,7 +1025,20 @@ func (a *App) bootstrap() int {
 		a.log.Warn("失败现场已写入 %s，容器保留（翻完再删）", f)
 	}
 
-	a.sbx.toolchainUpgrade()
+
+	// seedCutoff：第二次 gcc 的下标。链前半段可以补宿主物，之后不行。
+	seedCutoff := len(bootstrapChain)
+	gccSeen := 0
+	for i, n := range bootstrapChain {
+		if n == "gcc" {
+			gccSeen++
+			if gccSeen == 2 {
+				seedCutoff = i
+			}
+		}
+	}
+
+		a.sbx.toolchainUpgrade()
 
 	// 1. 把当前容器（来自本机 rootfs）固化成 seed 镜像
 	seed := "sab-seed:" + c.PkgArch
@@ -1108,7 +1153,7 @@ func (a *App) bootstrap() int {
 			return 1
 		}
 		// 重复项（gcc 两遍）不能吃上一次的产物：第二遍必须链新 glibc 重编
-		if seen[name] > 1 {
+		if seen[name] > 1 || mustRebuildInChain(name) {
 			a.log.Build("[%d/%d] %s 第 %d 次，强制重编（不吃上一遍的产物）", i+1, len(bootstrapChain), name, seen[name])
 			if rc := a.buildOne(p); rc != 0 {
 				a.log.Err("自举失败于 %s（第 %d 次，rc=%d）", name, seen[name], rc)
@@ -1150,20 +1195,26 @@ func (a *App) bootstrap() int {
 			continue
 		}
 		a.log.Build("[%d/%d] 容器内编译工具链：%s/%s", i+1, len(bootstrapChain), p.Group, name)
-		if err := a.seedHostHeaders(); err != nil {
-			a.log.Err("补内核头失败：%v", err)
-			failDump("补内核头失败")
-			return 1
-		}
-		if err := a.seedHostData(); err != nil {
-			a.log.Err("补工具数据失败：%v", err)
-			failDump("补工具数据失败")
-			return 1
-		}
-		if err := a.seedHostBins(); err != nil {
-			a.log.Err("补 lzip 失败：%v", err)
-			failDump("补 lzip 失败")
-			return 1
+		// glibc 与 gcc（第二遍）编出来后，容器必须自给自足：
+		// 此后不再从宿主注入任何二进制或库，缺什么就用链里的源码编。
+		if i <= seedCutoff {
+			if err := a.seedHostHeaders(); err != nil {
+				a.log.Err("补内核头失败：%v", err)
+				failDump("补内核头失败")
+				return 1
+			}
+			if err := a.seedHostData(); err != nil {
+				a.log.Err("补工具数据失败：%v", err)
+				failDump("补工具数据失败")
+				return 1
+			}
+			if err := a.seedHostBins(); err != nil {
+				a.log.Err("补 lzip 失败：%v", err)
+				failDump("补 lzip 失败")
+				return 1
+			}
+		} else if i == seedCutoff+1 {
+			a.log.Info("glibc 与 gcc 已编出，此后容器自给自足：不再注入宿主二进制/库，缺的依赖走源码链")
 		}
 		rc := a.buildOne(p)
 		if rc != 0 {
