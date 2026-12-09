@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 55 // 每次改动代码 +1
+const Revision = 57 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 

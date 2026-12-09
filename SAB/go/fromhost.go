@@ -41,7 +41,10 @@ var hostBins = []string{
 	// lzip   —— glibc 的 solibs/i18n 产物是 .tar.lz，makepkg 直接 exec 它
 	// texi2any / install-info —— texinfo 的两个入口，makeinfo 已在上方
 	// python3 —— glibc configure 显式要 python，标准库目录见 hostDirs
+	// rustc / cargo —— gcc 的 rust 前端（gccrs）configure 硬要 cargo，
+	// 容器里没有就 assert 退出；rustlib 目录与 librustc_driver 见下面两处
 	"lzip", "plzip", "lzma", "unlzma", "python3", "texi2any", "install-info",
+	"rustc", "cargo",
 }
 
 // dlopen 型的库 ldd 看不到，按名字补
@@ -57,6 +60,8 @@ var hostLibPatterns = []string{
 	"libsframe.so*", "libdebuginfod.so*", "libipt.so*", "libzstd.so*",
 	"libxml2.so*", "libjansson.so*", "libjson-c.so*", "libgssapi_krb5.so*", "libkrb5.so*", "libk5crypto.so*",
 	"libpython3*.so*",
+	// rust：rustc 与 cargo 都动态链 librustc_driver，后者带私有 LLVM
+	"librustc_driver-*.so*", "libLLVM*.so*", "libstd-*.so*",
 	"ld-linux-loongarch64-linux-gnu.so*", "libc.so*", "libm.so*", "libdl.so*",
 	"libpthread.so*", "librt.so*", "libutil.so*", "libanl.so*",
 }
@@ -164,6 +169,8 @@ func (a *App) buildHostList() ([]string, int) {
 		// texinfo    makeinfo/texi2any 的 .pm 与 texinfo 模板
 		// python3.12 glibc configure 的 python 脚本要标准库
 		"usr/share/bison", "usr/share/texinfo", "usr/lib64/python3.12",
+		// rust：rustc 的 target 库与 std 都在这里，不在 PATH 也不会被 ldd 发现
+		"usr/lib64/rustlib",
 	} {
 		if exists("/" + d) {
 			set["/"+d] = true // 统一用绝对路径做 key，父目录判断才不会错
