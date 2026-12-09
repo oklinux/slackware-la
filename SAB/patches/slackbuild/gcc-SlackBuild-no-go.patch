@@ -1,0 +1,47 @@
+--- a/gcc.SlackBuild	2026-12-08 17:20:45.153055211 +0800
++++ b/gcc.SlackBuild	2026-12-08 17:20:45.155055213 +0800
+@@ -69,7 +69,7 @@
+ 
+ # Which compilers do we want to build?
+ if [ -z $LANGS ]; then
+-  LANGS="ada,c,c++,d,fortran,go,lto,m2,objc,obj-c++,rust"
++  LANGS="ada,c,c++,d,fortran,lto,m2,objc,obj-c++,rust"
+   # Add COBOL on supported $ARCH:
+   if [ "$(uname -m)" = "x86_64" -o "$(uname -m)" = "aarch64" ]; then
+     LANGS="${LANGS},cobol"
+@@ -649,32 +649,9 @@
+ )
+ 
+ # gcc-go:
+-( cd $PKG8
+-  mkdir -p usr/bin
+-  mv $PKG1/usr/bin/*gccgo* usr/bin
+-  mv $PKG1/usr/bin/go{,fmt} usr/bin
+-  mkdir -p usr/libexec/gcc/$TARGET/$VERSION
+-  mv $PKG1/usr/libexec/gcc/$TARGET/$VERSION/{cgo,go1} usr/libexec/gcc/$TARGET/$VERSION
+-  mkdir -p usr/info
+-  mv $PKG1/usr/info/gccgo.info.gz usr/info
+-  mkdir -p usr/man/man1
+-  mv $PKG1/usr/man/man1/gccgo.1.gz usr/man/man1
+-  mv $PKG1/usr/man/man1/go.1.gz usr/man/man1
+-  mv $PKG1/usr/man/man1/gofmt.1.gz usr/man/man1
+-  # Libraries:
+-  mkdir -p usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/go usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/{libgo.so*,libgobegin.a,libgolibbegin.a} usr/lib${LIBDIRSUFFIX} || exit 1
+-  # Don't package the (bloated) libgo.a. As a rule, we don't package static libraries.
+-  rm -f $PKG1/usr/lib${LIBDIRSUFFIX}/libgo.a
+-  if [ "$INSTALL_MULTILIB" = "YES" ]; then
+-    mkdir -p usr/lib
+-    mv $PKG1/usr/lib/go usr/lib
+-    mv $PKG1/usr/lib/{libgo.so*,libgobegin.a,libgolibbegin.a} usr/lib || exit 1
+-    # Don't package the (bloated) libgo.a. As a rule, we don't package static libraries.
+-    rm -f $PKG1/usr/lib/libgo.a
+-  fi
+-) || exit 1
++# 跳过：libgo 的 configure 无法从 loongarch64-slackware-linux-gnu 推出 GOARCH，
++# 上游把 go 放进 LANGS 会在 configure-target-libgo 阶段直接失败。
++: # gcc-go 打包块已停用
+ 
+ # gcc-gdc:
+ ( cd $PKG10

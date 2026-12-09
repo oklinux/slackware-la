@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -1088,11 +1089,18 @@ func (a *App) bootstrap() int {
 	return 0
 }
 
-// copyHostDirs 把宿主上的若干目录（相对 / 的路径）整棵灌进容器
+// copyHostDirs 把宿主上的若干目录（相对 / 的路径）整棵灌进容器。
+// 两条命令用管道直连，docker 一侧死掉时 tar 会卡在写端不放，所以整个灌入
+// 带 5 分钟超时；超时或失败都杀掉两端，绝不允许挂死。
 func (a *App) copyHostDirs(dirs []string, what string) error {
+	if len(dirs) == 0 {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
 	tarArgs := append([]string{"-cf", "-", "-C", "/"}, dirs...)
-	tar := exec.Command("tar", tarArgs...)
-	untar := exec.Command("docker", "exec", "-i", a.sbx.cid, "tar", "-xf", "-", "-C", "/")
+	tar := exec.CommandContext(ctx, "tar", tarArgs...)
+	untar := exec.CommandContext(ctx, "docker", "exec", "-i", a.sbx.cid, "tar", "-xf", "-", "-C", "/")
 	pipe, err := tar.StdoutPipe()
 	if err != nil {
 		return err
@@ -1101,17 +1109,19 @@ func (a *App) copyHostDirs(dirs []string, what string) error {
 	var errBuf strings.Builder
 	untar.Stderr = &errBuf
 	if err := untar.Start(); err != nil {
-		return err
+		return fmt.Errorf("启动 docker exec 失败：%v", err)
 	}
 	if err := tar.Run(); err != nil {
-		return err
+		if untar.Process != nil {
+			untar.Process.Kill()
+		}
+		untar.Wait()
+		return fmt.Errorf("灌入%s失败（%v），容器可能已退出", what, err)
 	}
 	if err := untar.Wait(); err != nil {
-		return fmt.Errorf("%v %s", err, strings.TrimSpace(errBuf.String()))
+		return fmt.Errorf("灌入%s失败：%v %s", what, err, strings.TrimSpace(errBuf.String()))
 	}
-	if len(dirs) > 0 {
-		a.log.Info("已从宿主补齐%s：%s", what, strings.Join(dirs, " "))
-	}
+	a.log.Info("已从宿主补齐%s：%s", what, strings.Join(dirs, " "))
 	return nil
 }
 
