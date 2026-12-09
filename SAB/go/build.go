@@ -166,8 +166,24 @@ func (a *App) modularMissing(pkg, dir string) bool {
 
 // ---------- 编好一个装一个 ----------
 
+// installPkgOne 装一个 txz 进构建根。
+// glibc 主包例外：installpkg 是 shell 脚本，装 glibc 时 loader/libc 被替换，
+// 脚本自己下一条命令就 exec 失败，装到一半退出——旧 loader 被删、新文件没落地，
+// 构建根直接变成一句 /bin/sh 都跑不起来。所以 glibc 主包用容器内 tar 直接解，
+// 解完用新 loader 验一次，失败立刻报出来。
 func (a *App) installPkgOne(one, logf string) error {
 	c := a.cfg
+	if isGlibcOptional(one) {
+		a.log.Info("%s 自举用不到，跳过安装", one)
+		return nil
+	}
+	if isGlibcCore(one) {
+		if a.sbx.cid == "" {
+			a.log.Warn("%s 非容器模式，跳过（自举靠容器换根）", one)
+			return nil
+		}
+		return a.installGlibcRaw(one, logf)
+	}
 	switch {
 	case a.sbx.cid != "":
 		cmd := exec.Command("docker", "exec", a.sbx.cid, "/sbin/installpkg", "--terse",
@@ -181,6 +197,52 @@ func (a *App) installPkgOne(one, logf string) error {
 		cmd := exec.Command("installpkg", "--root", c.Sysroot, "--terse",
 			filepath.Join(c.Out, one))
 		return runToLog(cmd, logf)
+	}
+	return nil
+}
+
+// isGlibcCore 判定是否需要走 raw 装的 glibc 包。
+// 只认主包：aaa_glibc-solibs、glibc-i18n、glibc-profile 都不装——
+// solibs 是给从旧 glibc 原地升级拆出来的 libcrypt，i18n/profile 自举用不到；
+// zoneinfo 是纯数据，随便 installpkg。
+// isGlibcOptional glibc-i18n 是语言数据、glibc-profile 是性能剖析库，自举不需要
+func isGlibcOptional(one string) bool {
+	n := strings.ToLower(one)
+	return strings.HasPrefix(n, "glibc-i18n") || strings.HasPrefix(n, "glibc-profile")
+}
+
+func isGlibcCore(one string) bool {
+	n := strings.ToLower(one)
+	if strings.Contains(n, "zoneinfo") || strings.Contains(n, "solibs") ||
+		strings.Contains(n, "i18n") || strings.Contains(n, "profile") {
+		return false
+	}
+	return strings.HasPrefix(n, "glibc-")
+}
+
+func (a *App) installGlibcRaw(one, logf string) error {
+	cid := a.sbx.cid
+	// tar 进程起来时旧 loader 还在，解包只写文件，不触发 exec 自己
+	cmd := exec.Command("docker", "exec", cid, "tar", "-xJf",
+		"/__sai/out/packages/"+one, "-C", "/")
+	if err := runToLog(cmd, logf); err != nil {
+		return fmt.Errorf("解包 %s 失败：%v", one, err)
+	}
+	// 新 loader 是否真的能跑，跑一下才知道，别留个坏根继续往下走
+	cmd = exec.Command("docker", "exec", cid, "/lib64/ld-linux-loongarch-lp64d.so.1",
+		"--library-path", "/lib64:/usr/lib64", "/bin/sh", "-c", "echo LOADER_OK")
+	if err := runToLog(cmd, logf); err != nil {
+		return fmt.Errorf("新 loader 无法执行 /bin/sh：%v", err)
+	}
+	// 收尾 ldconfig，用新 loader 显式带起
+	exec.Command("docker", "exec", cid, "/lib64/ld-linux-loongarch-lp64d.so.1",
+		"--library-path", "/lib64:/usr/lib64", "/sbin/ldconfig").Run()
+	// raw 解包不写包记录，这里补一条，否则回读容器状态永远看不到这台 glibc
+	base := strings.TrimSuffix(filepath.Base(one), ".txz")
+	cmd = exec.Command("docker", "exec", cid, "sh", "-c",
+		"mkdir -p /var/log/packages && echo 'PACKAGE NAME:  "+base+"' > /var/log/packages/"+base)
+	if err := runToLog(cmd, logf); err != nil {
+		return fmt.Errorf("写包记录 %s 失败：%v", base, err)
 	}
 	return nil
 }
@@ -757,15 +819,58 @@ func (a *App) pkgArtifact(name, dir string) string {
 	return ""
 }
 
-// installedInSandbox 判断容器（或 chroot）里是否已装过这个包（读真实状态，不信自己记的）
+// installedInSandbox 判断容器（或 chroot）里是否已装过这个包（读真实状态，不信自己记的）。
+// glibc 例外：一个 SlackBuild 出四个包（aaa_glibc-solibs/glibc/glibc-i18n/glibc-profile），
+// 只带 solibs 不算装了 glibc——运行时 loader 还是旧的。这里只认主包 glibc-<版本>。
 func (a *App) installedInSandbox(name, dir string) bool {
+	inst := a.sbx.installedBase()
+	if name == "glibc" {
+		for _, p := range inst {
+			if strings.HasPrefix(p, "glibc-") && len(p) > 6 && p[6] >= '0' && p[6] <= '9' {
+				return true
+			}
+		}
+		return false
+	}
 	names := sbOutNames(dir)
-	for _, p := range a.sbx.installedBase() {
+	for _, p := range inst {
 		if hitOutNames(p, name, dir, names) {
 			return true
 		}
 	}
 	return false
+}
+
+// outForPkg 列出某个 SlackBuild 在 out/packages 里的全部产物，按安装顺序排：
+// aaa_glibc-solibs 最先（此时 loader 还是旧的，installpkg 还能跑），
+// 主包装完 loader 才换新；glibc-i18n/glibc-profile 自举用不到，不进列表。
+func (a *App) outForPkg(dir string) []string {
+	names := sbOutNames(dir)
+	rank := func(one string) int {
+		n := strings.ToLower(one)
+		if strings.HasPrefix(n, "aaa_") {
+			return 0
+		}
+		if strings.Contains(n, "i18n") || strings.Contains(n, "profile") {
+			return 9
+		}
+		return 1
+	}
+	var out []string
+	for _, one := range a.listOut() {
+		hit := false
+		for _, n := range names {
+			if one == n || strings.HasPrefix(one, n+"-") {
+				hit = true
+				break
+			}
+		}
+		if hit && rank(one) < 9 {
+			out = append(out, one)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
+	return out
 }
 
 func (a *App) findPkg(name string) (Pkg, bool) {
@@ -1017,18 +1122,24 @@ func (a *App) bootstrap() int {
 		if art := a.pkgArtifact(name, p.Dir); art != "" {
 			a.log.Skip("[%d/%d] %s 已有产物 %s，不重编", i+1, len(bootstrapChain), name, art)
 			if !a.installedInSandbox(name, p.Dir) {
-				a.log.Info("容器里没有 %s，补装", art)
 				logf := filepath.Join(c.Root, "log", "pkg", "bootstrap-install.log")
-				if err := a.installPkgOne(art, logf); err != nil {
-					a.log.Err("补装 %s 失败：%v", art, err)
-					failDump("补装失败：" + art)
-					return 1
+				list := a.outForPkg(p.Dir)
+				if len(list) == 0 {
+					list = []string{art}
 				}
-				landed = append(landed, art)
+				a.log.Info("容器里没有 %s，补装 %d 个包", name, len(list))
+				for _, one := range list {
+					if err := a.installPkgOne(one, logf); err != nil {
+						a.log.Err("补装 %s 失败：%v", one, err)
+						failDump("补装失败：" + one)
+						return 1
+					}
+					landed = append(landed, one)
+				}
 				// 装完回读容器真实状态，别带着"我以为装了"继续往下走
 				if !a.installedInSandbox(name, p.Dir) {
-					a.log.Err("补装 %s 后容器里仍看不到该包（/var/log/packages 无记录）", art)
-					failDump("补装后回读不到：" + art)
+					a.log.Err("补装 %s 后容器里仍看不到该包（/var/log/packages 无记录）", name)
+					failDump("补装后回读不到：" + name)
 					return 1
 				}
 			} else {
