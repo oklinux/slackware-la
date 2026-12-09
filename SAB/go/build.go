@@ -931,7 +931,7 @@ func (a *App) findPkg(name string) (Pkg, bool) {
 //	编完直接顶掉宿主那个 1.6.0，"meson < 1.11" 的闸自然就满足了。
 //	（setuptools 源码树里没有，不在链里；python3 自带的 ensurepip 够用）
 var bootstrapChain = []string{
-	"binutils", "gcc", "m4", "perl", "autoconf", "automake", "libtool", "gettext",
+	"isl", "binutils", "gcc", "m4", "perl", "autoconf", "automake", "libtool", "gettext",
 	"bison", "lzip", "texinfo", "glibc", "gcc",
 	"zlib", "bzip2", "xz",
 	"expat", "gdbm", "ncurses", "readline", "libffi", "openssl",
