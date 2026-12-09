@@ -262,7 +262,8 @@ func (s *Sandbox) toolchainUpgrade() {
 	if v == "" || !verGE(v, "78") || verGE(v, "82") {
 		s.log.Tc("setuptools %s 不在 78~81 区间（>=82 已移除 pkg_resources，老 setup.py 会挂）", orNone(v))
 		if err := s.execTo(tcLog, "python3", "-m", "pip", "install", "-q", "-U",
-			"--break-system-packages", "pip", "setuptools>=78,<82", "wheel"); err != nil {
+			"--break-system-packages", "--timeout", "10", "--retries", "0",
+			"pip", "setuptools>=78,<82", "wheel"); err != nil {
 			s.log.Warn("setuptools 升级失败，见 %s", tcLog)
 		}
 	} else {
@@ -274,7 +275,8 @@ func (s *Sandbox) toolchainUpgrade() {
 	if v == "" || !verGE(v, "1.11") {
 		s.log.Tc("meson %s < 1.11，升级", orNone(v))
 		if err := s.execTo(tcLog, "python3", "-m", "pip", "install", "-q", "-U",
-			"--break-system-packages", "meson>=1.11"); err != nil {
+			"--break-system-packages", "--timeout", "10", "--retries", "0",
+			"meson>=1.11"); err != nil {
 			s.log.Warn("meson 升级失败，见 %s", tcLog)
 		}
 		s.execSh(`grep -q "/usr/local/bin" /etc/profile || echo "export PATH=/usr/local/bin:\$PATH" >> /etc/profile`)

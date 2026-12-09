@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -13,12 +14,12 @@ import (
 )
 
 type App struct {
-	cfg  *Config
-	log  *Logger
-	st   *State
-	sbx  *Sandbox
-	db   *DepDB
-	mu   sync.Mutex
+	cfg *Config
+	log *Logger
+	st  *State
+	sbx *Sandbox
+	db  *DepDB
+	mu  sync.Mutex
 }
 
 type Pkg struct {
@@ -253,6 +254,28 @@ func (a *App) installFails() []string {
 
 // ---------- 单包构建 ----------
 
+// applySBPatches 在解包目录里应用 patch/slackbuild/<包名>*.patch。
+// 上游 SlackBuild 跟随上游刷新，直接改会被冲掉，所以修改一律走补丁。
+func (a *App) applySBPatches(w, name string) error {
+	if a.cfg.PatchDir == "" {
+		return nil
+	}
+	files, _ := filepath.Glob(filepath.Join(a.cfg.PatchDir, "slackbuild", name+"*.patch"))
+	for _, f := range files {
+		abs, err := filepath.Abs(f)
+		if err != nil {
+			continue
+		}
+		cmd := exec.Command("patch", "-p1", "--no-backup-if-mismatch", "-s", "-i", abs)
+		cmd.Dir = w
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("%s: %v %s", filepath.Base(f), err, strings.TrimSpace(string(out)))
+		}
+		a.log.Info("SlackBuild 补丁已应用：%s ← %s", name, filepath.Base(f))
+	}
+	return nil
+}
+
 func (a *App) buildOne(p Pkg) int {
 	c := a.cfg
 	w := filepath.Join(c.Work, "pkg", p.Name)
@@ -277,6 +300,11 @@ func (a *App) buildOne(p Pkg) int {
 		return 1
 	}
 	sbName := filepath.Base(sb)
+	// 上游 SlackBuild 每次刷新都会被覆盖，改动一律走 patch/slackbuild/<包名>*.patch
+	if err := a.applySBPatches(w, p.Name); err != nil {
+		a.log.Err("SlackBuild 补丁应用失败：%s（%v）", p.Name, err)
+		return 1
+	}
 
 	os.WriteFile(logf, []byte(fmt.Sprintf("=== %s  %s\n", p.Name, time.Now().Format("2006-01-02 15:04:05"))), 0o644)
 	before := map[string]bool{}
@@ -302,6 +330,11 @@ func (a *App) buildOne(p Pkg) int {
 	case c.DoChroot:
 		rc = a.buildOnceChroot(p, w, sbName, logf)
 	default:
+		// 自举这条路不许退回宿主：宁可停，也不静默在本机编（f21sys 那样，内层没有第二条路）
+		if c.Bootstrap {
+			a.log.Err("自举期间禁止宿主构建（既没开 --docker 也没开 --chroot）：%s", p.Name)
+			return 1
+		}
 		rc = a.buildOnceHost(p, w, sbName, logf)
 	}
 
@@ -665,20 +698,69 @@ func (a *App) rebuildOrder() {
 
 // ---------- 自举：本机工具链 → 镜像 → 容器内重编工具链 → 初始化镜像 ----------
 
+// sbOutNames 解析 SlackBuild 里 makepkg 写出的包名（$TMP/<名>-…），
+// 得到"这个 SlackBuild 到底产哪些包"。不能再按前缀猜：
+// l/glibc 的产物是 glibc / glibc-profile / glibc-i18n / aaa_glibc-solibs，
+// 而 a/glibc-zoneinfo 是完全独立的另一个包，前缀撞车会把它当成 glibc。
+func sbOutNames(dir string) []string {
+	sb := findSlackBuild(dir)
+	if sb == "" {
+		return nil
+	}
+	b, err := os.ReadFile(sb)
+	if err != nil {
+		return nil
+	}
+	re := regexp.MustCompile(`\$\{?TMP\}?/([A-Za-z0-9_+][A-Za-z0-9_+.-]*)-`)
+	seen := map[string]bool{}
+	var names []string
+	for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+		n := m[1]
+		if seen[n] {
+			continue
+		}
+		seen[n] = true
+		names = append(names, n)
+	}
+	return names
+}
+
+// hitOutNames 判断文件名是否属于该包目录声明的产出名。
+// 产出名后面必须紧跟版本号（数字开头）：glibc-2.44-… 算 glibc 的，
+// glibc-zoneinfo-… 下一段是字母，属于另一个独立包。
+// 解析不出产出名时才退回旧的前缀逻辑。
+func hitOutNames(file string, name, dir string, names []string) bool {
+	if len(names) == 0 {
+		return strings.HasPrefix(file, name+"-")
+	}
+	for _, n := range names {
+		if !strings.HasPrefix(file, n+"-") {
+			continue
+		}
+		rest := file[len(n)+1:]
+		if rest != "" && rest[0] >= '0' && rest[0] <= '9' {
+			return true
+		}
+	}
+	return false
+}
+
 // pkgArtifact 在 out/packages 里找某包的产物文件名，没有返回空
-func (a *App) pkgArtifact(name string) string {
+func (a *App) pkgArtifact(name, dir string) string {
+	names := sbOutNames(dir)
 	for _, f := range a.listOut() {
-		if strings.HasPrefix(f, name+"-") && strings.HasSuffix(f, ".txz") {
+		if strings.HasSuffix(f, ".txz") && hitOutNames(f, name, dir, names) {
 			return f
 		}
 	}
 	return ""
 }
 
-// installedInSandbox 判断容器（或 chroot）里是否已装过这个包
-func (a *App) installedInSandbox(name string) bool {
+// installedInSandbox 判断容器（或 chroot）里是否已装过这个包（读真实状态，不信自己记的）
+func (a *App) installedInSandbox(name, dir string) bool {
+	names := sbOutNames(dir)
 	for _, p := range a.sbx.installedBase() {
-		if strings.HasPrefix(p, name+"-") {
+		if hitOutNames(p, name, dir, names) {
 			return true
 		}
 	}
@@ -705,13 +787,29 @@ func (a *App) findPkg(name string) (Pkg, bool) {
 // 自举链：binutils → gcc → glibc → gcc（第二遍让 gcc 链到新 glibc）
 // bootstrapChain 是自举阶段的构建顺序。顺序不按 a/d/l 分组排，按"谁先能编出来"排：
 //
-//	第一段 工具链：binutils → gcc(1) → glibc → gcc(2)
+//	第一段 工具链：binutils → gcc(1) → m4 → perl → autoconf → automake
+//	        → bison → lzip → glibc → gcc(2) → texinfo
 //
 // 第二遍 gcc 必须真的重编，它是唯一被允许重复的项：第一遍链的是宿主 glibc，
 // 第二遍才链到刚编出来的新 glibc。
 //
-//	第二段 python3 的前置链，全部来自 upstream/source，零下载：
-//	  perl         automake/autoconf 与 openssl 的 Configure 都靠它
+// 这一段原来只有 binutils/gcc/glibc，缺的全在 glibc 身上撞出来：
+//   m4         bison 与 autoconf 的运行时都调它
+//   perl       autoconf/automake/texinfo 全是 perl 脚本；原来 perl 排在第 5 步
+//              之后的 python3 前置段，glibc 走 libxcrypt 的 autogen.sh 时
+//              根本没有 autoreconf，直接 "command not found"
+//   autoconf   glibc 自带的 libxcrypt 要 autoreconf 生成 configure
+//   automake   autoreconf 调它
+//   libtool    glibc 自带的 libxcrypt 走 autoreconf，缺 libtoolize 直接
+//              "failed to run libtoolize: No such file or directory"
+//   gettext    gcc/glibc 的 po 处理要 msgfmt/msgmerge
+//   bison      glibc 2.44 的 intl/plural.c 靠它生成，缺 /usr/share/bison 数据
+//              就报 "m4sugar.m4: cannot open"
+//   lzip       glibc 的 aaa_glibc-solibs / glibc-i18n 产物是 .tar.lz，makepkg
+//              直接 exec lzip，缺了就 "tar (child): lzip: Cannot exec"
+//   texinfo    makeinfo/texi2any 生成 info 用，texi2any 是 perl 脚本，故在 perl 后
+//
+//	第二段 python3 的前置链：
 //	  zlib
 //	  bzip2 xz     python3 的 bz2 / lzma 模块
 //	  expat        python3.SlackBuild 第 105 行 --with-system-expat 写死
@@ -727,8 +825,9 @@ func (a *App) findPkg(name string) (Pkg, bool) {
 //	编完直接顶掉宿主那个 1.6.0，"meson < 1.11" 的闸自然就满足了。
 //	（setuptools 源码树里没有，不在链里；python3 自带的 ensurepip 够用）
 var bootstrapChain = []string{
-	"binutils", "gcc", "glibc", "gcc",
-	"perl", "zlib", "bzip2", "xz",
+	"binutils", "gcc", "m4", "perl", "autoconf", "automake", "libtool", "gettext",
+	"bison", "lzip", "texinfo", "glibc", "gcc",
+	"zlib", "bzip2", "xz",
 	"expat", "gdbm", "ncurses", "readline", "libffi", "openssl",
 	"tcl", "sqlite", "python3",
 	"meson",
@@ -736,6 +835,12 @@ var bootstrapChain = []string{
 
 func (a *App) bootstrap() int {
 	c := a.cfg
+	// 自举必须在容器内进行：编译在容器里、installpkg 也装进同一个容器。
+	// 之前 --bootstrap 只置了 Bootstrap，没置 DoDocker，buildOne 落到 buildOnceHost，
+	// 编译在宿主跑、补装却装进容器，两边分家（2026-12-08 sqlite 找不到 tclsh 就是这事）。
+	if !c.DoChroot {
+		c.DoDocker, c.DoInstall = true, true
+	}
 	// 自举链里的 gcc/glibc 是完整 bootstrap，远超普通包的 1800s，单独放宽
 	if c.BootTimeout > 0 {
 		old := c.PkgTimeout
@@ -755,7 +860,33 @@ func (a *App) bootstrap() int {
 		a.log.Err("%v", err)
 		return 1
 	}
-	defer a.sbx.dockerRelease()
+	// 失败时保留容器：清掉就没现场可查了
+	keep := false
+	defer func() {
+		if !keep {
+			a.sbx.dockerRelease()
+		}
+	}()
+
+	// 失败现场：容器状态、已装包、关键文件、磁盘
+	failDump := func(reason string) {
+		keep = true
+		f := filepath.Join(c.Root, "log", "bootstrap-fail-"+time.Now().Format("20060102-150405")+".txt")
+		var b strings.Builder
+		fmt.Fprintf(&b, "原因：%s\n容器：%s（已保留，排查完手动 docker rm -f %s）\n\n",
+			reason, a.sbx.cid, a.sbx.cid)
+		for _, cmd := range [][]string{
+			{"ps", "-a"},
+			{"exec", a.sbx.cid, "sh", "-c",
+				"ls /var/log/packages | wc -l; ls -l /usr/bin/gcc /usr/bin/ld /usr/bin/tclsh8.6 2>&1; df -h / /tmp 2>&1"},
+		} {
+			out, _ := a.sbx.docker(cmd...)
+			fmt.Fprintf(&b, "$ docker %s\n%s\n", strings.Join(cmd, " "), strings.TrimSpace(out))
+		}
+		os.WriteFile(f, []byte(b.String()), 0o644)
+		a.log.Warn("失败现场已写入 %s，容器保留（翻完再删）", f)
+	}
+
 	a.sbx.toolchainUpgrade()
 
 	// 1. 把当前容器（来自本机 rootfs）固化成 seed 镜像
@@ -764,11 +895,92 @@ func (a *App) bootstrap() int {
 		out, err := a.sbx.docker("commit", a.sbx.cid, seed)
 		if err != nil {
 			a.log.Err("seed 镜像创建失败：%s", strings.TrimSpace(out))
+			failDump("seed 镜像创建失败")
 			return 1
 		}
 		a.log.Info("seed 镜像：%s（当前容器来自本机 rootfs）", seed)
 	} else {
 		a.log.Info("seed 镜像已存在：%s", seed)
+	}
+
+	// 已落进容器的产物：容器被重建后要重放，否则补装的东西跟着旧容器一起没
+	var landed []string
+	replay := func() {
+		logf := filepath.Join(c.Root, "log", "pkg", "bootstrap-install.log")
+		for _, one := range landed {
+			if err := a.installPkgOne(one, logf); err != nil {
+				a.log.Warn("重放补装 %s 失败：%v", one, err)
+			}
+		}
+	}
+	// ensureSandbox：构建前确认容器真的在跑（读真实状态，不信自己记的 cid）
+	ensureSandbox := func(step string) bool {
+		if a.sbx.cid == "" {
+			return true
+		}
+		out, err := a.sbx.docker("inspect", "-f", "{{.State.Running}}", a.sbx.cid)
+		if err == nil && strings.TrimSpace(out) == "true" {
+			return true
+		}
+		a.log.Warn("%s：容器 %s 不在运行，重建并重放已装 %d 个产物", step, a.sbx.cid, len(landed))
+		if err := a.sbx.dockerPrepare(); err != nil {
+			a.log.Err("容器重建失败：%v", err)
+			return false
+		}
+		replay()
+		return true
+	}
+
+	// ensurePython：glibc 2.44 的 configure 把 python 列为必需程序，而链里 python3 排在第 17 步，
+	// 顺序上互为前置。这里只借一个"能跑脚本"的 python3 进容器，不参与工具链自举。
+	ensurePython := func() bool {
+		if a.sbx.cid == "" {
+			return true
+		}
+		if out, _ := a.sbx.execSh("python3 -V 2>&1"); strings.Contains(out, "Python 3.") {
+			return true
+		}
+		logf := filepath.Join(c.Root, "log", "pkg", "bootstrap-install.log")
+		var cands []string
+		for _, f := range a.listOut() {
+			if strings.HasPrefix(f, "python3-") && strings.HasSuffix(f, ".txz") {
+				cands = append(cands, f)
+			}
+		}
+		if len(cands) == 0 {
+			a.log.Err("容器里没有 python3，out/packages 里也没有现成的 python3 包")
+			return false
+		}
+		for _, one := range cands {
+			a.log.Info("glibc 需要 python：先补装 %s（只用于跑 configure 脚本）", one)
+			if err := a.installPkgOne(one, logf); err != nil {
+				a.log.Warn("补装 %s 失败：%v", one, err)
+				continue
+			}
+			landed = append(landed, one)
+		}
+		// python3 起不来时多半缺运行时库，把几个已知依赖一并补上再验
+		if out, _ := a.sbx.execSh("python3 -V 2>&1"); !strings.Contains(out, "Python 3.") {
+			for _, dep := range []string{"expat", "libffi", "zlib", "openssl", "bzip2", "xz"} {
+				p, ok := a.findPkg(dep)
+				if !ok || a.installedInSandbox(dep, p.Dir) {
+					continue
+				}
+				if art := a.pkgArtifact(dep, p.Dir); art != "" {
+					a.log.Info("python3 缺库，顺带补装 %s", art)
+					if err := a.installPkgOne(art, logf); err == nil {
+						landed = append(landed, art)
+					}
+				}
+			}
+		}
+		out, _ := a.sbx.execSh("python3 -V 2>&1")
+		if !strings.Contains(out, "Python 3.") {
+			a.log.Err("补了 python3 仍起不来：%s", strings.TrimSpace(out))
+			return false
+		}
+		a.log.Info("容器内 python3：%s", strings.TrimSpace(out))
+		return true
 	}
 
 	// 2. 容器内按链重编工具链，每步装进容器供下一步使用。
@@ -781,24 +993,42 @@ func (a *App) bootstrap() int {
 			a.log.Warn("源码树里没有 %s（第 %d 次），跳过", name, seen[name])
 			continue
 		}
+		if !ensureSandbox(name) {
+			failDump("容器不可用（" + name + "）")
+			return 1
+		}
+		if name == "glibc" && !ensurePython() {
+			failDump("glibc 前预置 python3 失败")
+			return 1
+		}
 		// 重复项（gcc 两遍）不能吃上一次的产物：第二遍必须链新 glibc 重编
 		if seen[name] > 1 {
 			a.log.Build("[%d/%d] %s 第 %d 次，强制重编（不吃上一遍的产物）", i+1, len(bootstrapChain), name, seen[name])
 			if rc := a.buildOne(p); rc != 0 {
 				a.log.Err("自举失败于 %s（第 %d 次，rc=%d）", name, seen[name], rc)
+				failDump(fmt.Sprintf("%s 第 %d 次构建失败", name, seen[name]))
 				return rc
 			}
 			a.st.Set(name, "OK")
 			a.st.Save()
 			continue
 		}
-		if art := a.pkgArtifact(name); art != "" {
+		if art := a.pkgArtifact(name, p.Dir); art != "" {
 			a.log.Skip("[%d/%d] %s 已有产物 %s，不重编", i+1, len(bootstrapChain), name, art)
-			if !a.installedInSandbox(name) {
+			if !a.installedInSandbox(name, p.Dir) {
 				a.log.Info("容器里没有 %s，补装", art)
 				logf := filepath.Join(c.Root, "log", "pkg", "bootstrap-install.log")
 				if err := a.installPkgOne(art, logf); err != nil {
-					a.log.Warn("补装 %s 失败：%v", art, err)
+					a.log.Err("补装 %s 失败：%v", art, err)
+					failDump("补装失败：" + art)
+					return 1
+				}
+				landed = append(landed, art)
+				// 装完回读容器真实状态，别带着"我以为装了"继续往下走
+				if !a.installedInSandbox(name, p.Dir) {
+					a.log.Err("补装 %s 后容器里仍看不到该包（/var/log/packages 无记录）", art)
+					failDump("补装后回读不到：" + art)
+					return 1
 				}
 			} else {
 				a.log.Info("容器里已装 %s", name)
@@ -808,9 +1038,25 @@ func (a *App) bootstrap() int {
 			continue
 		}
 		a.log.Build("[%d/%d] 容器内编译工具链：%s/%s", i+1, len(bootstrapChain), p.Group, name)
+		if err := a.seedHostHeaders(); err != nil {
+			a.log.Err("补内核头失败：%v", err)
+			failDump("补内核头失败")
+			return 1
+		}
+		if err := a.seedHostData(); err != nil {
+			a.log.Err("补工具数据失败：%v", err)
+			failDump("补工具数据失败")
+			return 1
+		}
+		if err := a.seedHostBins(); err != nil {
+			a.log.Err("补 lzip 失败：%v", err)
+			failDump("补 lzip 失败")
+			return 1
+		}
 		rc := a.buildOne(p)
 		if rc != 0 {
 			a.log.Err("工具链自举失败于 %s（rc=%d），见 log/pkg/%s.log", name, rc, name)
+			failDump(fmt.Sprintf("%s 构建失败 rc=%d", name, rc))
 			return rc
 		}
 		a.st.Set(name, "OK")
@@ -825,6 +1071,7 @@ func (a *App) bootstrap() int {
 	a.log.Info("容器内 ld ：%s", ldv)
 	if gccv == "" || ldv == "" {
 		a.log.Err("新工具链不可用，放弃产出镜像")
+		failDump("容器内 gcc/ld 不可用")
 		return 1
 	}
 
@@ -839,6 +1086,103 @@ func (a *App) bootstrap() int {
 	a.log.Build("初始化镜像就绪：%s（已写入 out/bootstrap.image）", final)
 	a.log.Build("用法：在 build.conf 里设 DOCKER_IMAGE=%s，或 ./sab --docker 时自动读取", final)
 	return 0
+}
+
+// copyHostDirs 把宿主上的若干目录（相对 / 的路径）整棵灌进容器
+func (a *App) copyHostDirs(dirs []string, what string) error {
+	tarArgs := append([]string{"-cf", "-", "-C", "/"}, dirs...)
+	tar := exec.Command("tar", tarArgs...)
+	untar := exec.Command("docker", "exec", "-i", a.sbx.cid, "tar", "-xf", "-", "-C", "/")
+	pipe, err := tar.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	untar.Stdin = pipe
+	var errBuf strings.Builder
+	untar.Stderr = &errBuf
+	if err := untar.Start(); err != nil {
+		return err
+	}
+	if err := tar.Run(); err != nil {
+		return err
+	}
+	if err := untar.Wait(); err != nil {
+		return fmt.Errorf("%v %s", err, strings.TrimSpace(errBuf.String()))
+	}
+	if len(dirs) > 0 {
+		a.log.Info("已从宿主补齐%s：%s", what, strings.Join(dirs, " "))
+	}
+	return nil
+}
+
+// seedHostHeaders 容器 rootfs 没带内核头（缺 /usr/include/asm），
+// glibc/gcc 编译会死在 <asm/errno.h>。容器与宿主同架构同版本，直接从宿主灌过去。
+func (a *App) seedHostHeaders() error {
+	if a.sbx.cid == "" {
+		return nil
+	}
+	if out, _ := a.sbx.execSh("test -f /usr/include/asm/errno.h && echo yes"); strings.Contains(out, "yes") {
+		return nil
+	}
+	var dirs []string
+	for _, d := range []string{"usr/include/asm", "usr/include/asm-generic", "usr/include/linux"} {
+		if exists(filepath.Join("/", d)) {
+			dirs = append(dirs, d)
+		}
+	}
+	if len(dirs) == 0 {
+		return fmt.Errorf("宿主也没有 /usr/include/asm，无法补内核头")
+	}
+	if err := a.copyHostDirs(dirs, "内核头"); err != nil {
+		return err
+	}
+	if out, _ := a.sbx.execSh("test -f /usr/include/asm/errno.h && echo yes"); !strings.Contains(out, "yes") {
+		return fmt.Errorf("补完后仍缺 /usr/include/asm/errno.h")
+	}
+	return nil
+}
+
+// seedHostData 镜像只打进了工具二进制，bison/texinfo 这类工具的数据文件没带：
+// 缺 /usr/share/bison/m4sugar 时 glibc 的 intl/plural.c 生成直接失败。同样从宿主灌。
+func (a *App) seedHostData() error {
+	if a.sbx.cid == "" {
+		return nil
+	}
+	type probe struct{ test, dir string }
+	probes := []probe{
+		{"test -f /usr/share/bison/m4sugar/m4sugar.m4 && echo yes", "usr/share/bison"},
+		{"test -d /usr/share/texinfo && echo yes", "usr/share/texinfo"},
+	}
+	var dirs []string
+	for _, p := range probes {
+		if out, _ := a.sbx.execSh(p.test); strings.Contains(out, "yes") {
+			continue
+		}
+		if exists(filepath.Join("/", p.dir)) {
+			dirs = append(dirs, p.dir)
+		}
+	}
+	if len(dirs) == 0 {
+		return nil
+	}
+	return a.copyHostDirs(dirs, "工具数据")
+}
+
+// seedHostBins 镜像只带了工具链二进制，没带 lzip：
+// glibc 的 solibs/i18n 产物是 .tar.lz，SlackBuild 打包阶段直接 exec lzip，
+// 缺了就是 "tar (child): lzip: Cannot exec"，编译白跑。lzip 依赖容器里已有的
+// libstdc++，只补二进制即可。
+func (a *App) seedHostBins() error {
+	if a.sbx.cid == "" {
+		return nil
+	}
+	if out, _ := a.sbx.execSh("test -x /usr/bin/lzip && echo yes"); strings.Contains(out, "yes") {
+		return nil
+	}
+	if !exists("/usr/bin/lzip") {
+		return fmt.Errorf("宿主也没有 /usr/bin/lzip")
+	}
+	return a.copyHostDirs([]string{"usr/bin/lzip"}, "lzip")
 }
 
 func firstLine(s string) string {
@@ -873,7 +1217,7 @@ func (a *App) buildAll() int {
 			}
 			if c.SkipPkgs[p.Name] {
 				a.st.Set(p.Name, "SKIP")
-				a.log.Skip(p.Name)
+				a.log.Skip("%s", p.Name)
 				continue
 			}
 			rc := a.buildOne(p)

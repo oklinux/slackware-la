@@ -37,6 +37,11 @@ var hostBins = []string{
 	"od", "nl", "fold", "fmt", "pr", "split", "csplit", "join", "paste", "comm",
 	"tsort", "shuf", "numfmt", "base32", "base64", "sum", "cksum",
 	"md5sum", "sha1sum", "sha256sum", "sha512sum", "b2sum",
+	// 工具数据与打包器：容器里只带二进制会缺数据文件
+	// lzip   —— glibc 的 solibs/i18n 产物是 .tar.lz，makepkg 直接 exec 它
+	// texi2any / install-info —— texinfo 的两个入口，makeinfo 已在上方
+	// python3 —— glibc configure 显式要 python，标准库目录见 hostDirs
+	"lzip", "plzip", "lzma", "unlzma", "python3", "texi2any", "install-info",
 }
 
 // dlopen 型的库 ldd 看不到，按名字补
@@ -51,6 +56,7 @@ var hostLibPatterns = []string{
 	"libkeyutils.so*", "libctf.so*", "libbfd*.so*", "libopcodes*.so*",
 	"libsframe.so*", "libdebuginfod.so*", "libipt.so*", "libzstd.so*",
 	"libxml2.so*", "libjansson.so*", "libjson-c.so*", "libgssapi_krb5.so*", "libkrb5.so*", "libk5crypto.so*",
+	"libpython3*.so*",
 	"ld-linux-loongarch64-linux-gnu.so*", "libc.so*", "libm.so*", "libdl.so*",
 	"libpthread.so*", "librt.so*", "libutil.so*", "libanl.so*",
 }
@@ -153,6 +159,11 @@ func (a *App) buildHostList() ([]string, int) {
 		"bin", "sbin", "etc", "lib", "lib64",
 		"usr/lib64/gcc", "usr/lib64/gconv", "usr/lib64/ldscripts",
 		"tmp", "usr/libexec/gcc", "usr/share/aclocal", "usr/share/pkgconfig", "usr/share/libtool",
+		// 工具数据：只有二进制没有数据，工具一跑就 "cannot open"。
+		// bison      glibc 的 intl/plural.c 生成要 m4sugar
+		// texinfo    makeinfo/texi2any 的 .pm 与 texinfo 模板
+		// python3.12 glibc configure 的 python 脚本要标准库
+		"usr/share/bison", "usr/share/texinfo", "usr/lib64/python3.12",
 	} {
 		if exists("/" + d) {
 			set["/"+d] = true // 统一用绝对路径做 key，父目录判断才不会错
@@ -164,6 +175,9 @@ func (a *App) buildHostList() ([]string, int) {
 	for _, d := range []string{
 		"usr/include/sys", "usr/include/gnu", "usr/include/bits",
 		"usr/include/linux", "usr/include/asm-generic", "usr/include/asm-loongarch",
+		// asm 是指向 asm-loongarch 的符号链接，本体在上面；链接一起带走，
+		// 否则 linux/errno.h 里的 #include <asm/errno.h> 直接找不到
+		"usr/include/asm",
 		"usr/include/c++", "usr/include/netinet", "usr/include/arpa",
 		"usr/include/rpc", "usr/include/nfs", "usr/include/protocols",
 	} {

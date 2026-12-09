@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 40 // 每次改动代码 +1
+const Revision = 51 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -37,26 +37,27 @@ type Config struct {
 	Src       string
 	Out       string
 	Work      string
+	PatchDir  string
 	LogFile   string
 	StateFile string
 	ArtDir    string
 	DepDB     string
 
-	SyncOnly bool
-	ListOnly bool
-	Reset    bool
-	OrderRun bool // --order：只重算依赖树
-	DepRun   bool // --deps：只导出依赖表
-	NoLock    bool // 跳过 flock，只读操作可用
-	ShowDB   bool // --db：打印统计
-	ImportLegacy bool // --import：把历史数据导进依赖库
-	Bootstrap    bool // --bootstrap：自举工具链并产出初始化镜像
-	MkImage     bool // --mkimage：从官方包仓库造 rootfs 并导入成镜像
-	AMI         bool // --AMI：造镜像 → 自举工具链 → 全量构建，一条命令跑完
-	FullImage   bool // --full：六组全量造镜像（rsync）
-	Minimal     bool // --minimal：只取白名单里的核心包
-	ForceRebuild bool // --force：--mkimage 时删旧 rootfs 重来
-	PkgMirror   string // 官方二进制包仓库（造镜像用）
+	SyncOnly     bool
+	ListOnly     bool
+	Reset        bool
+	OrderRun     bool   // --order：只重算依赖树
+	DepRun       bool   // --deps：只导出依赖表
+	NoLock       bool   // 跳过 flock，只读操作可用
+	ShowDB       bool   // --db：打印统计
+	ImportLegacy bool   // --import：把历史数据导进依赖库
+	Bootstrap    bool   // --bootstrap：自举工具链并产出初始化镜像
+	MkImage      bool   // --mkimage：从官方包仓库造 rootfs 并导入成镜像
+	AMI          bool   // --AMI：造镜像 → 自举工具链 → 全量构建，一条命令跑完
+	FullImage    bool   // --full：六组全量造镜像（rsync）
+	Minimal      bool   // --minimal：只取白名单里的核心包
+	ForceRebuild bool   // --force：--mkimage 时删旧 rootfs 重来
+	PkgMirror    string // 官方二进制包仓库（造镜像用）
 
 	OnlyGroup string
 	OnlyPkg   string
@@ -142,7 +143,7 @@ func defaultConfig(root string) *Config {
 		Root:         root,
 		MaxPasses:    6,
 		PkgTimeout:   1800,
-		BootTimeout:  7200,
+		BootTimeout:  10800,
 		ArchOverride: "loongarch64",
 		PkgArch:      "loong64",
 		Jobs:         runtime.NumCPU(),
@@ -160,6 +161,7 @@ func defaultConfig(root string) *Config {
 	c.Src = filepath.Join(root, "upstream", "source")
 	c.Out = filepath.Join(root, "out", "packages")
 	c.Work = filepath.Join(root, "work")
+	c.PatchDir = filepath.Join(root, "patch")
 	c.LogFile = filepath.Join(root, "log", "compile.log")
 	c.StateFile = filepath.Join(root, "out", ".state")
 	c.ArtDir = filepath.Join(root, "out", ".artifacts")
@@ -185,7 +187,7 @@ func defaultConfig(root string) *Config {
 // ---------- 日志 ----------
 
 type Logger struct {
-	mu  sync.Mutex
+	mu   sync.Mutex
 	path string
 }
 
@@ -206,17 +208,17 @@ func (l *Logger) write(level, format string, a ...any) {
 	}
 }
 
-func (l *Logger) Info(f string, a ...any)   { l.write("info", f, a...) }
-func (l *Logger) Warn(f string, a ...any)   { l.write("warn", f, a...) }
-func (l *Logger) Err(f string, a ...any)    { l.write("ERR", f, a...) }
-func (l *Logger) Pkg(f string, a ...any)    { l.write("pkg", f, a...) }
-func (l *Logger) Sync(f string, a ...any)   { l.write("sync", f, a...) }
-func (l *Logger) Skip(f string, a ...any)   { l.write("skip", f, a...) }
-func (l *Logger) Tc(f string, a ...any)     { l.write("tc", f, a...) }
-func (l *Logger) Hook(f string, a ...any)   { l.write("hook", f, a...) }
-func (l *Logger) Pass(f string, a ...any)   { l.write("pass", f, a...) }
-func (l *Logger) Build(f string, a ...any)  { l.write("build", f, a...) }
-func (l *Logger) Deps(f string, a ...any)   { l.write("deps", f, a...) }
+func (l *Logger) Info(f string, a ...any)  { l.write("info", f, a...) }
+func (l *Logger) Warn(f string, a ...any)  { l.write("warn", f, a...) }
+func (l *Logger) Err(f string, a ...any)   { l.write("ERR", f, a...) }
+func (l *Logger) Pkg(f string, a ...any)   { l.write("pkg", f, a...) }
+func (l *Logger) Sync(f string, a ...any)  { l.write("sync", f, a...) }
+func (l *Logger) Skip(f string, a ...any)  { l.write("skip", f, a...) }
+func (l *Logger) Tc(f string, a ...any)    { l.write("tc", f, a...) }
+func (l *Logger) Hook(f string, a ...any)  { l.write("hook", f, a...) }
+func (l *Logger) Pass(f string, a ...any)  { l.write("pass", f, a...) }
+func (l *Logger) Build(f string, a ...any) { l.write("build", f, a...) }
+func (l *Logger) Deps(f string, a ...any)  { l.write("deps", f, a...) }
 func (l *Logger) Result(name, st string, rc int) {
 	l.write("RESULT", "%s %s rc=%d", pad(name, 18), pad(st, 4), rc)
 }
