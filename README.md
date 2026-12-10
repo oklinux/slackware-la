@@ -6,14 +6,14 @@ Slackware loongarch64 的构建与安装工具集，各块内容彼此独立、�
 |-|-|-|
 | `SAB/` | Slackware Auto Builder：跟随上游构建安装器 initrd 与 ISO，以及在容器里全量编译 slackwareloong64 包 | Shell + Go |
 | `SAI/` | Slackware 自动安装器：单二进制，终端与网页双前端 | Go |
-| `patches/` | 跨项目共用的第三方源码补丁，按上游项目分目录 | Patch |
+| `patches/` | 全仓补丁：`slackbuild/` 包构建补丁、`initrd/` 安装器 initrd 补丁 | Patch |
 | `wiki/` | 设计与运维文档，从飞书知识库同步 | Markdown |
 
 ## SAB
 
 两套东西放在一起：
 
-- `build.sh` 系列（`build.conf`、`targets.list`、`patches/`、`files/`、`tools/`）——拉上游 source 树，与 `manifest/upstream.sha256` 比对，解包官方 initrd、打补丁、覆盖文件、重打包，可选用 xorriso 塞回 ISO。入口是 `./build.sh`，`--check` 只比对不构建，`--iso` 顺带出 ISO，`--only initrd` 单目标调试。
+- `build.sh` 系列（`build.conf`、`targets.list`、`files/`、`tools/`）——拉上游 source 树，与 `manifest/upstream.sha256` 比对，解包官方 initrd、打补丁、覆盖文件、重打包，可选用 xorriso 塞回 ISO。入口是 `./build.sh`，`--check` 只比对不构建，`--iso` 顺带出 ISO，`--only initrd` 单目标调试。
 - `go/` 下的 `sab`（当前 0.5.40）——Go 实现的全量编译器：按依赖树对 `PKG_GROUPS` 排序多轮编译，用 `--bootstrap` 在容器内重编工具链并固化初始化镜像，`--docker` 走容器沙箱，`--deps` 建依赖库。
 
 编译：

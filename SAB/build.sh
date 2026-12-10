@@ -201,7 +201,7 @@ stage_initrd() {
         return 1
     fi
 
-    for p in patches/initrd/*.patch; do
+    for p in "$ROOT"/../patches/initrd/*.patch; do
         [ -e "$p" ] || continue
         if ! patch -p1 -d "$d" --forward --dry-run -s <"$p" >/dev/null 2>>"$ERR_LOG"; then
             err "补丁预检失败：$p —— 上游可能已变，stage 保留在 $d"

@@ -6,7 +6,7 @@
 
 1. 从上游拉文件（官方 source 树 + loong 二进制安装树）
 2. 与基线 sha256 比对，报告 NEW / CHANGED / 未变
-3. 解包官方 initrd.img，按 `patches/initrd/` 顺序打补丁，再用 `files/initrd/` 覆盖文件
+3. 解包官方 initrd.img，按仓库顶层 `patches/initrd/` 顺序打补丁，再用 `files/initrd/` 覆盖文件
 4. 重新打包成 `out/initrd.img`
 5. 回读产物，确认 inittab 已指向 `/sbin/rc.sai`、rc.sai 在位
 6. 可选：用 xorriso 把新 initrd 塞回原 ISO
@@ -34,7 +34,7 @@ build.sh              主脚本
 build.conf            源地址、STRICT、ISO_BASE 等
 targets.list          要跟随的上游文件清单
 manifest/upstream.sha256   基线，只在人工确认后刷新
-patches/initrd/*.patch     按文件名排序应用，先 dry-run 预检
+../patches/initrd/*.patch  按文件名排序应用，先 dry-run 预检
 files/initrd/              整文件投放，patch 之后覆盖
 tools/cpiotool.py          没有 cpio 时的打包/解包替代
 upstream/                  上游缓存
@@ -49,7 +49,7 @@ deploy/                    systemd unit 与 timer
 
 1. 从 `upstream/initrd/initrd.img` 解包：`xz -dc upstream/initrd/initrd.img | python3 tools/cpiotool.py extract /tmp/x`
 2. 在 `/tmp/x` 里改，`diff -U2` 生成补丁，路径前保留 `a/` `b/`
-3. 存为 `patches/initrd/00N-说明.patch`
+3. 存为 `../patches/initrd/00N-说明.patch`
 4. `./build.sh --only initrd --no-refresh` 验证
 
 补丁预检失败会整体 FAIL 并保留 stage，不会自动跳过或模糊匹配。上游变了以后补丁错位，这里是最早暴露的地方。
