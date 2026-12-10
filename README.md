@@ -1,11 +1,12 @@
 # slackware-la
 
-Slackware loongarch64 的构建与安装工具集，三块内容各自独立、互不依赖：
+Slackware loongarch64 的构建与安装工具集，各块内容彼此独立、互不依赖：
 
 | 目录 | 内容 | 语言 |
 |-|-|-|
 | `SAB/` | Slackware Auto Builder：跟随上游构建安装器 initrd 与 ISO，以及在容器里全量编译 slackwareloong64 包 | Shell + Go |
 | `SAI/` | Slackware 自动安装器：单二进制，终端与网页双前端 | Go |
+| `patches/` | 跨项目共用的第三方源码补丁，按上游项目分目录 | Patch |
 | `wiki/` | 设计与运维文档，从飞书知识库同步 | Markdown |
 
 ## SAB
