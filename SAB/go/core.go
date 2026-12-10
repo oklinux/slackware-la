@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 89 // 每次改动代码 +1
+const Revision = 90 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -64,10 +64,11 @@ type Config struct {
 
 	SkipPkgs map[string]bool
 
-	StageBuild bool
-	DoInstall  bool
-	DoChroot   bool
-	DoDocker   bool
+	StageBuild  bool
+	DoInstall   bool
+	WantInstall bool // 显式 --install：编完即装；不给就按需装
+	DoChroot    bool
+	DoDocker    bool
 	// ChReboot：不用 docker，用 chroot 自建 rootfs 换根自举（思路来自 oktools/f21sys）
 	ChReboot bool
 	// Clean：安全删除 rootfs 与产物（先卸绑定再删，见 clean.go）

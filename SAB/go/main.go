@@ -14,7 +14,7 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --list              列出将编译的包
   ./sab --group a           只编某个组
   ./sab --only bash         只编指定包
-  ./sab --install           编完装进沙箱
+  ./sab --install           编完即装（默认只编不装，别的包缺时才按需装）
   ./sab --chroot            在 SYSROOT 里编
   ./sab --docker            在 Docker 容器里编
   ./sab --chreboot          chroot 换根自举（自建 rootfs，不用 docker）
@@ -95,9 +95,10 @@ func main() {
 		case "--db":
 			cfg.ShowDB = true
 		case "--install":
-			cfg.DoInstall = true
+			// 编完即装；不给这个开关时，全量编译只在别人缺它的时候才装
+			cfg.DoInstall, cfg.WantInstall = true, true
 		case "--chroot":
-			cfg.DoChroot, cfg.DoInstall = true, true
+			cfg.DoChroot = true
 		case "--clean":
 			// 安全删除 rootfs / 产物：先卸 rootfs 下的绑定挂载，再删
 			cfg.Clean = true
@@ -110,7 +111,7 @@ func main() {
 			// chroot 换根自举：自建 rootfs，全程在根里编，装完 glibc 换根
 			cfg.ChReboot, cfg.Bootstrap = true, true
 		case "--docker":
-			cfg.DoDocker, cfg.DoInstall = true, true
+			cfg.DoDocker = true
 		case "--no-skip":
 			cfg.SkipPkgs = map[string]bool{}
 		case "--no-stage-build":
@@ -250,7 +251,7 @@ func main() {
 				cfg.DockerImage = img
 			}
 		}
-		cfg.DoDocker, cfg.DoInstall = true, true
+		cfg.DoDocker = true
 		log.Build("第三步：用自举出的工具链全量构建")
 	}
 

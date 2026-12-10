@@ -142,7 +142,7 @@ BUILD=1  TAG=""  PKGTYPE=txz  MAKEFLAGS=-j<nproc>
 
 报错分两类处理。日志里能抽出缺失依赖（`cannot find -lX`、`fatal error: X: No such file`、`ModuleNotFoundError`、`command not found`、pkg-config 找不到）时，先把依赖落到本地包名，就地编出来装好，再重试当前包，最多往下两层；这类失败不跳过，留给后面的轮次。日志里没有依赖线索的，记进 `out/SKIPPED.txt` 并把该包标成 `SKIP`，后面的轮次不再重试，整轮继续往下跑。
 
-要让后序包拿到前序的库，加 `--install` 并设 `SYSROOT`：
+全量编译默认**只编不装**：产物落在 out/packages，根里保持干净。后序包真正缺某个库或工具、重试时，才把这个依赖装进根里（`ensureInstalled`），装完再试一次。要回到编完即装，加 `--install`，这样后序包直接拿前序装好的库：
 
 ```sh
 SYSROOT=/srv/sysroot ./compile.sh --install

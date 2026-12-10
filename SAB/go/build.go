@@ -516,8 +516,8 @@ func (a *App) collectArtifacts(p Pkg, logf string, before map[string]bool) error
 		}
 	}
 
-	// 编译通过但没产出包：判失败，不能算 OK
-	if c.DoInstall && (c.Sysroot != "" || c.DoDocker) && len(produced) == 0 {
+	// 编译通过但没产出包：判失败，不能算 OK（跟装不装无关）
+	if (c.Sysroot != "" || c.DoDocker) && len(produced) == 0 {
 		return fmt.Errorf("no artifacts")
 	}
 	for _, one := range produced {
@@ -656,7 +656,8 @@ func (a *App) buildStaged(p Pkg, w, sbName, logf string, stages []string) int {
 		done := make(chan error, 1)
 		go func() { done <- cmd.Wait() }()
 
-		rc = a.waitWithInstall(done, logf, installed, c.DoInstall)
+		// 多阶段包（x11）下一阶段要拿上一阶段的库，按阶段装是编译前提，不跟 --install 走
+		rc = a.waitWithInstall(done, logf, installed, true)
 		f.Close()
 
 		// 阶段产物从 TMP 收编
@@ -665,9 +666,7 @@ func (a *App) buildStaged(p Pkg, w, sbName, logf string, stages []string) int {
 				os.Rename(x, filepath.Join(c.Out, filepath.Base(x)))
 			}
 		}
-		if c.DoInstall {
-			a.installNewArtifacts(logf, installed)
-		}
+		a.installNewArtifacts(logf, installed)
 		if fails := a.installFails(); len(fails) > 0 {
 			a.log.Err("%s 阶段 %s 装包失败：%s", p.Name, st, strings.Join(headN(fails, 3), " "))
 			return 5
@@ -1463,24 +1462,64 @@ func (a *App) buildDepsFirst(p Pkg, depth int, seen map[string]bool) (got int) {
 			a.log.Warn("%s 缺 %s，但源码树里没有这个包", p.Name, dep)
 			continue
 		}
-		if a.st.Get(dep) == "OK" && a.cfg.artifactsOK(dep) {
+		if !(a.st.Get(dep) == "OK" && a.cfg.artifactsOK(dep)) {
+			a.log.Info("%s 缺 %s，先编 %s/%s", p.Name, dep, dp.Group, dp.Name)
+			rc := a.buildOne(dp)
+			if rc != 0 {
+				a.buildDepsFirst(dp, depth+1, seen)
+				rc = a.buildOne(dp)
+			}
+			if rc != 0 {
+				a.st.Set(dep, "FAIL")
+				a.log.Warn("依赖 %s 编不动，%s 留给下一轮", dep, p.Name)
+				continue
+			}
+			a.st.Set(dep, "OK")
+		}
+		// 编出来不等于根里能用：这一步才是"需要时才装"
+		if !a.ensureInstalled(dep) {
+			a.log.Warn("%s 有产物但装不进根，%s 留给下一轮", dep, p.Name)
 			continue
 		}
-		a.log.Info("%s 缺 %s，先编 %s/%s", p.Name, dep, dp.Group, dp.Name)
-		rc := a.buildOne(dp)
-		if rc != 0 {
-			a.buildDepsFirst(dp, depth+1, seen)
-			rc = a.buildOne(dp)
-		}
-		if rc != 0 {
-			a.st.Set(dep, "FAIL")
-			a.log.Warn("依赖 %s 编不动，%s 留给下一轮", dep, p.Name)
-			continue
-		}
-		a.st.Set(dep, "OK")
 		got++
 	}
 	return got
+}
+
+// ensureInstalled 按需安装：全量编译默认编完不装，
+// 只有别的包缺它、要重试时，才把它的产物装进构建根。
+// 返回 true 表示根里已经能看到这个包（本来就在，或刚装进去）。
+func (a *App) ensureInstalled(name string) bool {
+	c := a.cfg
+	if c.Sysroot == "" && !c.DoDocker {
+		return false
+	}
+	p, ok := a.findPkg(name)
+	if !ok {
+		return false
+	}
+	if a.installedInSandbox(name, p.Dir) {
+		return true
+	}
+	list := a.outForPkg(p.Dir)
+	if len(list) == 0 {
+		return false
+	}
+	logf := filepath.Join(c.Root, "log", "pkg", "install-ondemand.log")
+	a.log.Info("按需安装 %s（%d 个包）", name, len(list))
+	for _, one := range list {
+		if err := a.installPkgOne(one, logf); err != nil {
+			a.log.Warn("按需安装 %s 失败：%v", one, err)
+			return false
+		}
+	}
+	if name == "glibc" && c.DoChroot {
+		if err := a.chrootRevalidate(); err != nil {
+			a.log.Warn("按需装 glibc 后换根校验失败：%v", err)
+			return false
+		}
+	}
+	return a.installedInSandbox(name, p.Dir)
 }
 
 // recordSkip 非依赖类失败：记一笔就跳过，不再占后面的重试轮次
@@ -1493,7 +1532,12 @@ func (a *App) recordSkip(p Pkg, rc int) {
 
 func (a *App) buildAll() int {
 	c := a.cfg
-	a.log.Build("开始编译，最多 %d 轮，并发 -j%d", c.MaxPasses, c.Jobs)
+	// 全量编译默认编完不装：后序包真正缺某个库或工具时，再按需把它装进根里。
+	// 只有显式 --install 才回到"编完即装"。
+	if !c.WantInstall {
+		c.DoInstall = false
+	}
+	a.log.Build("开始编译，最多 %d 轮，并发 -j%d（安装：%s）", c.MaxPasses, c.Jobs, map[bool]string{true: "编完即装", false: "按需安装"}[c.DoInstall])
 
 	pass := 0
 	for pass < c.MaxPasses {
@@ -1537,7 +1581,10 @@ func (a *App) buildAll() int {
 				a.modularMissing(p.Name, p.Dir)
 				a.log.Pkg("%s/%s FAIL rc=%d  见 log/pkg/%s.log", p.Group, p.Name, rc, p.Name)
 				if deps := a.missingProviders(p.Name); len(deps) > 0 {
-					// 依赖类报错不跳过，等依赖编出来下一轮再试
+					// 依赖类报错不跳过：先把已有的产物装进根，等下一轮再试
+					for _, d := range deps {
+						a.ensureInstalled(d)
+					}
 					a.log.Warn("%s 仍缺依赖：%s，留给下一轮", p.Name, strings.Join(deps, " "))
 				} else {
 					a.recordSkip(p, rc)
