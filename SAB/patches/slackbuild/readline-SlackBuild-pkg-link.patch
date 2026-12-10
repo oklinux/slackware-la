@@ -1,0 +1,9 @@
+--- a/readline.SlackBuild
++++ b/readline.SlackBuild
+@@ -108,5 +108,6 @@
+ ( cd examples/rlfe || exit 1
+   CFLAGS="$SLKCFLAGS -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion" \
++  LDFLAGS="-L$PKG/usr/lib${LIBDIRSUFFIX} -L$PKG/usr/lib" \
+   ./configure \
+     --prefix=/usr \
+     --libdir=/usr/lib${LIBDIRSUFFIX} \

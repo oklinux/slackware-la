@@ -18,6 +18,7 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --chroot            在 SYSROOT 里编
   ./sab --docker            在 Docker 容器里编
   ./sab --chreboot          chroot 换根自举（自建 rootfs，不用 docker）
+  ./sab --clean [root|pkgs|all]  安全删除 rootfs/产物（先卸绑定再删，默认 all）
   ./sab --reset             清空状态与产物
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
@@ -97,6 +98,14 @@ func main() {
 			cfg.DoInstall = true
 		case "--chroot":
 			cfg.DoChroot, cfg.DoInstall = true, true
+		case "--clean":
+			// 安全删除 rootfs / 产物：先卸 rootfs 下的绑定挂载，再删
+			cfg.Clean = true
+			cfg.CleanMode = "all"
+			if i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
+				cfg.CleanMode = rest[i+1]
+				i++
+			}
 		case "--chreboot":
 			// chroot 换根自举：自建 rootfs，全程在根里编，装完 glibc 换根
 			cfg.ChReboot, cfg.Bootstrap = true, true
@@ -140,6 +149,12 @@ func main() {
 	}
 	if cfg.OnlyGroup != "" {
 		cfg.PkgGroups = strings.Fields(cfg.OnlyGroup)
+	}
+
+	if cfg.Clean {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log}
+		os.Exit(app.runClean())
 	}
 
 	mkdirp(filepath.Join(cfg.Root, "log", "pkg"))

@@ -1,0 +1,21 @@
+--- a/perl.SlackBuild
++++ b/perl.SlackBuild
+@@ -246,6 +246,8 @@
+     cp -a README* $PKG/usr/doc/perl-$VERSION/DBI-${DBI}
+     chmod 644 $PKG/usr/doc/perl-$VERSION/DBI-${DBI}/README*
+   ) || exit 1
++  # 根里没有 libmariadb 时跳过 DBD-mysql：它硬要 mysql_config，缺了就 abort 整包
++  if command -v mysql_config >/dev/null 2>&1; then
+   ( tar xzvf $CWD/DBD-mysql-${DBDMYSQL}.tar.gz || exit 1
+     cd DBD-mysql-${DBDMYSQL}
+     chown -R root:root .
+@@ -260,6 +262,9 @@
+     cp -a INSTALL.html README* TODO $PKG/usr/doc/perl-$VERSION/DBD-mysql-${DBDMYSQL}
+     chmod 644 $PKG/usr/doc/perl-$VERSION/DBD-mysql-${DBDMYSQL}/*
+   ) || exit 1
++  else
++    echo "跳过 DBD-mysql：根里没有 mysql_config"
++  fi
+   ( tar xzvf $CWD/File-ShareDir-${FILESHAREDIR}.tar.gz || exit 1
+     cd File-ShareDir-${FILESHAREDIR}
+     chown -R root:root .

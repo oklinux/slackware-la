@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,6 +23,12 @@ const chrootLoader = "/lib64/ld-linux-loongarch-lp64d.so.1"
 func mustRebuildInChain(name string) bool {
 	switch name {
 	case "texinfo": // Texinfo 的 Perl XS 绑定旧 perl 时，新根里 makeinfo 直接报 API 版本不匹配
+		return true
+	case "openssl": // 链首那遍链的是宿主 glibc，换根后必须用新 glibc 再编一次
+		return true
+	case "perl":
+		// 宿主灌进来的 5.40 旧树必须被新 perl 干净覆盖，skip 就永远盖不上；
+		// 盖不上 → texinfo 拿新头链旧库 → Perl_newSVsv_flags_NN undefined
 		return true
 	}
 	return false
@@ -162,27 +169,90 @@ func (a *App) ensureChrootRoot() error {
 	return nil
 }
 
-// fixLibLinks 补 /usr/lib 下的 -l 用链接。
-// loong 这套布局把 .so 放在 /usr/lib64，/usr/lib 只有 .a；SlackBuild 里一句 -L/usr/lib
-// 就能让 ld 跳到 libm.a，静态库里 __scalbn 缺定义直接炸（sqlite 就是这么挂的）。
+// 这些库在现代 glibc 里已并入 libc，没有独立 .so
+var mergedToLibc = map[string]bool{
+	"libpthread": true, "libdl": true, "librt": true, "libutil": true,
+}
+
+// fixLibLinks 补 -l 用的 .so 链接。
+//
+// 两个坑都要躲：
+//  1) /usr/lib 里只有 .a，SlackBuild 一句 -L/usr/lib 让 ld 命中 libm.a，静态库缺定义直接炸（sqlite）；
+//     所以要在 /usr/lib 补 .so。
+//  2) 但绝对不能往 /lib64 里塞 .so 软链：ld 的搜索顺序是 /lib64 /usr/lib64 /lib /usr/lib，
+//     glibc 的 libc.so 是**链接脚本**（GROUP(libc.so.6 libc_nonshared.a AS_NEEDED(ld.so))），
+//     脚本在 /usr/lib64；/lib64/libc.so 一旦被换成指向 libc.so.6 的软链，
+//     libc_nonshared.a 就被跳掉，atexit 这类符号立刻 undefined reference。
 func (a *App) fixLibLinks(root string) {
 	for _, n := range []string{
 		"libm", "libc", "libpthread", "libdl", "librt", "libutil",
 		"libresolv", "libanl", "libcrypt", "libnsl", "libmvec", "libBrokenLocale",
+		// libtextstyle 是 gettext 自带的样式库，装进 /usr/lib64 只有 .so.0 没有 dev 链；
+		// gettext-tools 的 libgettextsrc 重链接要 -ltextstyle，缺链接就 "cannot find -ltextstyle"
+		"libtextstyle",
 	} {
+		usrLib64 := filepath.Join(root, "usr/lib64", n+".so")
+		lib64 := filepath.Join(root, "lib64", n+".so")
+
+		// 清掉自己以前塞进 /lib64 的软链（会掩盖 glibc 链接脚本）
+		if fi, err := os.Lstat(lib64); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+			if st, err2 := os.Stat(usrLib64); err2 == nil && !st.IsDir() {
+				os.Remove(lib64)
+				a.log.Info("移除会掩盖链接脚本的 %s", lib64)
+			}
+		}
+
 		dst := filepath.Join(root, "usr/lib", n+".so")
 		if exists(dst) {
 			continue
 		}
-		for _, cand := range []string{n + ".so.6", n + ".so"} {
-			src := filepath.Join(root, "lib64", cand)
-			if exists(src) || exists(filepath.Join(root, "usr/lib64", cand)) {
-				os.MkdirAll(filepath.Join(root, "usr/lib"), 0o755)
-				target := "../../lib64/" + cand
-				os.Symlink(target, dst)
-				a.log.Info("补链接 usr/lib/%s.so → %s", n, target)
+		os.MkdirAll(filepath.Join(root, "usr/lib"), 0o755)
+
+		// 优先指向 glibc 的链接脚本，其次才是版本化的 .so
+		var target string
+		for _, p := range []string{usrLib64, lib64} {
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				target = p
 				break
 			}
+		}
+		if target == "" {
+			var real string
+			for _, d := range []string{filepath.Join(root, "lib64"), filepath.Join(root, "usr/lib64")} {
+				m, _ := filepath.Glob(filepath.Join(d, n+".so.*"))
+				sort.Sort(sort.Reverse(sort.StringSlice(m)))
+				if len(m) > 0 && !strings.Contains(m[0], "linuxthreads") {
+					real = m[0]
+					break
+				}
+			}
+			if real != "" {
+				target = real
+			}
+		}
+		if target == "" {
+			// glibc 2.34 起并入 libc 的库连桩都没有，rust 的 libc crate 仍要 -lutil，
+			// 用 linker script 顶上。
+			if mergedToLibc[n] {
+				os.WriteFile(dst, []byte("INPUT ( -lc )\n"), 0o644)
+				a.log.Info("合成 linker script %s（并入 libc）", dst)
+			}
+			continue
+		}
+		// 真实文件在 usr/lib64 时，顺手在那也补一条 dev 链（-L/usr/lib64 要用）。
+		// 绝不在 /lib64 干这事：glibc 的链接脚本在 usr/lib64，lib64 里加链会把它盖掉。
+		if filepath.Dir(target) == filepath.Join(root, "usr/lib64") {
+			same := filepath.Join(root, "usr/lib64", n+".so")
+			if !exists(same) {
+				os.Symlink(filepath.Base(target), same)
+			}
+		}
+		rel, err := filepath.Rel(filepath.Join(root, "usr/lib"), target)
+		if err != nil {
+			rel = target
+		}
+		if os.Symlink(rel, dst) == nil {
+			a.log.Info("补链接 usr/lib/%s.so → %s", n, rel)
 		}
 	}
 }

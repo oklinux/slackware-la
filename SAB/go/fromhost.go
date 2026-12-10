@@ -59,7 +59,7 @@ var hostLibPatterns = []string{
 	"libkeyutils.so*", "libctf.so*", "libbfd*.so*", "libopcodes*.so*",
 	"libsframe.so*", "libdebuginfod.so*", "libipt.so*", "libzstd.so*",
 	"libxml2.so*", "libjansson.so*", "libjson-c.so*", "libgssapi_krb5.so*", "libkrb5.so*", "libk5crypto.so*",
-	"libpython3*.so*",
+	"libpython3*.so*", "libperl.so*",
 	// gettext：libstdc++/gcc 的 po 目录要用 msgfmt，msgfmt 动态链 libgettextsrc，
 	// 只带 /usr/bin/msgfmt 不带库就会 Error 127 把 stage1 判死
 	"libgettextsrc-*.so*", "libgettextlib-*.so*", "libgettextpo*.so*",
@@ -101,6 +101,12 @@ func (a *App) mkImageFromHost() int {
 		"etc/ssl/private", "etc/passwd-", "etc/group-",
 		// ccache 是宿主缓存包装，容器里没有它的库就报 127，sqlite configure 会判编译器不可用
 		"usr/bin/ccache",
+		// mysql_config/mariadb_config 是宿主探针：perl 的 Configure 一看到它就去试
+		// DBD::mysql，根里没有 libmariadb 就 "Can't link/include C library 'mariadb', aborting"
+		"usr/bin/mysql_config", "usr/bin/mariadb_config",
+		// emacs 是在 usr/bin 整目录里被顺手带进来的，它自己链 libtiff/libgif/libotf 一大堆；
+		// gettext 的 po-mode 一看到 emacs 就去编 .elc，直接 127
+		"usr/bin/emacs*", "usr/share/emacs*",
 	} {
 		args = append(args, "--exclude="+e)
 	}
@@ -178,6 +184,11 @@ func (a *App) buildHostList() ([]string, int) {
 		// texinfo    makeinfo/texi2any 的 .pm 与 texinfo 模板
 		// python3.12 glibc configure 的 python 脚本要标准库
 		"usr/share/bison", "usr/share/texinfo", "usr/lib64/python3.12",
+		// perl：hostLibPatterns 带了 usr/bin/perl，却不带 libperl.so 与 perl5/CORE 时，
+		// makeinfo 一跑就 "libperl.so: cannot open shared object file"，bfd 的 info 直接 Error 127
+		// perl 的核心模块不在 lib64 而在 share：strict.pm 等在 /usr/share/perl5，
+		// 只带 libperl.so 会变成 "Can't locate strict.pm in @INC"
+		"usr/lib64/perl5", "usr/lib64/perl5/vendor_perl", "usr/share/perl5",
 		// rust：rustc 的 target 库与 std 都在这里，不在 PATH 也不会被 ldd 发现
 		"usr/lib64/rustlib",
 	} {
@@ -186,16 +197,12 @@ func (a *App) buildHostList() ([]string, int) {
 		}
 	}
 
-	// 头文件：只带编译 C/C++ 真正用到的子目录。
-	// 整个 /usr/include 是 834M，里面有 boost/qt/mlir 这些跟工具链无关的。
+	// 头文件：整个 /usr/include 全带走（834M 里的大头 boost/clang/llvm/mlir/qt
+	// 在 tar 的 --exclude 里砍掉）。
+	// 以前是白名单，结果 Ada 的 gnatlib 用到 net/if.h 这种不在名单里的目录就断，
+	// 白名单永远补不完。
 	for _, d := range []string{
-		"usr/include/sys", "usr/include/gnu", "usr/include/bits",
-		"usr/include/linux", "usr/include/asm-generic", "usr/include/asm-loongarch",
-		// asm 是指向 asm-loongarch 的符号链接，本体在上面；链接一起带走，
-		// 否则 linux/errno.h 里的 #include <asm/errno.h> 直接找不到
-		"usr/include/asm",
-		"usr/include/c++", "usr/include/netinet", "usr/include/arpa",
-		"usr/include/rpc", "usr/include/nfs", "usr/include/protocols",
+		"usr/include",
 	} {
 		if exists("/" + d) {
 			set["/"+d] = true

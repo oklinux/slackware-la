@@ -171,8 +171,37 @@ func (a *App) modularMissing(pkg, dir string) bool {
 // 脚本自己下一条命令就 exec 失败，装到一半退出——旧 loader 被删、新文件没落地，
 // 构建根直接变成一句 /bin/sh 都跑不起来。所以 glibc 主包用容器内 tar 直接解，
 // 解完用新 loader 验一次，失败立刻报出来。
+// purgeStaleInRoot：装某个包之前，先清掉宿主灌进来的同名旧树。
+// perl 是典型：宿主带进来 /usr/lib64/perl5 的 5.40 树和它的 CORE/libperl.so，
+// 新 perl 5.44 装进去只覆盖了一部分，于是 texinfo 拿 5.44 的头去链 5.40 的库，
+// 直接 undefined reference to `Perl_newSVsv_flags_NN'。
+func (a *App) purgeStaleInRoot(name string) {
+	root := a.cfg.Sysroot
+	if root == "" || !strings.HasPrefix(name, "perl-") {
+		return
+	}
+	for _, p := range []string{
+		"usr/lib64/perl5", "usr/share/perl5", "usr/lib64/perl5/vendor_perl",
+	} {
+		d := filepath.Join(root, p)
+		if isDir(d) {
+			os.RemoveAll(d)
+			a.log.Info("清掉宿主旧 perl 树：%s", p)
+		}
+	}
+	for _, g := range []string{"lib64/libperl.so*", "usr/lib64/libperl.so*"} {
+		m, _ := filepath.Glob(filepath.Join(root, g))
+		for _, f := range m {
+			os.Remove(f)
+		}
+	}
+}
+
 func (a *App) installPkgOne(one, logf string) error {
 	c := a.cfg
+	if c.DoChroot && c.Sysroot != "" {
+		a.purgeStaleInRoot(one)
+	}
 	if isGlibcOptional(one) {
 		a.log.Info("%s 自举用不到，跳过安装", one)
 		return nil
@@ -548,10 +577,25 @@ func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
 		env = append(env, "http_proxy="+c.Proxy, "https_proxy="+c.Proxy,
 			"HTTP_PROXY="+c.Proxy, "HTTPS_PROXY="+c.Proxy, "no_proxy="+c.NoProxy)
 	}
+	// 从零自举时 rootfs 里还没有 texinfo：makeinfo 是 perl 脚本、perl 又没有 libperl.so，
+	// bfd 的 doc/bfd.info 会 Error 127。这类"前期包"直接让 MAKEINFO=true，
+	// make 把 info 当成已生成，跳过文档不跳二进制。
+	if noMakeinfo(p.Name) {
+		env = append(env, "MAKEINFO=true")
+	}
 	args := append([]string{"env", "-i"}, env...)
 	args = append(args, "chroot", c.Sysroot, "/bin/bash", "-c", inner)
 	cmd := exec.Command(args[0], args[1:]...)
 	return a.runBuildCmd(cmd, logf, sbName)
+}
+
+// noMakeinfo：链前期、rootfs 里还没有可用 texinfo/perl 的包，屏蔽 makeinfo
+func noMakeinfo(name string) bool {
+	switch name {
+	case "binutils":
+		return true
+	}
+	return false
 }
 
 // 单次构建（宿主，仅流程验证）
@@ -961,10 +1005,15 @@ func (a *App) findPkg(name string) (Pkg, bool) {
 //	编完直接顶掉宿主那个 1.6.0，"meson < 1.11" 的闸自然就满足了。
 //	（setuptools 源码树里没有，不在链里；python3 自带的 ensurepip 够用）
 var bootstrapChain = []string{
-	"isl", "binutils", "gcc", "m4", "perl", "autoconf", "automake", "libtool", "gettext",
+	"isl", "binutils", "gcc", "m4",
+	// expat / openssl 必须在 perl 前面：perl 的 SlackBuild 会顺手编 XML-Parser 与
+	// Net-SSLeay，前者要 expat.h，后者链接要 -lssl -lcrypto，排在 perl 后面就直接
+	// "cannot find -lssl"。openssl 这遍链的是宿主 glibc，装完 glibc 会强制重编一次。
+	"expat", "openssl",
+	"perl", "autoconf", "automake", "libtool", "gettext",
 	"bison", "lzip", "texinfo", "glibc", "gcc",
 	"zlib", "bzip2", "xz",
-	"expat", "gdbm", "ncurses", "readline", "libffi", "openssl",
+	"gdbm", "ncurses", "readline", "libffi", "openssl",
 	"tcl", "icu4c", // sqlite 的 --enable-icu 要 unicode/utypes.h，链里补源码
 	"sqlite", "python3",
 	"python-setuptools", // meson 的 setup.py 要 setuptools

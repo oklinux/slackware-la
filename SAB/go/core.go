@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 70 // 每次改动代码 +1
+const Revision = 88 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -70,6 +70,9 @@ type Config struct {
 	DoDocker   bool
 	// ChReboot：不用 docker，用 chroot 自建 rootfs 换根自举（思路来自 oktools/f21sys）
 	ChReboot bool
+	// Clean：安全删除 rootfs 与产物（先卸绑定再删，见 clean.go）
+	Clean     bool
+	CleanMode string // root / pkgs / all
 
 	DockerImage string
 	Proxy       string
