@@ -140,6 +140,8 @@ BUILD=1  TAG=""  PKGTYPE=txz  MAKEFLAGS=-j<nproc>
 
 组顺序 `a ap d e f k l n t tcl x xap`，组内按目录名。单遍必然编不全，脚本按轮推进：本轮有成功就再来一轮，只重试失败的，直到全绿或一轮毫无进展。
 
+报错分两类处理。日志里能抽出缺失依赖（`cannot find -lX`、`fatal error: X: No such file`、`ModuleNotFoundError`、`command not found`、pkg-config 找不到）时，先把依赖落到本地包名，就地编出来装好，再重试当前包，最多往下两层；这类失败不跳过，留给后面的轮次。日志里没有依赖线索的，记进 `out/SKIPPED.txt` 并把该包标成 `SKIP`，后面的轮次不再重试，整轮继续往下跑。
+
 要让后序包拿到前序的库，加 `--install` 并设 `SYSROOT`：
 
 ```sh
@@ -154,6 +156,7 @@ SYSROOT=/srv/sysroot ./compile.sh --install
 - `log/pkg/<pkg>.log`：单包完整输出
 - `log/compile.log`：总流程与每轮统计
 - `out/FAILED.txt`：失败清单 + 产物列表
+- `out/SKIPPED.txt`：非依赖类报错被跳过的包，一行一个
 
 ## 前提
 

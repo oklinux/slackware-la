@@ -138,19 +138,19 @@ func (d *DepDB) Packages() ([]PkgRow, error) {
 // ---------- 依赖抽取 ----------
 
 var (
-	reNoPkg      = regexp.MustCompile(`No package '([^']+)' found`)
-	reReqBy      = regexp.MustCompile(`Package '([^']+)', required by`)
-	reLinkLib    = regexp.MustCompile(`cannot find -l([^ \t]+)`)
-	reHeader     = regexp.MustCompile(`fatal error: ([^ :]+): No such file`)
-	rePyModule   = regexp.MustCompile(`ModuleNotFoundError: No module named '([^']+)'`)
-	reProg       = regexp.MustCompile(`command not found: ([A-Za-z0-9_.+-]+)`)
-	reUnshare    = regexp.MustCompile(`unshare: unshare failed`)
+	reNoPkg       = regexp.MustCompile(`No package '([^']+)' found`)
+	reReqBy       = regexp.MustCompile(`Package '([^']+)', required by`)
+	reLinkLib     = regexp.MustCompile(`cannot find -l([^ \t]+)`)
+	reHeader      = regexp.MustCompile(`fatal error: ([^ :]+): No such file`)
+	rePyModule    = regexp.MustCompile(`ModuleNotFoundError: No module named '([^']+)'`)
+	reProg        = regexp.MustCompile(`command not found: ([A-Za-z0-9_.+-]+)`)
+	reUnshare     = regexp.MustCompile(`unshare: unshare failed`)
 	reDepNotFound = regexp.MustCompile(`Dependency ([A-Za-z0-9_.+-]+) (?:for host machine )?found: NO`)
-	reSLRequires = regexp.MustCompile(`(?m)^REQUIRES="([^"]*)"`)
-	reLinkFlag   = regexp.MustCompile(`(?:\s|^)-l([A-Za-z0-9_.+-]+)`)
-	reTrailNum   = regexp.MustCompile(`-\d+$`)
-	reTrailVer   = regexp.MustCompile(`\.\d+$`)
-	reTxzName    = regexp.MustCompile(`^(.+)-[^-]+-[^-]+\.txz$`)
+	reSLRequires  = regexp.MustCompile(`(?m)^REQUIRES="([^"]*)"`)
+	reLinkFlag    = regexp.MustCompile(`(?:\s|^)-l([A-Za-z0-9_.+-]+)`)
+	reTrailNum    = regexp.MustCompile(`-\d+$`)
+	reTrailVer    = regexp.MustCompile(`\.\d+$`)
+	reTxzName     = regexp.MustCompile(`^(.+)-[^-]+-[^-]+\.txz$`)
 )
 
 // 与 compile.sh 的 extract_missing 同一套形态，另补 meson 的 Dependency found: NO
@@ -290,6 +290,51 @@ func normalize(s string) string {
 	return s
 }
 
+// resolveName 把一个依赖名落到最可能的本地包：别名表 → 同名 → normalize 唯一 → 多候选取最短
+// src 是依赖方自己，不能解析成自己（自引用会让拓扑排序成环）
+func resolveName(target, src string, byName map[string]string, byNorm map[string][]string) string {
+	low := strings.ToLower(target)
+	if alias, ok := sonameAlias[normalize(target)]; ok {
+		if v, ok := byName[alias]; ok && v != src {
+			return v
+		}
+	}
+	if v, ok := byName[low]; ok && v != src {
+		return v
+	}
+	cands := byNorm[normalize(target)]
+	if len(cands) == 1 && cands[0] != src {
+		return cands[0]
+	}
+	if len(cands) > 1 {
+		best := cands[0]
+		for _, cand := range cands[1:] {
+			if len(cand) < len(best) {
+				best = cand
+			}
+		}
+		if best != src {
+			return best
+		}
+	}
+	return ""
+}
+
+// ProviderFor 把一个缺失依赖名解析成本地包名，供“报错先找依赖”用
+func (d *DepDB) ProviderFor(target, src string) (string, error) {
+	pkgs, err := d.Packages()
+	if err != nil {
+		return "", err
+	}
+	byName := map[string]string{}
+	byNorm := map[string][]string{}
+	for _, p := range pkgs {
+		byName[strings.ToLower(p.Name)] = p.Name
+		byNorm[normalize(p.Name)] = append(byNorm[normalize(p.Name)], p.Name)
+	}
+	return resolveName(target, src, byName, byNorm), nil
+}
+
 func (d *DepDB) Resolve() (resolved, total int, err error) {
 	pkgs, err := d.Packages()
 	if err != nil {
@@ -333,25 +378,25 @@ func (d *DepDB) Resolve() (resolved, total int, err error) {
 			}
 		}
 		if prov == "" {
-		if v, ok := byName[low]; ok && v != p.src {
-			prov = v
-		} else {
-			cands := byNorm[normalize(p.target)]
-			if len(cands) == 1 && cands[0] != p.src {
-				prov = cands[0]
-			} else if len(cands) > 1 {
-				// 多个候选时取名字最短的（libXrender 优于 libXrender-devel 之类）
-				best := cands[0]
-				for _, cand := range cands[1:] {
-					if len(cand) < len(best) {
-						best = cand
+			if v, ok := byName[low]; ok && v != p.src {
+				prov = v
+			} else {
+				cands := byNorm[normalize(p.target)]
+				if len(cands) == 1 && cands[0] != p.src {
+					prov = cands[0]
+				} else if len(cands) > 1 {
+					// 多个候选时取名字最短的（libXrender 优于 libXrender-devel 之类）
+					best := cands[0]
+					for _, cand := range cands[1:] {
+						if len(cand) < len(best) {
+							best = cand
+						}
+					}
+					if best != p.src {
+						prov = best
 					}
 				}
-				if best != p.src {
-					prov = best
-				}
 			}
-		}
 		}
 		if prov != "" {
 			resolved++

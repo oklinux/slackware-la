@@ -974,36 +974,37 @@ func (a *App) findPkg(name string) (Pkg, bool) {
 // 第二遍才链到刚编出来的新 glibc。
 //
 // 这一段原来只有 binutils/gcc/glibc，缺的全在 glibc 身上撞出来：
-//   m4         bison 与 autoconf 的运行时都调它
-//   perl       autoconf/automake/texinfo 全是 perl 脚本；原来 perl 排在第 5 步
-//              之后的 python3 前置段，glibc 走 libxcrypt 的 autogen.sh 时
-//              根本没有 autoreconf，直接 "command not found"
-//   autoconf   glibc 自带的 libxcrypt 要 autoreconf 生成 configure
-//   automake   autoreconf 调它
-//   libtool    glibc 自带的 libxcrypt 走 autoreconf，缺 libtoolize 直接
-//              "failed to run libtoolize: No such file or directory"
-//   gettext    gcc/glibc 的 po 处理要 msgfmt/msgmerge
-//   bison      glibc 2.44 的 intl/plural.c 靠它生成，缺 /usr/share/bison 数据
-//              就报 "m4sugar.m4: cannot open"
-//   lzip       glibc 的 aaa_glibc-solibs / glibc-i18n 产物是 .tar.lz，makepkg
-//              直接 exec lzip，缺了就 "tar (child): lzip: Cannot exec"
-//   texinfo    makeinfo/texi2any 生成 info 用，texi2any 是 perl 脚本，故在 perl 后
 //
-//	第二段 python3 的前置链：
-//	  zlib
-//	  bzip2 xz     python3 的 bz2 / lzma 模块
-//	  expat        python3.SlackBuild 第 105 行 --with-system-expat 写死
-//	  gdbm         第 104 行 --with-dbmliborder=gdbm:ndbm
-//	  ncurses readline
-//	  libffi       ctypes
-//	  openssl      _ssl
-//	  tcl          sqlite 的 sqlite-check-tcl 要 tclsh8.6，宿主根本没有
-//	  sqlite       第 106 行 --enable-loadable-sqlite-extensions
-//	  python3      带 --enable-optimizations，三轮 PGO，这一段最慢
+//	  m4         bison 与 autoconf 的运行时都调它
+//	  perl       autoconf/automake/texinfo 全是 perl 脚本；原来 perl 排在第 5 步
+//	             之后的 python3 前置段，glibc 走 libxcrypt 的 autogen.sh 时
+//	             根本没有 autoreconf，直接 "command not found"
+//	  autoconf   glibc 自带的 libxcrypt 要 autoreconf 生成 configure
+//	  automake   autoreconf 调它
+//	  libtool    glibc 自带的 libxcrypt 走 autoreconf，缺 libtoolize 直接
+//	             "failed to run libtoolize: No such file or directory"
+//	  gettext    gcc/glibc 的 po 处理要 msgfmt/msgmerge
+//	  bison      glibc 2.44 的 intl/plural.c 靠它生成，缺 /usr/share/bison 数据
+//	             就报 "m4sugar.m4: cannot open"
+//	  lzip       glibc 的 aaa_glibc-solibs / glibc-i18n 产物是 .tar.lz，makepkg
+//	             直接 exec lzip，缺了就 "tar (child): lzip: Cannot exec"
+//	  texinfo    makeinfo/texi2any 生成 info 用，texi2any 是 perl 脚本，故在 perl 后
 //
-//	第三段 构建系统：meson。upstream/source/d/meson 里就是 1.12.1.tar.lz，
-//	编完直接顶掉宿主那个 1.6.0，"meson < 1.11" 的闸自然就满足了。
-//	（setuptools 源码树里没有，不在链里；python3 自带的 ensurepip 够用）
+//		第二段 python3 的前置链：
+//		  zlib
+//		  bzip2 xz     python3 的 bz2 / lzma 模块
+//		  expat        python3.SlackBuild 第 105 行 --with-system-expat 写死
+//		  gdbm         第 104 行 --with-dbmliborder=gdbm:ndbm
+//		  ncurses readline
+//		  libffi       ctypes
+//		  openssl      _ssl
+//		  tcl          sqlite 的 sqlite-check-tcl 要 tclsh8.6，宿主根本没有
+//		  sqlite       第 106 行 --enable-loadable-sqlite-extensions
+//		  python3      带 --enable-optimizations，三轮 PGO，这一段最慢
+//
+//		第三段 构建系统：meson。upstream/source/d/meson 里就是 1.12.1.tar.lz，
+//		编完直接顶掉宿主那个 1.6.0，"meson < 1.11" 的闸自然就满足了。
+//		（setuptools 源码树里没有，不在链里；python3 自带的 ensurepip 够用）
 var bootstrapChain = []string{
 	"isl", "binutils", "gcc", "m4",
 	// expat / openssl 必须在 perl 前面：perl 的 SlackBuild 会顺手编 XML-Parser 与
@@ -1074,7 +1075,6 @@ func (a *App) bootstrap() int {
 		a.log.Warn("失败现场已写入 %s，容器保留（翻完再删）", f)
 	}
 
-
 	// seedCutoff：第二次 gcc 的下标。链前半段可以补宿主物，之后不行。
 	seedCutoff := len(bootstrapChain)
 	gccSeen := 0
@@ -1087,7 +1087,7 @@ func (a *App) bootstrap() int {
 		}
 	}
 
-		a.sbx.toolchainUpgrade()
+	a.sbx.toolchainUpgrade()
 
 	// 1. 把当前容器（来自本机 rootfs）固化成 seed 镜像
 	seed := "sab-seed:" + c.PkgArch
@@ -1416,6 +1416,81 @@ func firstLine(s string) string {
 
 // ---------- 多轮 ----------
 
+// ---------- 失败先找依赖 ----------
+
+// logfFor 构建日志路径（与 buildOne 用的一致）
+func (a *App) logfFor(name string) string {
+	return filepath.Join(a.cfg.Root, "log", "pkg", name+".log")
+}
+
+// missingProviders 从失败日志里抽缺失依赖，解析成本地包名。
+// 只读日志、不猜：日志里没有依赖类报错就返回空。
+func (a *App) missingProviders(name string) []string {
+	deps := extractMissing(name, a.logfFor(name))
+	if len(deps) == 0 {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, d := range deps {
+		if baseSoname(d.Target) {
+			continue
+		}
+		prov, err := a.db.ProviderFor(d.Target, name)
+		if err != nil || prov == "" || seen[prov] {
+			continue
+		}
+		seen[prov] = true
+		out = append(out, prov)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// buildDepsFirst 把失败包缺的依赖先编出来，编成装好再由调用方重试。
+// depth 最多往下一层两层，防止依赖互相指着转圈。
+func (a *App) buildDepsFirst(p Pkg, depth int, seen map[string]bool) (got int) {
+	if depth > 2 {
+		return 0
+	}
+	for _, dep := range a.missingProviders(p.Name) {
+		if seen[dep] {
+			continue
+		}
+		seen[dep] = true
+		dp, ok := a.findPkg(dep)
+		if !ok {
+			a.log.Warn("%s 缺 %s，但源码树里没有这个包", p.Name, dep)
+			continue
+		}
+		if a.st.Get(dep) == "OK" && a.cfg.artifactsOK(dep) {
+			continue
+		}
+		a.log.Info("%s 缺 %s，先编 %s/%s", p.Name, dep, dp.Group, dp.Name)
+		rc := a.buildOne(dp)
+		if rc != 0 {
+			a.buildDepsFirst(dp, depth+1, seen)
+			rc = a.buildOne(dp)
+		}
+		if rc != 0 {
+			a.st.Set(dep, "FAIL")
+			a.log.Warn("依赖 %s 编不动，%s 留给下一轮", dep, p.Name)
+			continue
+		}
+		a.st.Set(dep, "OK")
+		got++
+	}
+	return got
+}
+
+// recordSkip 非依赖类失败：记一笔就跳过，不再占后面的重试轮次
+func (a *App) recordSkip(p Pkg, rc int) {
+	f := filepath.Join(a.cfg.Root, "out", "SKIPPED.txt")
+	fh := mustOpenAppend(f)
+	fmt.Fprintf(fh, "%s\t%s\trc=%d\tlog/pkg/%s.log\n", p.Group, p.Name, rc, p.Name)
+	fh.Close()
+}
+
 func (a *App) buildAll() int {
 	c := a.cfg
 	a.log.Build("开始编译，最多 %d 轮，并发 -j%d", c.MaxPasses, c.Jobs)
@@ -1441,7 +1516,16 @@ func (a *App) buildAll() int {
 				a.log.Skip("%s", p.Name)
 				continue
 			}
+			if a.st.Get(p.Name) == "SKIP" {
+				continue // 非依赖错误已经记过，后面几轮不再重试
+			}
 			rc := a.buildOne(p)
+			if rc != 0 {
+				if got := a.buildDepsFirst(p, 1, map[string]bool{p.Name: true}); got > 0 {
+					a.log.Info("%s 补编了 %d 个依赖，重试一次", p.Name, got)
+					rc = a.buildOne(p)
+				}
+			}
 			if rc == 0 {
 				a.st.Set(p.Name, "OK")
 				progress++
@@ -1452,6 +1536,14 @@ func (a *App) buildAll() int {
 				newFail++
 				a.modularMissing(p.Name, p.Dir)
 				a.log.Pkg("%s/%s FAIL rc=%d  见 log/pkg/%s.log", p.Group, p.Name, rc, p.Name)
+				if deps := a.missingProviders(p.Name); len(deps) > 0 {
+					// 依赖类报错不跳过，等依赖编出来下一轮再试
+					a.log.Warn("%s 仍缺依赖：%s，留给下一轮", p.Name, strings.Join(deps, " "))
+				} else {
+					a.recordSkip(p, rc)
+					a.st.Set(p.Name, "SKIP")
+					a.log.Skip("%s 不是依赖问题，记录后跳过", p.Name)
+				}
 			}
 		}
 		a.st.Save()
@@ -1478,7 +1570,16 @@ func (a *App) buildAll() int {
 			failn++
 		}
 	}
-	a.log.Build("结果：共 %d，成功 %d，失败 %d", total, okn, failn)
+	skipn := 0
+	for _, v := range st {
+		if v == "SKIP" {
+			skipn++
+		}
+	}
+	a.log.Build("结果：共 %d，成功 %d，失败 %d，其中非依赖错误跳过 %d", total, okn, failn, skipn)
+	if skipn > 0 {
+		a.log.Info("跳过的包清单：out/SKIPPED.txt")
+	}
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s  成功 %d / 共 %d\n", time.Now().Format("2006-01-02 15:04:05"), okn, total)
