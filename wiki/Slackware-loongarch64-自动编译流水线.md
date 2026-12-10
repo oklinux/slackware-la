@@ -466,3 +466,28 @@ tar 585 MB → sai-build:loong64  605 MB
 **结果**：14:47 重跑，日志第一行确认 7200 秒生效，binutils 复用已有产物跳过，gcc 重新开编。注意 gcc 的工作目录被清空过，这次是从头编，不能指望续用上一次的 .o。
 
 **遗留**：meson 和 cargo 的升级仍然失败（容器里找不到 meson、rustup 代理不可达），与本条无关，但会让 meson 与 edition2024 的包继续卡住。
+## libgo 不支持 loongarch64：gcc 卡住的真正原因（0.5.41）
+
+0.5.40 把自举单包超时提到 7200 秒后，gcc 这一轮跑了约 115 分钟，压线跑完，没有再被超时杀掉，但退出码是 1。日志 44544 行附近是真正的错：
+
+```
+configure: error: "could not determine GOARCH from loongarch64-slackware-linux-gnu"
+make[1]: *** [Makefile:24111: configure-target-libgo] Error 1
+```
+
+问题不在超时，在 go 语言。源码树里 go 是齐的：`gcc-16.2.0/libgo` 目录存在，`slack-desc.gcc-go` 也在，`gcc.SlackBuild` 有完整的 gcc-go 打包块。缺的是 libgo 的架构表——`libgo/configure.ac` 里 `ALLGOARCH` 只有 386、alpha、amd64、amd64p32、arm、armbe、arm64、arm64be、ia64、m68k、mips 系列、nios2、ppc 系列、riscv 系列、s390 系列、sh 系列、sparc 系列、wasm，没有 loong；下面的 `case ${host}` 也没有 `loongarch64-*` 分支，推导出 `GOARCH=unknown` 就直接 `AC_MSG_ERROR` 退出。也就是说 GCC 16.2.0 自带的 libgo 还没做龙芯 runtime，不是源码里没 go。
+
+连锁反应在于打包块没有条件保护：`gcc.SlackBuild` 第 72 行 `LANGS` 写死含 `go`，libgo 一失败，第 655 行起的 gcc-go 块照旧去 `mv` 那批 libgo 产物，块末 `) || exit 1` 把整个 gcc 判为失败，日志末尾一串 `mv: cannot stat` 就是这么来的。
+
+## 修法：SlackBuild 补丁机制，把 go 摘掉
+
+上游 SlackBuild 每次刷新都会被覆盖，直接改 `upstream` 目录等于一次性修复，所以一律走补丁：
+
+- 在解包目录里按 `patch/slackbuild/<包名>*.patch` 查找补丁，用 `patch -p1` 应用；应用失败即中止该包，不带着病继续编。
+- 默认补丁根目录是 `<root>/patch`，也就是 g3 上的 `/root/sai-build/patch`。
+
+gcc 的补丁 `gcc-SlackBuild-no-go.patch` 改两处：`LANGS` 去掉 `go`；第 651 行整段 gcc-go 打包块（连同收尾的 `|| exit 1`）换成注释加空操作。这样 gcc 不再为 libgo 跑 configure，也不再产出 gcc-go 包，gcc 主包照常编出。
+
+同时 `BOOT_TIMEOUT` 默认值从 7200 提到 10800：115 分钟离 120 分钟只剩 5 分钟余量，机器一慢就会重演。
+
+龙芯 gccgo 本身是另一个问题，要给 libgo 补 `GOARCH` 映射和 loong64 runtime 目录，属于移植工程，不在这条自举流水线里。
