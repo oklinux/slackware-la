@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"os"
@@ -410,15 +411,30 @@ func (a *App) applySBPatches(w, name string) error {
 	if a.cfg.PatchDir == "" {
 		return nil
 	}
-	// 前缀命中会误伤：glib 会把 glibc-SlackBuild-*.patch 也吃进去。
-	// 只认 <包名>.patch 或 <包名>-*.patch。
+	// 名字前缀命中会连环误伤：glib 吃 glibc-*.patch，qt6 吃 qt6-webengine-*.patch。
+	// 光靠 <包名>-* 也不够（qt6- 也是 qt6-webengine 的前缀），所以改成看补丁头里的
+	// 目标文件名：必须正好是这个包的 <包名>.SlackBuild。
 	all, _ := filepath.Glob(filepath.Join(a.cfg.PatchDir, "slackbuild", name+"*.patch"))
 	files := []string{}
 	for _, f := range all {
 		base := filepath.Base(f)
-		if base == name+".patch" || strings.HasPrefix(base, name+"-") {
-			files = append(files, f)
+		if base != name+".patch" && !strings.HasPrefix(base, name+"-") {
+			continue
 		}
+		if targets, ok := slackBuildTargets(f); ok && len(targets) > 0 {
+			hit := false
+			for _, t := range targets {
+				if t == name+".SlackBuild" {
+					hit = true
+					break
+				}
+			}
+			if !hit {
+				a.log.Info("跳过不属于本包的补丁：%s ← %s", name, base)
+				continue
+			}
+		}
+		files = append(files, f)
 	}
 	for _, f := range files {
 		abs, err := filepath.Abs(f)
@@ -1895,3 +1911,31 @@ func selftest() int {
 }
 
 var _ = strconv.Itoa
+
+// slackBuildTargets 从补丁头里抽出被改的目标文件名（a/xxx.SlackBuild 的 basename）。
+// 抽不到就返回 ok=false，交给调用方按名字前缀处理。
+func slackBuildTargets(path string) ([]string, bool) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	defer f.Close()
+	out := []string{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := sc.Text()
+		if !strings.HasPrefix(line, "--- ") {
+			continue
+		}
+		rest := strings.TrimSpace(strings.TrimPrefix(line, "--- "))
+		if i := strings.IndexAny(rest, "\t "); i > 0 {
+			rest = rest[:i]
+		}
+		rest = strings.TrimPrefix(strings.TrimPrefix(rest, "a/"), "./")
+		if rest == "" || rest == "/dev/null" {
+			continue
+		}
+		out = append(out, filepath.Base(rest))
+	}
+	return out, len(out) > 0
+}
