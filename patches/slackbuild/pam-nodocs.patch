@@ -1,0 +1,8 @@
+--- a/pam.SlackBuild
++++ b/pam.SlackBuild
+@@ -108,4 +108,5 @@
+ cd meson-build
+ meson setup \
++  -Ddocs=disabled \
+   --prefix=/ \
+   --libdir=/lib${LIBDIRSUFFIX} \
