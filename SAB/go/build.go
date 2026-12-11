@@ -49,11 +49,17 @@ func (a *App) scanPackages() []Pkg {
 // ---------- 同步 ----------
 
 func (a *App) syncTree() error {
+	return a.syncGroups(a.cfg.PkgGroups)
+}
+
+// syncGroups 只同步指定的组：整树 rsync 一轮要四十多分钟，
+// 缺一两个组时没必要陪跑全部。
+func (a *App) syncGroups(groups []string) error {
 	c := a.cfg
 	if c.RsyncBase == "" {
 		return fmt.Errorf("build.conf 里缺 RSYNC_BASE")
 	}
-	for _, g := range c.PkgGroups {
+	for _, g := range groups {
 		a.log.Sync("%s <- %s/%s/", g, c.RsyncBase, g)
 		tmp := filepath.Join(c.Root, "log", ".rsync."+g)
 		cmd := exec.Command("rsync", "-a", "--delete", "--timeout=120",
@@ -131,6 +137,24 @@ func logHasFatal(path string) bool {
 		}
 	}
 	return false
+}
+
+// 数一下有几处子构建报错（多子包包体收下时要报给人看）
+func countFatal(path string) int {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	s := string(b)
+	n := strings.Count(s, "configure: error:")
+	n += strings.Count(s, "No targets specified and no makefile found")
+	for _, line := range strings.Split(s, "\n") {
+		t := strings.TrimSpace(line)
+		if strings.HasPrefix(t, "*** [") && strings.Contains(t, "] Error ") {
+			n++
+		}
+	}
+	return n
 }
 
 // ---------- modularize 核对 ----------
@@ -412,9 +436,14 @@ func (a *App) buildOne(p Pkg) int {
 	}
 	a.sbx.fixTriplets(w)
 	// 上一轮解压出来的源码树：tar 里的老 config.sub 在这里，第二轮才补得上
-	if isDir(filepath.Join(c.Work, "tmp", p.Name)) {
-		a.sbx.fixTriplets(filepath.Join(c.Work, "tmp", p.Name))
+	tmpDir := filepath.Join(c.Work, "tmp", p.Name)
+	if isDir(tmpDir) {
+		a.sbx.fixTriplets(tmpDir)
 	}
+	// 第一轮靠监听：解压出 config.sub 的瞬间就换掉，不必等下一轮
+	stopAux := make(chan struct{})
+	go a.sbx.watchAux(tmpDir, stopAux)
+	defer close(stopAux)
 
 	sb := findSlackBuild(w)
 	if sb == "" {
@@ -469,8 +498,16 @@ func (a *App) buildOne(p Pkg) int {
 	}
 
 	if rc == 0 && logHasFatal(logf) {
-		a.log.Err("%s 返回 0 但日志有致命错误（子构建被吞）", p.Name)
-		rc = 4
+		// 一个 SlackBuild 里塞几十个子包的（x11 这类带 modularize 的），
+		// 个别子包天生编不了（xf86-input-vmmouse 要 x86 的 ioperm）。
+		// 脚本自己没停、包也产出来了，就只记警告，别把整包判死。
+		if exists(filepath.Join(w, "modularize")) {
+			n := countFatal(logf)
+			a.log.Warn("%s 有 %d 处子构建报错，包体按已产出部分收下", p.Name, n)
+		} else {
+			a.log.Err("%s 返回 0 但日志有致命错误（子构建被吞）", p.Name)
+			rc = 4
+		}
 	}
 
 	if rc == 0 {
@@ -908,6 +945,65 @@ func (a *App) installedInSandbox(name, dir string) bool {
 	names := sbOutNames(dir)
 	for _, p := range inst {
 		if hitOutNames(p, name, dir, names) {
+			return true
+		}
+	}
+	return false
+}
+
+// needInstall：产物版本和根里装的不一致就要装（旧版本挡住新版本是最常见的坑）。
+// 只按 "包名-版本-架构-构建号.txz" 拆，前缀必须是完整名字，避免 glibc / glibc-zoneinfo 这类误判。
+// outFilesForDir：直接按包目录名扫 out/packages。
+// sbOutNames 靠正则扒 SlackBuild 里的 ${TMP}/name-，写法一变就扒空，
+// 于是"产物明明在、却当作没有"；这里以文件名为准，不再猜。
+func (a *App) outFilesForDir(dir string) []string {
+	base := filepath.Base(filepath.Clean(dir))
+	ents, err := os.ReadDir(a.cfg.Out)
+	if err != nil {
+		return nil
+	}
+	var hit []string
+	for _, e := range ents {
+		n := e.Name()
+		if !strings.HasSuffix(n, ".txz") {
+			continue
+		}
+		parts := strings.Split(strings.TrimSuffix(n, ".txz"), "-")
+		if len(parts) < 4 {
+			continue
+		}
+		name := strings.Join(parts[:len(parts)-3], "-")
+		if name == base || strings.HasPrefix(name, base) {
+			hit = append(hit, n)
+		}
+	}
+	sort.Strings(hit)
+	return hit
+}
+
+func (a *App) needInstall(dir string) bool {
+	inst := a.sbx.installedBase()
+	list := a.outForPkg(dir)
+	if len(list) == 0 {
+		list = a.outFilesForDir(dir)
+	}
+	for _, one := range list {
+		base := strings.TrimSuffix(one, ".txz")
+		parts := strings.Split(base, "-")
+		if len(parts) < 4 {
+			continue
+		}
+		name := strings.Join(parts[:len(parts)-3], "-")
+		ver := parts[len(parts)-3]
+		prefix := name + "-" + ver + "-"
+		found := false
+		for _, p := range inst {
+			if strings.HasPrefix(p, prefix) {
+				found = true
+				break
+			}
+		}
+		if !found {
 			return true
 		}
 	}
@@ -1422,6 +1518,22 @@ func (a *App) logfFor(name string) string {
 	return filepath.Join(a.cfg.Root, "log", "pkg", name+".log")
 }
 
+// depTargets 从失败日志里抽出缺的依赖名（不解析成包），用于日志和判定
+func (a *App) depTargets(name string) []string {
+	deps := extractMissing(name, a.logfFor(name))
+	seen := map[string]bool{}
+	var out []string
+	for _, d := range deps {
+		if baseSoname(d.Target) || seen[d.Target] {
+			continue
+		}
+		seen[d.Target] = true
+		out = append(out, d.Target)
+	}
+	sort.Strings(out)
+	return out
+}
+
 // missingProviders 从失败日志里抽缺失依赖，解析成本地包名。
 // 只读日志、不猜：日志里没有依赖类报错就返回空。
 func (a *App) missingProviders(name string) []string {
@@ -1447,9 +1559,9 @@ func (a *App) missingProviders(name string) []string {
 }
 
 // buildDepsFirst 把失败包缺的依赖先编出来，编成装好再由调用方重试。
-// depth 最多往下一层两层，防止依赖互相指着转圈。
+// depth 最多往下四层，够走完整的库依赖链，又能防止互相指着转圈。
 func (a *App) buildDepsFirst(p Pkg, depth int, seen map[string]bool) (got int) {
-	if depth > 2 {
+	if depth > 4 {
 		return 0
 	}
 	for _, dep := range a.missingProviders(p.Name) {
@@ -1460,6 +1572,11 @@ func (a *App) buildDepsFirst(p Pkg, depth int, seen map[string]bool) (got int) {
 		dp, ok := a.findPkg(dep)
 		if !ok {
 			a.log.Warn("%s 缺 %s，但源码树里没有这个包", p.Name, dep)
+			continue
+		}
+		if a.st.Get(dep) == "SKIP" && !a.cfg.RetrySkip {
+			// 依赖本身已经判过"上游不支持"：别再每轮拉起来重编一次
+			a.log.Warn("%s 依赖 %s，而 %s 已记跳过", p.Name, dep, dep)
 			continue
 		}
 		if !(a.st.Get(dep) == "OK" && a.cfg.artifactsOK(dep)) {
@@ -1498,10 +1615,13 @@ func (a *App) ensureInstalled(name string) bool {
 	if !ok {
 		return false
 	}
-	if a.installedInSandbox(name, p.Dir) {
+	if a.installedInSandbox(name, p.Dir) && !a.needInstall(p.Dir) {
 		return true
 	}
 	list := a.outForPkg(p.Dir)
+	if len(list) == 0 {
+		list = a.outFilesForDir(p.Dir)
+	}
 	if len(list) == 0 {
 		return false
 	}
@@ -1537,6 +1657,8 @@ func (a *App) buildAll() int {
 	if !c.WantInstall {
 		c.DoInstall = false
 	}
+	a.sbx.ensureAuxTar()
+	a.sbx.ensureGccTriple()
 	a.log.Build("开始编译，最多 %d 轮，并发 -j%d（安装：%s）", c.MaxPasses, c.Jobs, map[bool]string{true: "编完即装", false: "按需安装"}[c.DoInstall])
 
 	pass := 0
@@ -1560,7 +1682,7 @@ func (a *App) buildAll() int {
 				a.log.Skip("%s", p.Name)
 				continue
 			}
-			if a.st.Get(p.Name) == "SKIP" {
+			if a.st.Get(p.Name) == "SKIP" && !c.RetrySkip {
 				continue // 非依赖错误已经记过，后面几轮不再重试
 			}
 			rc := a.buildOne(p)
@@ -1580,7 +1702,11 @@ func (a *App) buildAll() int {
 				newFail++
 				a.modularMissing(p.Name, p.Dir)
 				a.log.Pkg("%s/%s FAIL rc=%d  见 log/pkg/%s.log", p.Group, p.Name, rc, p.Name)
-				if deps := a.missingProviders(p.Name); len(deps) > 0 {
+				if deps := a.depTargets(p.Name); len(deps) > 0 && len(a.missingProviders(p.Name)) == 0 {
+					a.recordSkip(p, rc)
+					a.st.Set(p.Name, "SKIP")
+					a.log.Skip("%s 缺依赖 %s，但源码树里没有对应包，记录后跳过", p.Name, strings.Join(deps, " "))
+				} else if deps := a.missingProviders(p.Name); len(deps) > 0 {
 					// 依赖类报错不跳过：先把已有的产物装进根，等下一轮再试
 					for _, d := range deps {
 						a.ensureInstalled(d)

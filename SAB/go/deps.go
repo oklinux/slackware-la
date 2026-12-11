@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"database/sql"
 	"fmt"
 	"os"
@@ -27,7 +28,12 @@ type PkgRow struct {
 	Artifacts []string
 }
 
-type DepDB struct{ db *sql.DB }
+type DepDB struct {
+	db *sql.DB
+	// 依赖名 → 包名 的别名表（patch/dep-map.txt），
+	// 专治 mbim-glib→libmbim 这种“库给的 .pc 名和包名不一样”的情况
+	Alias map[string]string
+}
 
 func openDepDB(path string) (*DepDB, error) {
 	mkdirp(filepath.Dir(path))
@@ -36,7 +42,7 @@ func openDepDB(path string) (*DepDB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1) // SQLite 并发写弱，与 bbs-go 同样的取舍
-	d := &DepDB{db: db}
+	d := &DepDB{db: db, Alias: map[string]string{}}
 	if err := d.migrate(); err != nil {
 		return nil, err
 	}
@@ -144,13 +150,26 @@ var (
 	reHeader      = regexp.MustCompile(`fatal error: ([^ :]+): No such file`)
 	rePyModule    = regexp.MustCompile(`ModuleNotFoundError: No module named '([^']+)'`)
 	reProg        = regexp.MustCompile(`command not found: ([A-Za-z0-9_.+-]+)`)
+	// 反过来的语序：gtkdocize: command not found
+	reProgAlt = regexp.MustCompile(`(?m)^([A-Za-z0-9_.+-]+): command not found$`)
+	// configure 直说缺哪个包：libgpg-error is needed.
+	reConfigNeed = regexp.MustCompile(`configure: error: ([A-Za-z0-9_.+-]+) is (?:needed|required)`)
+	// 带版本门槛的说法：Leptonica 1.80 or higher is required
+	reVersionNeed = regexp.MustCompile(`([A-Za-z][A-Za-z0-9_.+-]*) (?:version )?[0-9][0-9.]* or (?:higher|newer) is required`)
 	reUnshare     = regexp.MustCompile(`unshare: unshare failed`)
 	reDepNotFound = regexp.MustCompile(`Dependency ([A-Za-z0-9_.+-]+) (?:for host machine )?found: NO`)
-	reSLRequires  = regexp.MustCompile(`(?m)^REQUIRES="([^"]*)"`)
-	reLinkFlag    = regexp.MustCompile(`(?:\s|^)-l([A-Za-z0-9_.+-]+)`)
-	reTrailNum    = regexp.MustCompile(`-\d+$`)
-	reTrailVer    = regexp.MustCompile(`\.\d+$`)
-	reTxzName     = regexp.MustCompile(`^(.+)-[^-]+-[^-]+\.txz$`)
+	// meson 的两种新说法
+	reMesonMissing = regexp.MustCompile(`Dependency "([^"]+)" not found`)
+	reMesonLookup  = regexp.MustCompile(`Dependency lookup for ([A-Za-z0-9_.+-]+) with method`)
+	// autoconf 的 PKG_CHECK_MODULES 失败
+	rePkgReqNotMet = regexp.MustCompile(`Package requirements \(([A-Za-z0-9_.+-]+)`)
+	// 构建期工具自己起不来：cmake 缺 libarchive.so.13 之类，报的是一行 loader 错误
+	reShLibLoad  = regexp.MustCompile(`error while loading shared libraries: ([^ :]+): cannot open shared object file`)
+	reSLRequires = regexp.MustCompile(`(?m)^REQUIRES="([^"]*)"`)
+	reLinkFlag   = regexp.MustCompile(`(?:\s|^)-l([A-Za-z0-9_.+-]+)`)
+	reTrailNum   = regexp.MustCompile(`-\d+$`)
+	reTrailVer   = regexp.MustCompile(`\.\d+$`)
+	reTxzName    = regexp.MustCompile(`^(.+)-[^-]+-[^-]+\.txz$`)
 )
 
 // 与 compile.sh 的 extract_missing 同一套形态，另补 meson 的 Dependency found: NO
@@ -163,7 +182,8 @@ func extractMissing(pkg, logf string) []Dep {
 	seen := map[string]bool{}
 	var out []Dep
 	add := func(kind, target string) {
-		target = strings.TrimSpace(target)
+		// 报错文本常带尾随冒号/逗号，如 "Package requirements (vga:"，剪掉再解析
+		target = strings.TrimRight(strings.TrimSpace(target), ":,;")
 		if target == "" {
 			return
 		}
@@ -192,11 +212,33 @@ func extractMissing(pkg, logf string) []Dep {
 	for _, m := range reProg.FindAllStringSubmatch(s, -1) {
 		add("prog", m[1])
 	}
+	for _, m := range reProgAlt.FindAllStringSubmatch(s, -1) {
+		add("prog", m[1])
+	}
+	for _, m := range reConfigNeed.FindAllStringSubmatch(s, -1) {
+		add("pkg", m[1])
+	}
+	for _, m := range reVersionNeed.FindAllStringSubmatch(s, -1) {
+		// 报错里常写项目名（Leptonica），包名是小写（leptonica）
+		add("pkg", strings.ToLower(m[1]))
+	}
 	if reUnshare.MatchString(s) {
 		add("capability", "CAP_SYS_ADMIN")
 	}
 	for _, m := range reDepNotFound.FindAllStringSubmatch(s, -1) {
 		add("pkgconfig", m[1])
+	}
+	for _, m := range reMesonMissing.FindAllStringSubmatch(s, -1) {
+		add("pkgconfig", m[1])
+	}
+	for _, m := range reMesonLookup.FindAllStringSubmatch(s, -1) {
+		add("pkgconfig", m[1])
+	}
+	for _, m := range rePkgReqNotMet.FindAllStringSubmatch(s, -1) {
+		add("pkgconfig", m[1])
+	}
+	for _, m := range reShLibLoad.FindAllStringSubmatch(s, -1) {
+		add("soname", m[1])
 	}
 	return out
 }
@@ -322,6 +364,11 @@ func resolveName(target, src string, byName map[string]string, byNorm map[string
 
 // ProviderFor 把一个缺失依赖名解析成本地包名，供“报错先找依赖”用
 func (d *DepDB) ProviderFor(target, src string) (string, error) {
+	if d.Alias != nil {
+		if to, ok := d.Alias[strings.ToLower(target)]; ok {
+			return to, nil
+		}
+	}
 	pkgs, err := d.Packages()
 	if err != nil {
 		return "", err
@@ -722,4 +769,27 @@ func (d *DepDB) ExportTSV(path string) error {
 		fmt.Fprintf(&b, "%s\t%s\t%s\n", s, k, tag)
 	}
 	return os.WriteFile(path, []byte(b.String()), 0o644)
+}
+
+// 读 patch/dep-map.txt：每行 “依赖名 包名”，# 开头是注释。
+// 用法：库的 pkgconfig 名和 Slackware 包名不一致时（mbim-glib → libmbim）在这里补。
+func (d *DepDB) LoadAlias(path string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Fields(line)
+		if len(f) < 2 {
+			continue
+		}
+		d.Alias[strings.ToLower(f[0])] = f[1]
+	}
+	return sc.Err()
 }

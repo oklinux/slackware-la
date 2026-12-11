@@ -1,0 +1,10 @@
+--- a/pcre.SlackBuild
++++ b/pcre.SlackBuild
+@@ -84,7 +84,6 @@
+   --enable-utf8 \
+   --enable-pcre16 \
+   --enable-pcre32 \
+-  --enable-jit \
+   --enable-unicode-properties \
+   --enable-pcregrep-libz \
+   --enable-pcregrep-libbz2 \

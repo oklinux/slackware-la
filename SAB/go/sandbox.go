@@ -387,8 +387,8 @@ if [ -s /usr/share/aclocal/xtrans.m4 ]; then echo SEEDED; else echo MISSING; fi`
 
 // ---------- triplet 修补 ----------
 
-// 旧包的 config.sub 不认 loongarch64，用系统较新的版本覆盖
-func (s *Sandbox) fixTriplets(w string) {
+// 系统里最新那份 config.sub（认得 loongarch64-slackware-linux 才算数）
+func (s *Sandbox) bestConfigSub() string {
 	c := s.cfg
 	subs := []string{}
 	if c.Sysroot != "" {
@@ -402,11 +402,20 @@ func (s *Sandbox) fixTriplets(w string) {
 		subs = append(subs, m[len(m)-1])
 	}
 	if len(subs) == 0 {
-		return
+		return ""
 	}
 	sub := subs[0]
 	probe, err := exec.Command(sub, "loongarch64-slackware-linux").Output()
 	if err != nil || !strings.Contains(string(probe), "loongarch64") {
+		return ""
+	}
+	return sub
+}
+
+// 旧包的 config.sub 不认 loongarch64，用系统较新的版本覆盖
+func (s *Sandbox) fixTriplets(w string) {
+	sub := s.bestConfigSub()
+	if sub == "" {
 		return
 	}
 	guess := strings.Replace(sub, "config.sub", "config.guess", 1)
@@ -432,6 +441,153 @@ func (s *Sandbox) fixTriplets(w string) {
 		}
 		return nil
 	})
+}
+
+// 编译期间盯住解压出来的老 config.sub。
+// tarball 里带的是十几年前的版本，不认 loongarch64-slackware-linux，
+// configure 一碰就 “config.sub ... failed”。以前只能靠第二轮补，
+// 这里改成源码树一落地就替换，第一轮就能过。
+func (s *Sandbox) watchAux(dir string, stop <-chan struct{}) {
+	sub := s.bestConfigSub()
+	if sub == "" {
+		return
+	}
+	guess := strings.Replace(sub, "config.sub", "config.guess", 1)
+	if !exists(guess) {
+		guess = ""
+	}
+	// 同一个路径换了内容（tarball 重新解压）要再检查一次，所以按 mtime+size 记
+	seen := map[string]string{}
+	tick := time.NewTicker(700 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+			filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
+				if err != nil || info == nil || info.IsDir() || !info.Mode().IsRegular() {
+					return nil
+				}
+				if filepath.Base(p) != "config.sub" {
+					return nil
+				}
+				key := fmt.Sprintf("%d/%d", info.Size(), info.ModTime().UnixNano())
+				if seen[p] == key {
+					return nil
+				}
+				seen[p] = key
+				if out, err := exec.Command("sh", p, "loongarch64-slackware-linux").Output(); err == nil && strings.Contains(string(out), "loongarch64") {
+					return nil
+				}
+				copyFile(sub, p)
+				os.Chmod(p, 0o755)
+				if guess != "" {
+					g := filepath.Join(filepath.Dir(p), "config.guess")
+					if exists(g) {
+						copyFile(guess, g)
+						os.Chmod(g, 0o755)
+					}
+				}
+				if s.log != nil {
+					s.log.Pkg("补 config.sub：%s", strings.TrimPrefix(p, dir+"/"))
+				}
+				return nil
+			})
+		}
+	}
+}
+
+// 把 tar 包一层放进 /usr/local/bin：解压完立刻修老 config.sub。
+// 只靠轮询盯源码树有竞态（configure 可能先跑），tar 钩子是确定性的。
+const auxTarScript = `#!/bin/sh
+# SAB 补丁钩子：tar 解压完立刻修 config.sub / config.guess。
+# 老 tarball 里带的是十几年前的 config.sub，不认 loongarch64-slackware-linux，
+# configure 一碰就报 "config.sub loongarch64-slackware-linux failed"。
+REAL=/bin/tar
+SUB=${SAI_AUX_SUB:-}
+GUESS=${SAI_AUX_GUESS:-}
+if [ -z "$SUB" ] || [ ! -f "$SUB" ]; then
+  SUB=$(ls -1 /usr/share/automake-*/config.sub 2>/dev/null | sort -V | tail -1)
+fi
+if [ -z "$GUESS" ] || [ ! -f "$GUESS" ]; then
+  GUESS=$(ls -1 /usr/share/automake-*/config.guess 2>/dev/null | sort -V | tail -1)
+fi
+
+extract=no
+case "$1" in
+  *x*) extract=yes ;;
+esac
+for a in "$@"; do
+  case "$a" in
+    --extract|--get) extract=yes; break ;;
+    --*) : ;;
+    -*x*) extract=yes; break ;;
+  esac
+done
+
+"$REAL" "$@"
+rc=$?
+
+if [ "$rc" = 0 ] && [ "$extract" = yes ] && [ -n "$SUB" ] && [ -f "$SUB" ]; then
+  case "$PWD" in
+    /tmp/*|*/tmp/*)
+      find "$PWD" -name config.sub -type f 2>/dev/null | while read -r f; do
+        if sh "$f" loongarch64-slackware-linux 2>/dev/null | grep -q loongarch64; then
+          continue
+        fi
+        cp "$SUB" "$f" && chmod 755 "$f"
+        if [ -n "$GUESS" ] && [ -f "$GUESS" ]; then
+          cp "$GUESS" "$(dirname "$f")/config.guess" 2>/dev/null
+        fi
+        echo "[sab] 补 config.sub：$f"
+      done
+      ;;
+  esac
+fi
+exit $rc
+`
+
+// 每次开跑写一遍（幂等），根里没有就放进去
+func (s *Sandbox) ensureAuxTar() {
+	c := s.cfg
+	if c.Sysroot == "" {
+		return
+	}
+	d := filepath.Join(c.Sysroot, "usr/local/bin")
+	mkdirp(d)
+	p := filepath.Join(d, "tar")
+	if b, err := os.ReadFile(p); err == nil {
+		if strings.Contains(string(b), "SAB 补丁钩子") {
+			return
+		}
+	}
+	if err := os.WriteFile(p, []byte(auxTarScript), 0o755); err != nil {
+		s.log.Warn("tar 钩子写入失败：%v", err)
+		return
+	}
+	os.Chmod(p, 0o755)
+	s.log.Pkg("已放入 tar 钩子：%s", p)
+}
+
+// clang 按 loongarch64-unknown-linux-gnu 找 gcc 运行时，而 Slackware 的目录是
+// loongarch64-slackware-linux，差一个 vendor 段，链接 crtbeginS.o / -lgcc 就都找不到。
+func (s *Sandbox) ensureGccTriple() {
+	c := s.cfg
+	if c.Sysroot == "" {
+		return
+	}
+	gcc := filepath.Join(c.Sysroot, "usr/lib64/gcc")
+	if m, _ := filepath.Glob(filepath.Join(gcc, "loongarch64-slackware-linux")); len(m) == 0 {
+		return
+	}
+	link := filepath.Join(gcc, "loongarch64-unknown-linux-gnu")
+	if exists(link) {
+		return
+	}
+	if err := os.Symlink("loongarch64-slackware-linux", link); err == nil {
+		s.log.Pkg("gcc 三元组软链已补：%s", link)
+	}
 }
 
 func copyFile(src, dst string) error {
@@ -501,7 +657,15 @@ func (s *Sandbox) installedBase() []string {
 	case s.cid != "":
 		out, _ = s.docker("exec", s.cid, "ls", "/var/log/packages")
 	case s.cfg.Sysroot != "":
-		ents, _ := os.ReadDir(filepath.Join(s.cfg.Sysroot, "var", "log", "packages"))
+		// 新版 pkgtools 把库放在 var/lib/pkgtools/packages，var/log/packages 只是个软链，
+		// 有的根里软链没建、有的指向空目录——两边都试，取条目多的那份。
+		best := []os.DirEntry(nil)
+		for _, rel := range []string{"var/lib/pkgtools/packages", "var/log/packages"} {
+			if ents, err := os.ReadDir(filepath.Join(s.cfg.Sysroot, rel)); err == nil && len(ents) > len(best) {
+				best = ents
+			}
+		}
+		ents := best
 		var b strings.Builder
 		for _, e := range ents {
 			b.WriteString(e.Name() + "\n")

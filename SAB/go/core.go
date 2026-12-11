@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 90 // 每次改动代码 +1
+const Revision = 106 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -38,6 +38,7 @@ type Config struct {
 	Out       string
 	Work      string
 	PatchDir  string
+	RetrySkip bool // 重新判一遍已标 SKIP 的包（改过依赖识别后应当开）
 	LogFile   string
 	StateFile string
 	ArtDir    string
@@ -132,6 +133,8 @@ func loadBuildConf(path string, c *Config) {
 			c.ArchOverride = v
 		case "PKG_ARCH":
 			c.PkgArch = v
+		case "RETRY_SKIP":
+			c.RetrySkip = v == "1" || strings.EqualFold(v, "true") || strings.EqualFold(v, "yes")
 		case "PKG_TIMEOUT":
 			if n, err := strconv.Atoi(v); err == nil && n >= 0 {
 				c.PkgTimeout = n
@@ -364,10 +367,12 @@ func listPkgDirs(dir string) []string {
 	}
 	var out []string
 	for _, e := range ents {
-		if !e.IsDir() {
+		p := filepath.Join(dir, e.Name())
+		// 上游把子包写成软链（l/libclc -> ../d/llvm、
+		// d/libgccjit -> ../d/gcc），不跟进去就永远漏编。
+		if fi, err := os.Stat(p); err != nil || !fi.IsDir() {
 			continue
 		}
-		p := filepath.Join(dir, e.Name())
 		if hasSlackBuild(p) {
 			out = append(out, p)
 		}
@@ -389,6 +394,12 @@ func hasSlackBuild(dir string) bool {
 }
 
 func findSlackBuild(dir string) string {
+	// 优先认与目录同名的 SlackBuild：d/llvm 里躺着 llvm.SlackBuild 和
+	// libclc.SlackBuild，按 libclc 这个入口编时必须拿后者。
+	want := filepath.Base(filepath.Clean(dir)) + ".SlackBuild"
+	if fi, err := os.Stat(filepath.Join(dir, want)); err == nil && !fi.IsDir() {
+		return filepath.Join(dir, want)
+	}
 	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return ""

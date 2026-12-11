@@ -1,0 +1,26 @@
+--- a/rnnoise.SlackBuild
++++ b/rnnoise.SlackBuild
+@@ -69,6 +69,23 @@
+ rm -rf $PKGNAM-v$VERSION
+ tar xvf $CWD/$PKGNAM-v$VERSION.tar.?z || exit 1
+ cd $PKGNAM-v$VERSION || exit 1
++# loongarch64 走 NO_OPTIMIZATIONS 分支，vec.h 会 #include "os_support.h" 用 OPUS_CLEAR，
++# 而 v0.2 的 tarball 里没有这个头，补个最小实现。
++if [ ! -r src/os_support.h ]; then
++  cat > src/os_support.h <<'__OS_SUPPORT__'
++#ifndef OS_SUPPORT_H
++#define OS_SUPPORT_H
++#include <string.h>
++#define OPUS_CLEAR(dst, n) (memset((dst), 0, (n)*sizeof(*(dst))))
++#endif
++__OS_SUPPORT__
++fi
++# src/x86/x86cpu.c 是裸 cpuid 汇编，loongarch 上没有这条指令；本平台走
++# NO_OPTIMIZATIONS，这个文件里没有别的调用者，换成返回 0 的空实现。
++cat > src/x86/x86cpu.c <<'__X86CPU__'
++/* loongarch64: no cpuid, no rtcd selection */
++int opus_select_arch(void) { return 0; }
++__X86CPU__
+ 
+ cp -a $CWD/rnnoise_data-*.tar.lz .
+ plzip -d rnnoise_data-*.tar.lz

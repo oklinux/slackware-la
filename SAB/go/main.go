@@ -171,6 +171,16 @@ func main() {
 		os.Exit(1)
 	}
 	defer db.Close()
+	// 依赖名 → 包名 的别名表（可选）：patch/dep-map.txt
+	if cfg.PatchDir != "" {
+		if p := filepath.Join(cfg.PatchDir, "dep-map.txt"); exists(p) {
+			if err := db.LoadAlias(p); err != nil {
+				log.Warn("别名表读取失败：%v", err)
+			} else {
+				log.Info("别名表已装载：%s", p)
+			}
+		}
+	}
 
 	app := &App{cfg: cfg, log: log, st: loadState(cfg), sbx: newSandbox(cfg, log), db: db}
 
@@ -277,17 +287,21 @@ func main() {
 	}
 
 	// 编译前补齐缺失的组：直接编译会静默跳过没有源码的组
-	missing := false
+	var lacking []string
 	for _, g := range cfg.PkgGroups {
 		d := filepath.Join(cfg.Src, g)
-		if !isDir(d) || len(listPkgDirs(d)) == 0 {
-			missing = true
+		// 只认目录不存在：目录在、包数偏少多半是上游本来就这么几个，
+		// 每轮都判缺会拖出四十多分钟整树 rsync。
+		if !isDir(d) {
+			lacking = append(lacking, g)
 			log.Sync("组未同步：%s", g)
+		} else if n := len(listPkgDirs(d)); n == 0 {
+			log.Warn("组 %s 目录存在但没包，跳过同步", g)
 		}
 	}
-	if missing {
-		log.Sync("开始同步缺失分组")
-		if err := app.syncTree(); err != nil {
+	if len(lacking) > 0 {
+		log.Sync("开始同步缺失分组：%v", lacking)
+		if err := app.syncGroups(lacking); err != nil {
 			log.Err("同步失败，编译中止")
 			os.Exit(20)
 		}
