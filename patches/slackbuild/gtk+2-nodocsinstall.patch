@@ -1,0 +1,8 @@
+--- a/gtk+2.SlackBuild
++++ b/gtk+2.SlackBuild
+@@ -122,4 +122,5 @@
+ fi
+ 
++sed -i "s/^SUBDIRS = .*/SUBDIRS =/" docs/Makefile docs/reference/Makefile 2>/dev/null || true
+ make install \
+   RUN_QUERY_IMMODULES_TEST=false RUN_QUERY_LOADER_TEST=false \

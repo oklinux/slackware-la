@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+# double-conversion 的架构白名单里没有 loongarch，落到 #error 分支。
+# loongarch 是 64 位、浮点走 IEEE 64 位寄存器，跟 ghs 分支同性质，直接并进去。
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if "loongarch" in s:
+    sys.exit(0)
+old = "#elif defined(__ghs)"
+new = "#elif defined(__ghs) || defined(__loongarch__) || defined(__loongarch64)"
+if old not in s:
+    sys.exit(1)
+open(p, "w").write(s.replace(old, new, 1))

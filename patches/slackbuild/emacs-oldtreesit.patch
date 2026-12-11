@@ -1,0 +1,9 @@
+--- a/emacs.SlackBuild
++++ b/emacs.SlackBuild
+@@ -128,5 +128,5 @@
+ 
+ # Replace deprecated tree-sitter function name:
+-sed -i "s/ts_language_version/ts_language_abi_version/g" src/treesit.c
++sed -i "s/ts_language_version/ts_language_version/g" src/treesit.c
+ 
+ CFLAGS="$SLKCFLAGS" \

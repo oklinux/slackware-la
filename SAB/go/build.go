@@ -410,7 +410,16 @@ func (a *App) applySBPatches(w, name string) error {
 	if a.cfg.PatchDir == "" {
 		return nil
 	}
-	files, _ := filepath.Glob(filepath.Join(a.cfg.PatchDir, "slackbuild", name+"*.patch"))
+	// 前缀命中会误伤：glib 会把 glibc-SlackBuild-*.patch 也吃进去。
+	// 只认 <包名>.patch 或 <包名>-*.patch。
+	all, _ := filepath.Glob(filepath.Join(a.cfg.PatchDir, "slackbuild", name+"*.patch"))
+	files := []string{}
+	for _, f := range all {
+		base := filepath.Base(f)
+		if base == name+".patch" || strings.HasPrefix(base, name+"-") {
+			files = append(files, f)
+		}
+	}
 	for _, f := range files {
 		abs, err := filepath.Abs(f)
 		if err != nil {

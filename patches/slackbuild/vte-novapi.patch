@@ -1,0 +1,8 @@
+--- a/vte.SlackBuild
++++ b/vte.SlackBuild
+@@ -94,4 +94,5 @@
+   --buildtype=release \
+   -D_systemd=false \
++  -Dvapi=false \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1
