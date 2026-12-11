@@ -37,7 +37,11 @@ func (a *App) scanPackages() []Pkg {
 		dir := filepath.Join(a.cfg.Src, g)
 		for _, d := range listPkgDirs(dir) {
 			name := filepath.Base(d)
-			if a.cfg.OnlyPkg != "" && name != a.cfg.OnlyPkg {
+			if len(a.cfg.AddPkgs) > 0 {
+				if !a.cfg.AddPkgs[name] {
+					continue
+				}
+			} else if a.cfg.OnlyPkg != "" && name != a.cfg.OnlyPkg {
 				continue
 			}
 			out = append(out, Pkg{Name: name, Group: g, Dir: d})
@@ -1659,10 +1663,30 @@ func (a *App) buildAll() int {
 	}
 	a.sbx.ensureAuxTar()
 	a.sbx.ensureGccTriple()
-	a.log.Build("开始编译，最多 %d 轮，并发 -j%d（安装：%s）", c.MaxPasses, c.Jobs, map[bool]string{true: "编完即装", false: "按需安装"}[c.DoInstall])
+	maxPass := c.MaxPasses
+	if len(c.AddPkgs) > 0 {
+		maxPass = 1
+		known := map[string]bool{}
+		for _, p := range a.scanPackages() {
+			known[p.Name] = true
+		}
+		for n := range c.AddPkgs {
+			if !known[n] {
+				a.log.Err("补编名单里的 %s 在源码树里找不到，跳过", n)
+				delete(c.AddPkgs, n)
+			}
+		}
+		if len(c.AddPkgs) == 0 {
+			a.log.Err("补编名单全部无效")
+			return 2
+		}
+		a.log.Build("补编模式：%d 个包，单轮，并发 -j%d（安装：%s）", len(c.AddPkgs), c.Jobs, map[bool]string{true: "编完即装", false: "按需安装"}[c.DoInstall])
+	} else {
+		a.log.Build("开始编译，最多 %d 轮，并发 -j%d（安装：%s）", c.MaxPasses, c.Jobs, map[bool]string{true: "编完即装", false: "按需安装"}[c.DoInstall])
+	}
 
 	pass := 0
-	for pass < c.MaxPasses {
+	for pass < maxPass {
 		pass++
 		progress := 0
 		newOK := 0
@@ -1671,19 +1695,26 @@ func (a *App) buildAll() int {
 		pkgs := a.scanPackages()
 		ordered := a.orderForBuild(pkgs)
 		for _, p := range ordered {
-			if a.st.Get(p.Name) == "OK" && c.artifactsOK(p.Name) {
-				continue
-			}
-			if a.st.Get(p.Name) == "OK" {
-				a.log.Warn("%s 状态 OK 但产物不完整，重编", p.Name)
-			}
-			if c.SkipPkgs[p.Name] {
-				a.st.Set(p.Name, "SKIP")
-				a.log.Skip("%s", p.Name)
-				continue
-			}
-			if a.st.Get(p.Name) == "SKIP" && !c.RetrySkip {
-				continue // 非依赖错误已经记过，后面几轮不再重试
+			forced := c.AddPkgs[p.Name]
+			prevSt := a.st.Get(p.Name)
+			if forced {
+				// 补编不看旧状态：状态是 OK 也重编，是 SKIP 也重判
+				a.log.Build("补编 %s/%s（原状态 %s）", p.Group, p.Name, prevSt)
+			} else {
+				if a.st.Get(p.Name) == "OK" && c.artifactsOK(p.Name) {
+					continue
+				}
+				if a.st.Get(p.Name) == "OK" {
+					a.log.Warn("%s 状态 OK 但产物不完整，重编", p.Name)
+				}
+				if c.SkipPkgs[p.Name] {
+					a.st.Set(p.Name, "SKIP")
+					a.log.Skip("%s", p.Name)
+					continue
+				}
+				if a.st.Get(p.Name) == "SKIP" && !c.RetrySkip {
+					continue // 非依赖错误已经记过，后面几轮不再重试
+				}
 			}
 			rc := a.buildOne(p)
 			if rc != 0 {
@@ -1702,6 +1733,12 @@ func (a *App) buildAll() int {
 				newFail++
 				a.modularMissing(p.Name, p.Dir)
 				a.log.Pkg("%s/%s FAIL rc=%d  见 log/pkg/%s.log", p.Group, p.Name, rc, p.Name)
+				if forced {
+					// 补编失败不污染盘面：状态还原成原样，日志和 FAILED.txt 里能看到
+					a.st.Set(p.Name, prevSt)
+					a.log.Warn("%s 补编失败 rc=%d，状态还原为 %s", p.Name, rc, prevSt)
+					continue
+				}
 				if deps := a.depTargets(p.Name); len(deps) > 0 && len(a.missingProviders(p.Name)) == 0 {
 					a.recordSkip(p, rc)
 					a.st.Set(p.Name, "SKIP")
@@ -1732,7 +1769,37 @@ func (a *App) buildAll() int {
 		}
 	}
 
+	if len(c.AddPkgs) > 0 {
+		var okList, badList []string
+		for n := range c.AddPkgs {
+			if a.st.Get(n) == "OK" && c.artifactsOK(n) {
+				okList = append(okList, n)
+			} else {
+				badList = append(badList, n)
+			}
+		}
+		sort.Strings(okList)
+		sort.Strings(badList)
+		a.log.Build("补编结果：成功 %d（%s）失败 %d（%s）", len(okList), strings.Join(okList, " "), len(badList), strings.Join(badList, " "))
+	}
+
 	// 汇总
+	if len(c.AddPkgs) > 0 {
+		// 补编只关心名单里这几个包，全局盘面另算
+		bad := 0
+		for n := range c.AddPkgs {
+			if !(a.st.Get(n) == "OK" && c.artifactsOK(n)) {
+				bad++
+			}
+		}
+		rc := 0
+		if bad > 0 {
+			rc = 20
+		}
+		a.log.Build("结束，退出码 %d", rc)
+		return rc
+	}
+
 	st := a.st.Snapshot()
 	total, okn, failn := 0, 0, 0
 	for _, v := range st {

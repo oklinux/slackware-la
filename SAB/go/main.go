@@ -13,7 +13,8 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --sync              只同步源码树
   ./sab --list              列出将编译的包
   ./sab --group a           只编某个组
-  ./sab --only bash         只编指定包
+  ./sab --add bash,less     补编：只编指定包（连同它们缺的依赖），不看旧状态，单轮退出
+  ./sab --only bash         同 --add（旧名字）
   ./sab --install           编完即装（默认只编不装，别的包缺时才按需装）
   ./sab --chroot            在 SYSROOT 里编
   ./sab --docker            在 Docker 容器里编
@@ -125,10 +126,27 @@ func main() {
 				cfg.OnlyGroup = rest[i+1]
 				i++
 			}
-		case "--only":
-			if i+1 < len(rest) {
-				cfg.OnlyPkg = rest[i+1]
+		case "--add", "--only":
+			// 补编：--add 可以给多次，一次给多个用逗号/空格分开。
+			// --only 保留旧名，行为一致。
+			got := 0
+			for i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
+				for _, one := range strings.FieldsFunc(rest[i+1], func(r rune) bool { return r == ',' || r == ' ' || r == ';' }) {
+					if one == "" {
+						continue
+					}
+					cfg.AddPkgs[one] = true
+					if cfg.OnlyPkg == "" {
+						cfg.OnlyPkg = one
+					}
+					got++
+				}
 				i++
+				break
+			}
+			if got == 0 {
+				fmt.Fprintln(os.Stderr, "--add/--only 后面要跟包名，多个用逗号分开")
+				os.Exit(2)
 			}
 		case "-h", "--help":
 			fmt.Println(usage)

@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 106 // 每次改动代码 +1
+const Revision = 109 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -62,6 +62,9 @@ type Config struct {
 
 	OnlyGroup string
 	OnlyPkg   string
+	// AddPkgs：补编名单。只编这些包（连同它们缺的依赖），
+	// 强制忽略已有的 OK/SKIP 状态，编完单轮退出。
+	AddPkgs map[string]bool
 
 	SkipPkgs map[string]bool
 
@@ -163,6 +166,7 @@ func defaultConfig(root string) *Config {
 		NoProxy:      "localhost,127.0.0.1,10.0.0.0/8,mirrors.nju.edu.cn,127.0.0.0/8",
 		DockerPriv:   true,
 		DoTC:         true,
+		AddPkgs: map[string]bool{},
 		SkipPkgs: map[string]bool{
 			"aaa_libraries": true, "aaa_elflibs": true, "devs": true, "kernel-firmware": true,
 		},
