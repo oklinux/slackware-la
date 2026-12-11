@@ -1,6 +1,6 @@
-# SAB 0.5.52→0.5.88：踩过的坑与改动记录
+# SAB 0.5.52→0.5.106：踩过的坑与改动记录
 
-这段区间一共 37 个版本，主线两条：前段把自举从 docker 容器挪到 chroot 换根，靠一份宿主清单灌 rootfs，在 g3 上从空根跑通 29 步；后段删掉根重新从零验证，每轮撞一个缺陷修一个，链从 29 步长到 30 步，最后 30/30 全通。下面按版本列改动，再把反复撞的几类坑单独归类，方便以后回头看。
+这段区间一共 55 个版本，前后两段：前段 0.5.52～0.5.88 把自举从 docker 容器挪到 chroot 换根，靠一份宿主清单灌 rootfs，在 g3 上从空根跑通 29 步、删根重验后 30/30 全通；后段 0.5.89～0.5.106 换成种子根做 1150 包全量编译，边跑边挖根环境里的毛病，最后收敛到 870 成功、0 失败。下面先按版本列前段改动，再单独写全量编译阶段，最后统一记当前状态。
 
 ## 逐版改动
 
@@ -73,8 +73,68 @@ chreboot 换根。`ensureChrootRoot` 用同一份清单 tar 出 rootfs，把 `/p
 
 补丁从三份加到五份，全部是 SlackBuild 级的最小改动：gcc 去 go、glibc 去 memusage、perl 去 mysql、readline 补 `$PKG` 链接，另加 initrd 里的一条。目录上做了归并，全仓补丁集中到顶层 `patches/`，分 `slackbuild` 与 `initrd` 两类。
 
+## 全量编译阶段（0.5.89→0.5.106）
+
+0.5.88 跑通的是自举链 30 个包。这一阶段换成"种子根 + 全量"：用宿主铺的 20G 种子根 `/root/sai-build/fullroot`，对 `a ap d e f k612 l n t tcl x xap` 共 1150 个 Slackware 包做全量编译，边跑边修。真正的难点不在编译器，而在根环境——一路挖出六层硬伤，最后收敛到 870 成功、0 失败。
+
+### 逐版改动
+
+| 版本 | 改了什么 | 起因 |
+|-|-|-|
+| 0.5.89 | 非依赖类失败写进 `out/.state` 记 SKIP，不再每轮重试 | 1150 个包里大量包每轮重复失败，一轮跑不完 |
+| 0.5.90 | 全量编译默认只编不装，别的包缺它时才按需安装 | 边编边装会污染构建根，掩盖真实的链接问题 |
+| 0.5.92 | 加 `watchAux`：编译期每 700ms 扫 `work/tmp/<包>`，发现 config.sub 就地修三元组 | tarball 自带十几年前的 config.sub，`loongarch64-slackware-linux` 不被识别，configure 直接 exit 4 |
+| 0.5.93 | 带 `modularize` 的多子包包体：脚本退出 0 且有产物就整包收下，子构建报错只记 warn，新增 `countFatal` | `xf86-input-vmmouse` 要 x86 的 ioperm，一个子包失败把整个 x11 打死 |
+| 0.5.94～0.5.95 | 加 tar 钩子：包一层 `/usr/local/bin/tar`，解压完当场修 config.sub | 轮询监听有竞态，configure 常常抢先读到旧 config.sub（aspell 就是这么挂的） |
+| 0.5.96 | `ensureGccTriple`：给 `loongarch64-unknown-linux-gnu` 建指向 `loongarch64-slackware-linux` 的软链 | clang 22 按 vendor 段找 gcc 运行时，报 `cannot find crtbeginS.o`、`-lgcc`，llvm 的 cmake 自检就死在这 |
+| 0.5.97～0.5.98 | 依赖措辞正则补全：`X 版本 or higher is required`（自动转小写）、`configure: error: X is needed`、`Dependency "X" not found`、`Package requirements (...) were not met` | 缺依赖的包被误判成"不是依赖问题"跳过，一次白丢三百多个包 |
+| 0.5.99 | tar 钩子的路径匹配从 `/tmp/*` 改成 `/tmp/*\|*/tmp/*` | 实际解包目录是 `/__sai/work/tmp/<包>`，钩子一次都没命中，等于没装 |
+| 0.5.100 | 加 `RETRY_SKIP` 开关；依赖名修剪尾随标点（`vga:` → `vga`） | SKIP 一写入就永不重试，每改一次规则都要手工清状态表 |
+| 0.5.101 | `needInstall`：按 `包名-版本-架构-构建号` 精确比对，版本不一致就升级安装，前缀必须完整匹配 | 根里已有旧版（libnftnl 1.2.8，而 nftables 要 1.3.2），按需安装只判"有没有同名包"，永远不升级 |
+| 0.5.102 | `syncGroups`：只同步真正缺的组；判"组未同步"只认目录不存在 | f、k612 目录在但包少，每轮都触发整树 rsync，四十多分钟陪跑 |
+| 0.5.103 | `installedBase` 同时读 `var/lib/pkgtools/packages` 与 `var/log/packages`，取条目多的那份 | 新式 pkgtools 真库在 `var/lib`，旧路径只是入口，装成功的包永远查不到 |
+| 0.5.104 | `outFilesForDir`：直接扫 `out/packages` 按目录名匹配产物 | 产物名靠正则扒 SlackBuild 里的 `${TMP}/名字-`，写法一变就扒空，产物在却当没有 |
+| 0.5.105 | `buildDepsFirst` 不再重编已判 SKIP 的依赖 | mlt 每轮连带重编 rnnoise，一次白烧五分钟 |
+| 0.5.106 | `listPkgDirs` 改用 os.Stat 跟随软链；`findSlackBuild` 优先取与目录同名的 `<名字>.SlackBuild` | `l/libclc → ../d/llvm`、`d/libgccjit → ../d/gcc` 这类入口是软链，扫描时被当文件跳过，状态是 FAIL 却没有日志 |
+
+### 根环境的六层硬伤
+
+1. **包数据库被清空**：`fullroot/var/log/packages` 只剩 1 条（linuxdoc-tools），原本 1655 条；512 条旧记录躺在 `var/log/removed_packages`，全是 `-upgraded-2026-12-10/11`。恢复办法是把宿主基线 1655 条复制回去，再用 removed_packages 里最新的一份覆盖同名条目。
+2. **包库路径分裂**：真库在 `var/lib/pkgtools/packages`（1660 条，含我们自己编的 leptonica 1.87、python3 3.14.10），`var/log/packages` 只是兼容入口。两边不一致时，安装成功也查不到，于是"装成功→查不到→判缺→重装"死循环。处理：把 `var/log/{packages,scripts}` 改成指向 `../../var/lib/pkgtools/*` 的相对软链，代码里再双路兜底。
+3. **lib 与 lib64 两套重复库**：种子根是 `/usr/lib` 布局，Slackware 包往 `/usr/lib64` 装。链接时新 `libgio` 配旧 `libglib`，tesseract 报 `undefined reference to g_variant_builder_init_static`。处理：把 lib64 用 `--ignore-existing` 补进 lib（新文件不覆盖），再把 `/usr/lib64` 改成指向 `lib` 的软链，重跑 ldconfig。
+4. **版本升级不生效**：见 0.5.101。补 `needInstall` 之后，libnftnl 1.3.2、leptonica 1.87、libblockdev 3.6 这类升级才真正落进根。
+5. **产物名解析不可靠**：见 0.5.104，改成以文件名和目录名为准，不再猜 SlackBuild 的写法。
+6. **软链子包漏扫**：见 0.5.106。
+
+另外补了三个 Python 打包模块：根里 python3.14 缺 `build` 与 `installer`（\`python3 -m build\` 报 `No module named build.__main__`，那个 `build/` 是个空壳命名空间目录），setuptools 干脆没有（`setuptools.build_meta is not available`）。从宿主 3.12 拷进 `build 1.2.2`、`pyproject_hooks`、`packaging`、`installer`，再装自己编的 `python-setuptools 84.2.1`。
+
+### 新增的三个 SlackBuild 补丁
+
+- `pcre-nojit.patch`：pcre8 的 JIT 没有 loongarch 实现，SlackBuild 写死 `--enable-jit`，编译到 `pcre_jit_compile.c` 直接 `#error Unsupported architecture`。
+- `rnnoise-os_support.patch`：rnnoise v0.2 是 x86 专用，`vec.h` 在非 AVX/NEON 分支引 opus 的 `os_support.h`（tarball 里没有），`src/x86/x86cpu.c` 是裸 cpuid 汇编。补 `OPUS_CLEAR` 的最小头，并把 x86cpu.c 换成返回 0 的桩；它的 SSE 编译单元（`-msse4.1`）仍然绕不过，最终记跳过。
+- `seamonkey-ldpath.patch`：SlackBuild 里 `LD_LIBRARY_PATH=/tmp/seamonkey-build-deps/usr/lib...` 写死 `/tmp`，而 SAB 的工作目录在 `/__sai/work/tmp`，它自编的 python3.11 找不到 `libpython3.11.so.1.0`。改成 `$TMP` 并多挂一个 `usr/lib`。
+
+### 结果
+
+1150 个包里 **870 成功 / 280 跳过 / 0 失败**，`out/packages` 下 1085 个 txz、1.2 GB（比 870 多是因为 x11 这类包拆出几十个子包）。
+
+| 组 | 成功 | 跳过 |
+|-|-|-|
+| l | 375 | 131 |
+| n | 142 | 24 |
+| a | 105 | 25 |
+| ap | 77 | 21 |
+| d | 67 | 17 |
+| x | 66 | 33 |
+| xap | 34 | 22 |
+| t | 2 | 1 |
+| tcl | 1 | 5 |
+| e | 1 | 1 |
+
+280 个跳过按原因分：没有日志的旧判定 96、Python 打包规范 60、缺依赖或缺工具 45、源码级编译错误 36、三元组旧判定 32（日志里留着 `config.sub ... loongarch64-slackware-linux failed`，是 tar 钩子修好之前判的）、x86 专有代码 8（cpufetch、cpufrequtils、cryfs、dev86、isapnptools、iucode_tool、lensfun、rnnoise）、架构不支持 3（MPlayer、qt5、syslinux）。真正上游不支持的只有二十来个，其余是旧判定残留，打开 `RETRY_SKIP` 还能再捞一批。
+
 ## 当前状态
 
-0.5.88 在 g3 上从空根跑通 30/30：2026-12-10 13:57 起跑、16:04:31 收尾，共 2 小时 07 分，`out/packages` 下 39 个包。耗时大头仍是 gcc 第二遍，这一轮 97 分钟，比早前那次 70 分钟慢，多花在 libstdc++ 重链接。链内实测 gcc 16.2.0、python3 3.14.10、meson 1.12.1、perl v5.44.0，chroot 进去写文件正常，换根校验通过，rootfs 保留在 `/root/sai-build/sysroot`。
+0.5.106 在 g3 上用种子根 `/root/sai-build/fullroot`（198G，proc 已挂）跑全量 1150 包：870 成功、280 跳过、0 失败，`out/packages` 下 1085 个 txz、1.2 GB。按需安装随时把依赖装进根，版本升级（libnftnl 1.3.2、leptonica 1.87、libblockdev 3.6）正常生效。自举链那 30 包的记录保留在上一节：0.5.88 从空根跑通 30/30、耗时 2 小时 07 分，rootfs 留在 `/root/sai-build/sysroot`，未再改动。
 
-docker 已彻底卸净，二进制、数据目录、服务脚本、netns 与 overlay 挂载全部清掉。0.5.71～0.5.88 的改动一起提交在 `941a007`，补丁目录归并在 `57dd453`。
+0.5.89～0.5.106 的改动提交在 `31e97fb`（9 个文件，+511/−31），三个 SlackBuild 补丁与 `patches/dep-map.txt` 一起入库。旧包库与旧 lib64 各留了一份 `.stale-bak`／`.seed-bak` 以便回滚。
