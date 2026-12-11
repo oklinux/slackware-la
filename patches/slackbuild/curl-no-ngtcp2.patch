@@ -1,9 +1,10 @@
 --- a/curl.SlackBuild
 +++ b/curl.SlackBuild
-@@ -90,7 +90,6 @@
+@@ -89,8 +89,6 @@
+   --without-ca-bundle \
    --with-ca-path=/etc/ssl/certs \
    --with-nghttp2 \
-   --with-nghttp3 \
+-  --with-nghttp3 \
 -  --with-ngtcp2 \
    $SSLOPT || exit 1
  
