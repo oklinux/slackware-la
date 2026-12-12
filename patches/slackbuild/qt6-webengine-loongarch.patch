@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -130,4 +130,6 @@
+ # Fix compile with icu4c-79.1:
+ cat $CWD/patches/qtwebengine-6.140.0-icu4c_79-1.patch | patch -p1 --verbose || exit 1
++# Map loongarch64 to gn arch loong64:
++perl -0pi -e 's/    else\(\)\n        message\(FATAL_ERROR "Unknown architecture/    elseif(arch STREQUAL "loongarch64")\n        set(\${result} "loong64" PARENT_SCOPE)\n    else()\n        message(FATAL_ERROR "Unknown architecture/' cmake/QtToolchainHelpers.cmake
+ 
+ if [ "$ARCH" = "i686" ]; then

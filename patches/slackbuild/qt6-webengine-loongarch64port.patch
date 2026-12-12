@@ -1,0 +1,1283 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -128,6 +128,1280 @@
+ cat $CWD/patches/CVE-2026-107080.patch | patch -p1 --verbose || exit 1
+ 
+ # Fix compile with icu4c-79.1:
++# loongarch64: minimal ports for crashpad, seccomp/sandbox, v8 frame
++# constants and blink audio/WebGL fallbacks:
++cat > $TMP/qtwebengine-loongarch64-port.patch <<'SABLOONGARCH'
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/bpf_dsl/linux_syscall_ranges.h b/src/3rdparty/chromium/sandbox/linux/bpf_dsl/linux_syscall_ranges.h
++--- a/src/3rdparty/chromium/sandbox/linux/bpf_dsl/linux_syscall_ranges.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/bpf_dsl/linux_syscall_ranges.h	2026-12-12 09:25:47.002558808 +0800
++@@ -49,7 +49,7 @@
++ #define MAX_PUBLIC_SYSCALL  (MIN_SYSCALL + __NR_64_Linux_syscalls)
++ #define MAX_SYSCALL         MAX_PUBLIC_SYSCALL
++ 
++-#elif defined(__aarch64__)
+++#elif (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ 
++ #include <asm-generic/unistd.h>
++ #define MIN_SYSCALL 0u
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/bpf_dsl/seccomp_macros.h b/src/3rdparty/chromium/sandbox/linux/bpf_dsl/seccomp_macros.h
++--- a/src/3rdparty/chromium/sandbox/linux/bpf_dsl/seccomp_macros.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/bpf_dsl/seccomp_macros.h	2026-12-12 09:25:47.024561278 +0800
++@@ -343,6 +343,48 @@
++ #define SECCOMP_PT_PARM4(_regs) (_regs).regs[3]
++ #define SECCOMP_PT_PARM5(_regs) (_regs).regs[4]
++ #define SECCOMP_PT_PARM6(_regs) (_regs).regs[5]
+++#elif defined(__loongarch64) || defined(__loongarch_lp64)
+++
+++struct regs_struct {
+++  unsigned long long regs[32];
+++  unsigned long long orig_a0;
+++  unsigned long long csr_era;
+++};
+++
+++#define SECCOMP_ARCH AUDIT_ARCH_LOONGARCH64
+++
+++#define SECCOMP_REG(_ctx, _reg) ((_ctx)->uc_mcontext.__gregs[_reg])
+++
+++#define SECCOMP_RESULT(_ctx) SECCOMP_REG(_ctx, 4)
+++#define SECCOMP_SYSCALL(_ctx) SECCOMP_REG(_ctx, 11)
+++#define SECCOMP_IP(_ctx) (_ctx)->uc_mcontext.__pc
+++#define SECCOMP_PARM1(_ctx) SECCOMP_REG(_ctx, 4)
+++#define SECCOMP_PARM2(_ctx) SECCOMP_REG(_ctx, 5)
+++#define SECCOMP_PARM3(_ctx) SECCOMP_REG(_ctx, 6)
+++#define SECCOMP_PARM4(_ctx) SECCOMP_REG(_ctx, 7)
+++#define SECCOMP_PARM5(_ctx) SECCOMP_REG(_ctx, 8)
+++#define SECCOMP_PARM6(_ctx) SECCOMP_REG(_ctx, 9)
+++
+++#define SECCOMP_NR_IDX (offsetof(struct arch_seccomp_data, nr))
+++#define SECCOMP_ARCH_IDX (offsetof(struct arch_seccomp_data, arch))
+++#define SECCOMP_IP_MSB_IDX \
+++  (offsetof(struct arch_seccomp_data, instruction_pointer) + 4)
+++#define SECCOMP_IP_LSB_IDX \
+++  (offsetof(struct arch_seccomp_data, instruction_pointer) + 0)
+++#define SECCOMP_ARG_MSB_IDX(nr) \
+++  (offsetof(struct arch_seccomp_data, args) + 8 * (nr) + 4)
+++#define SECCOMP_ARG_LSB_IDX(nr) \
+++  (offsetof(struct arch_seccomp_data, args) + 8 * (nr) + 0)
+++
+++#define SECCOMP_PT_RESULT(_regs) (_regs).regs[4]
+++#define SECCOMP_PT_SYSCALL(_regs) (_regs).regs[11]
+++#define SECCOMP_PT_IP(_regs) (_regs).csr_era
+++#define SECCOMP_PT_PARM1(_regs) (_regs).regs[4]
+++#define SECCOMP_PT_PARM2(_regs) (_regs).regs[5]
+++#define SECCOMP_PT_PARM3(_regs) (_regs).regs[6]
+++#define SECCOMP_PT_PARM4(_regs) (_regs).regs[7]
+++#define SECCOMP_PT_PARM5(_regs) (_regs).regs[8]
+++#define SECCOMP_PT_PARM6(_regs) (_regs).regs[9]
++ #else
++ #error Unsupported target platform
++ 
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/integration_tests/bpf_dsl_seccomp_unittest.cc b/src/3rdparty/chromium/sandbox/linux/integration_tests/bpf_dsl_seccomp_unittest.cc
++--- a/src/3rdparty/chromium/sandbox/linux/integration_tests/bpf_dsl_seccomp_unittest.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/integration_tests/bpf_dsl_seccomp_unittest.cc	2026-12-12 09:25:46.996741698 +0800
++@@ -193,7 +193,7 @@
++   // require at least mmap & munmap to print a report if an error is detected.
++   // ASan requires sigaltstack.
++   if (sysno == kMMapNr || sysno == __NR_munmap ||
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++       sysno == __NR_pipe ||
++ #endif
++       sysno == __NR_pipe2 || sysno == __NR_sigaltstack) {
++@@ -1108,7 +1108,7 @@
++   // Don't increase these values. We are pushing the limits of the maximum
++   // BPF program that the kernel will allow us to load. If the values are
++   // increased too much, the test will start failing.
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   static const int kNumTestCases = 30;
++ #else
++   static const int kNumTestCases = 40;
++@@ -1907,7 +1907,7 @@
++ #endif
++ #endif
++ 
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ #ifndef PTRACE_GETREGS
++ #if defined(__GLIBC__)
++ #define PTRACE_GETREGS static_cast<enum __ptrace_request>(12)
++@@ -1915,9 +1915,9 @@
++ #define PTRACE_GETREGS 12
++ #endif  // defined(__GLIBC__)
++ #endif  // !defined(PTRACE_GETREGS)
++-#endif  // defined(__aarch64__)
+++#endif  // (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ 
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ #ifndef PTRACE_SETREGS
++ #if defined(__GLIBC__)
++ #define PTRACE_SETREGS static_cast<enum __ptrace_request>(13)
++@@ -1925,7 +1925,7 @@
++ #define PTRACE_SETREGS 13
++ #endif  // defined(__GLIBC__)
++ #endif  // !defined(PTRACE_SETREGS)
++-#endif  // defined(__aarch64__)
+++#endif  // (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ 
++ // Changes the syscall to run for a child being sandboxed using seccomp-bpf with
++ // PTRACE_O_TRACESECCOMP.  Should only be called when the child is stopped on
++@@ -1936,7 +1936,7 @@
++ //
++ // Depending on the architecture, this may modify regs, so the caller is
++ // responsible for committing these changes using PTRACE_SETREGS.
++-#if !defined(__arm__) && !defined(__aarch64__) && !defined(__mips__)
+++#if !defined(__arm__) && !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__mips__)
++ long SetSyscall(pid_t pid, regs_struct* regs, int syscall_number) {
++ #if defined(__arm__)
++   // On ARM, the syscall is changed using PTRACE_SET_SYSCALL.  We cannot use the
++@@ -1974,7 +1974,7 @@
++ 
++ // This test is disabled on arm due to a kernel bug.
++ // See https://code.google.com/p/chromium/issues/detail?id=383977
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   printf("This test is currently disabled on ARM32/64 due to a kernel bug.");
++ #elif defined(__mips__)
++   // TODO: Figure out how to support specificity of handling indirect syscalls
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall.cc	2026-12-12 09:25:47.044577838 +0800
++@@ -19,7 +19,7 @@
++ namespace {
++ 
++ #if defined(ARCH_CPU_X86_FAMILY) || defined(ARCH_CPU_ARM_FAMILY) || \
++-    defined(ARCH_CPU_MIPS_FAMILY)
+++    defined(ARCH_CPU_MIPS_FAMILY) || defined(ARCH_CPU_LOONGARCH_FAMILY)
++ // Number that's not currently used by any Linux kernel ABIs.
++ const int kInvalidSyscallNumber = 0x351d3;
++ #else
++@@ -309,6 +309,8 @@
++     "2:ret\n"
++     ".cfi_endproc\n"
++     ".size SyscallAsm, .-SyscallAsm\n"
+++#elif defined(__loongarch64) || defined(__loongarch_lp64)
+++    ".text\n"
++ #endif
++     );  // asm
++ 
++@@ -414,6 +416,24 @@
++     // more like it would on other architectures.
++     ret = -ret;
++   }
+++#elif defined(__loongarch64) || defined(__loongarch_lp64)
+++  intptr_t ret;
+++  {
+++    register intptr_t r_nr __asm__("$r11") = nr;
+++    register intptr_t r_a0 __asm__("$r4") = args[0];
+++    register intptr_t r_a1 __asm__("$r5") = args[1];
+++    register intptr_t r_a2 __asm__("$r6") = args[2];
+++    register intptr_t r_a3 __asm__("$r7") = args[3];
+++    register intptr_t r_a4 __asm__("$r8") = args[4];
+++    register intptr_t r_a5 __asm__("$r9") = args[5];
+++    asm volatile("syscall 0\n"
+++                 : "+r"(r_a0)
+++                 : "r"(r_nr), "r"(r_a0), "r"(r_a1), "r"(r_a2),
+++                   "r"(r_a3), "r"(r_a4), "r"(r_a5)
+++                 : "memory");
+++    ret = r_a0;
+++  }
+++
++ #elif defined(__aarch64__)
++   intptr_t ret;
++   {
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall_unittest.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall_unittest.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall_unittest.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf/syscall_unittest.cc	2026-12-12 09:25:47.042159978 +0800
++@@ -58,7 +58,7 @@
++ // Test that Syscall::Call(-1) is handled specially. Don't do this on ARM,
++ // where syscall(-1) crashes with SIGILL. Not running the test is fine, as we
++ // are still testing ARM code in the next set of tests.
++-#if !defined(__arm__) && !defined(__aarch64__)
+++#if !defined(__arm__) && !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++   EXPECT_NE(Syscall::Call(-1), syscall(-1));
++ #endif
++ 
++@@ -77,7 +77,7 @@
++ #elif defined(__mips__)
++   // Opcode for MIPS sycall is in the lower 16-bits
++   EXPECT_EQ(0x0cu, LoadBehind<uint32_t>(Syscall::Call(-1)) & 0x0000FFFF);
++-#elif defined(__aarch64__)
+++#elif (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   EXPECT_EQ(0xD4000001u, LoadBehind<uint32_t>(Syscall::Call(-1)));  // SVC 0
++ #else
++ #warning Incomplete test case; need port for target platform
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy.cc	2026-12-12 09:25:47.033965008 +0800
++@@ -259,7 +259,7 @@
++ 
++   // TODO(crbug.com/40528912): should i386 really be in this list?
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   if (sysno == __NR_mmap)
++     return RestrictMmapFlags();
++ #endif
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_android.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_android.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_android.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_android.cc	2026-12-12 09:25:47.030553748 +0800
++@@ -153,7 +153,7 @@
++     case __NR_fstatat64:
++     case __NR_fstatfs64:
++ #endif
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     // getcpu() is allowed on ARM chips because it is used in
++     // //third_party/cpuinfo/ on those chips.
++     case __NR_getcpu:
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_unittest.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_unittest.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_unittest.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/baseline_policy_unittest.cc	2026-12-12 09:25:47.031102888 +0800
++@@ -275,7 +275,7 @@
++ }
++ 
++ // Not all architectures can restrict the domain for socketpair().
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ BPF_DEATH_TEST_C(BaselinePolicy,
++                  SocketpairWrongDomain,
++                  DEATH_SEGV_MESSAGE(GetErrorMessageContentForTests()),
++@@ -284,7 +284,7 @@
++   std::ignore = socketpair(AF_INET, SOCK_STREAM, 0, sv);
++   _exit(1);
++ }
++-#endif  // defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
+++#endif  // defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ 
++ BPF_TEST_C(BaselinePolicy, EPERM_open, BaselinePolicy) {
++   errno = 0;
++@@ -348,7 +348,7 @@
++ TEST_BASELINE_SIGSYS(__NR_syslog)
++ TEST_BASELINE_SIGSYS(__NR_timer_create)
++ 
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++ TEST_BASELINE_SIGSYS(__NR_inotify_init)
++ TEST_BASELINE_SIGSYS(__NR_vserver)
++ #endif
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc	2026-12-12 09:25:47.035173538 +0800
++@@ -43,7 +43,7 @@
++ #define MAP_DROPPABLE	0x08    // Zero memory under memory pressure.
++ #endif
++ 
++-#if BUILDFLAG(IS_LINUX) && !defined(__arm__) && !defined(__aarch64__) && \
+++#if BUILDFLAG(IS_LINUX) && !defined(__arm__) && !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && \
++     !defined(PTRACE_GET_THREAD_AREA)
++ // Also include asm/ptrace-abi.h since ptrace.h in older libc (for instance
++ // the one in Ubuntu 16.04 LTS) is missing PTRACE_GET_THREAD_AREA.
++@@ -479,12 +479,12 @@
++ 
++ ResultExpr RestrictPtrace() {
++   const Arg<int> request(0);
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   const Arg<uintptr_t> addr(2);
++ #endif
++   return Switch(request)
++       .Cases({
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++                  PTRACE_GETREGS, PTRACE_GETFPREGS, PTRACE_GET_THREAD_AREA,
++                  PTRACE_GETREGSET,
++ #endif
++@@ -493,7 +493,7 @@
++ #endif
++                  PTRACE_PEEKDATA, PTRACE_ATTACH, PTRACE_DETACH},
++              Allow())
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++       .Case(
++           PTRACE_GETREGSET,
++           If(AllOf(addr != NT_ARM_PACA_KEYS, addr != NT_ARM_PACG_KEYS), Allow())
++@@ -530,7 +530,7 @@
++       break;
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__mips__) || defined(__aarch64__)
+++    defined(__mips__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_sendto:  // Could specify destination.
++       argIndex = 3;
++       break;
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions_unittests.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions_unittests.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions_unittests.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions_unittests.cc	2026-12-12 09:25:47.032817528 +0800
++@@ -347,7 +347,7 @@
++          &iov);
++ }
++ 
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ BPF_DEATH_TEST_C(
++     ParameterRestrictions,
++     ptrace_getregs_nt_arm_paca_keys_blocked,
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc	2026-12-12 09:25:47.029975428 +0800
++@@ -103,7 +103,7 @@
++ // Both EPERM and ENOENT are valid errno unless otherwise noted in comment.
++ bool SyscallSets::IsFileSystem(int sysno) {
++   switch (sysno) {
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_access:  // EPERM not a valid errno.
++     case __NR_chmod:
++     case __NR_chown:
++@@ -129,14 +129,14 @@
++ #endif
++     case __NR_ustat:   // Same as above. Deprecated.
++     case __NR_utimes:
++-#endif  // !defined(__aarch64__)
+++#endif  // !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++ 
++     case __NR_execve:
++     case __NR_faccessat:  // EPERM not a valid errno.
++     case __NR_faccessat2:
++     case __NR_fchmodat:
++     case __NR_fchownat:  // Should be called chownat ?
++-#if defined(__x86_64__) || defined(__aarch64__)
+++#if defined(__x86_64__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_newfstatat:  // fstatat(). EPERM not a valid errno.
++ #elif defined(__i386__) || defined(__arm__) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_32_BITS))
++@@ -241,7 +241,7 @@
++     case __NR_oldfstat:
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_sync_file_range:  // EPERM not a valid errno.
++ #elif defined(__arm__)
++     case __NR_arm_sync_file_range:  // EPERM not a valid errno.
++@@ -260,7 +260,7 @@
++ #if defined(__i386__) || defined(__arm__)
++     case __NR_fchown32:
++ #endif
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_getdents:    // EPERM not a valid errno.
++ #endif
++     case __NR_getdents64:  // EPERM not a valid errno.
++@@ -339,7 +339,7 @@
++ bool SyscallSets::IsProcessGroupOrSession(int sysno) {
++   switch (sysno) {
++     case __NR_setpgid:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_getpgrp:
++ #endif
++     case __NR_setsid:
++@@ -373,7 +373,7 @@
++     case __NR_rt_sigqueueinfo:
++     case __NR_rt_sigsuspend:
++     case __NR_rt_tgsigqueueinfo:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_signalfd:
++ #endif
++     case __NR_signalfd4:
++@@ -397,12 +397,12 @@
++   switch (sysno) {
++     case __NR_close:
++     case __NR_dup:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_dup2:
++ #endif
++     case __NR_dup3:
++ #if defined(__x86_64__) || defined(__arm__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_shutdown:
++ #endif
++       return true;
++@@ -441,7 +441,7 @@
++       return true;
++     case __NR_clone:  // Should be parameter-restricted.
++     case __NR_setns:  // Privileged.
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_fork:
++ #endif
++ #if defined(__i386__) || defined(__x86_64__)
++@@ -452,7 +452,7 @@
++ #endif
++     case __NR_set_tid_address:
++     case __NR_unshare:
++-#if !defined(__mips__) && !defined(__aarch64__)
+++#if !defined(__mips__) && !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_vfork:
++ #endif
++     default:
++@@ -477,7 +477,7 @@
++ 
++ bool SyscallSets::IsAllowedEpoll(int sysno) {
++   switch (sysno) {
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_epoll_create:
++     case __NR_epoll_wait:
++ #endif
++@@ -499,7 +499,7 @@
++ bool SyscallSets::IsDeniedGetOrModifySocket(int sysno) {
++   switch (sysno) {
++ #if defined(__x86_64__) || defined(__arm__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_accept:
++     case __NR_accept4:
++     case __NR_bind:
++@@ -554,7 +554,7 @@
++     case __NR_mincore:
++     case __NR_mlockall:
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_mmap:
++ #endif
++ #if defined(__i386__) || defined(__arm__) || \
++@@ -587,7 +587,7 @@
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_32_BITS))
++     case __NR__llseek:
++ #endif
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_poll:
++ #endif
++     case __NR_ppoll:
++@@ -608,7 +608,7 @@
++     case __NR_recv:
++ #endif
++ #if defined(__x86_64__) || defined(__arm__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_recvfrom:  // Could specify source.
++     case __NR_recvmsg:   // Could specify source.
++ #endif
++@@ -639,7 +639,7 @@
++     case __NR_send:
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__mips__) || defined(__aarch64__)
+++    defined(__mips__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_sendmsg:  // Could specify destination.
++     case __NR_sendto:   // Could specify destination.
++ #endif
++@@ -656,7 +656,7 @@
++     case __NR_send:
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__mips__) || defined(__aarch64__)
+++    defined(__mips__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_sendmsg:  // Could specify destination.
++     case __NR_sendto:   // Could specify destination.
++ #endif
++@@ -690,7 +690,7 @@
++ bool SyscallSets::IsAllowedBasicScheduler(int sysno) {
++   switch (sysno) {
++     case __NR_sched_yield:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_pause:
++ #endif
++     case __NR_nanosleep:
++@@ -774,7 +774,7 @@
++     case __NR_getcpu:
++     case __NR_mbind:
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_migrate_pages:
++ #endif
++     case __NR_move_pages:
++@@ -809,7 +809,7 @@
++   switch (sysno) {
++     case __NR_acct:  // Privileged.
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++ #endif
++ #if defined(__i386__) || defined(__arm__)
++@@ -844,7 +844,7 @@
++ 
++ bool SyscallSets::IsGlobalSystemStatus(int sysno) {
++   switch (sysno) {
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR__sysctl:
++     case __NR_sysfs:
++ #endif
++@@ -862,7 +862,7 @@
++ 
++ bool SyscallSets::IsEventFd(int sysno) {
++   switch (sysno) {
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_eventfd:
++ #endif
++     case __NR_eventfd2:
++@@ -913,7 +913,7 @@
++   }
++ }
++ 
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++ bool SyscallSets::IsSystemVSemaphores(int sysno) {
++   switch (sysno) {
++@@ -933,7 +933,7 @@
++ #endif
++ 
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__aarch64__) ||                                         \
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) ||                                         \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++ // These give a lot of ambient authority and bypass the setuid sandbox.
++ bool SyscallSets::IsSystemVSharedMemory(int sysno) {
++@@ -949,7 +949,7 @@
++ }
++ #endif
++ 
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++ bool SyscallSets::IsSystemVMessageQueue(int sysno) {
++   switch (sysno) {
++@@ -980,7 +980,7 @@
++ #endif
++ 
++ bool SyscallSets::IsAnySystemV(int sysno) {
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++   return IsSystemVMessageQueue(sysno) || IsSystemVSemaphores(sysno) ||
++          IsSystemVSharedMemory(sysno);
++@@ -1018,7 +1018,7 @@
++ bool SyscallSets::IsInotify(int sysno) {
++   switch (sysno) {
++     case __NR_inotify_add_watch:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_inotify_init:
++ #endif
++     case __NR_inotify_init1:
++@@ -1153,7 +1153,7 @@
++ #if defined(__x86_64__)
++     case __NR_tuxcall:
++ #endif
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_vserver:
++ #endif
++       return true;
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.h b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.h
++--- a/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/seccomp-bpf-helpers/syscall_sets.h	2026-12-12 09:25:47.028024458 +0800
++@@ -52,7 +52,7 @@
++ #endif
++ 
++ #if defined(__x86_64__) || defined(__arm__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   static bool IsNetworkSocketInformation(int sysno);
++ #endif
++ 
++@@ -79,18 +79,18 @@
++   // Asynchronous I/O API.
++   static bool IsAsyncIo(int sysno);
++   static bool IsKeyManagement(int sysno);
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++   static bool IsSystemVSemaphores(int sysno);
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__aarch64__) ||                                         \
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) ||                                         \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++   // These give a lot of ambient authority and bypass the setuid sandbox.
++   static bool IsSystemVSharedMemory(int sysno);
++ #endif
++ 
++-#if defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+++#if defined(__x86_64__) || defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || \
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_64_BITS))
++   static bool IsSystemVMessageQueue(int sysno);
++ #endif
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/services/credentials.cc b/src/3rdparty/chromium/sandbox/linux/services/credentials.cc
++--- a/src/3rdparty/chromium/sandbox/linux/services/credentials.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/services/credentials.cc	2026-12-12 09:25:46.982032508 +0800
++@@ -90,7 +90,7 @@
++   alignas(16) char stack_buf[PTHREAD_STACK_MIN_CONST];
++ 
++ #if defined(ARCH_CPU_X86_FAMILY) || defined(ARCH_CPU_ARM_FAMILY) || \
++-    defined(ARCH_CPU_MIPS_FAMILY)
+++    defined(ARCH_CPU_MIPS_FAMILY) || defined(ARCH_CPU_LOONGARCH_FAMILY)
++   // The stack grows downward.
++   void* stack = stack_buf + sizeof(stack_buf);
++ #else
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/services/syscall_wrappers_unittest.cc b/src/3rdparty/chromium/sandbox/linux/services/syscall_wrappers_unittest.cc
++--- a/src/3rdparty/chromium/sandbox/linux/services/syscall_wrappers_unittest.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/services/syscall_wrappers_unittest.cc	2026-12-12 09:25:46.983755068 +0800
++@@ -163,7 +163,7 @@
++   EXPECT_EQ(0u, sb->__unused4[0]);
++   EXPECT_EQ(0u, sb->__unused4[1]);
++   EXPECT_EQ(0u, sb->__unused4[2]);
++-#elif defined(__aarch64__)
+++#elif (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   EXPECT_EQ(0u, sb->__pad1);
++   EXPECT_EQ(0, sb->__pad2);
++   EXPECT_EQ(0u, sb->__unused4);
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/syscall_broker/broker_process.cc b/src/3rdparty/chromium/sandbox/linux/syscall_broker/broker_process.cc
++--- a/src/3rdparty/chromium/sandbox/linux/syscall_broker/broker_process.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/syscall_broker/broker_process.cc	2026-12-12 09:25:46.973384148 +0800
++@@ -120,44 +120,44 @@
++   // and are default disabled in Android. So, we should refuse to broker them
++   // to be consistent with the platform's restrictions.
++   switch (sysno) {
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_access:
++ #endif
++     case __NR_faccessat:
++     case __NR_faccessat2:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_ACCESS);
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_mkdir:
++ #endif
++     case __NR_mkdirat:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_MKDIR);
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_open:
++ #endif
++     case __NR_openat:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_OPEN);
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_readlink:
++ #endif
++     case __NR_readlinkat:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_READLINK);
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_rename:
++ #endif
++     case __NR_renameat:
++     case __NR_renameat2:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_RENAME);
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_rmdir:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_RMDIR);
++ #endif
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_stat:
++     case __NR_lstat:
++ #endif
++@@ -167,7 +167,7 @@
++ #if defined(__NR_fstatat64)
++     case __NR_fstatat64:
++ #endif
++-#if defined(__x86_64__) || defined(__aarch64__)
+++#if defined(__x86_64__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_newfstatat:
++ #endif
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_STAT);
++@@ -182,7 +182,7 @@
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_STAT);
++ #endif
++ 
++-#if !defined(__aarch64__) && !BUILDFLAG(IS_ANDROID)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !defined(__loongarch64) && !defined(__loongarch_lp64) && !BUILDFLAG(IS_ANDROID)
++     case __NR_unlink:
++       return !fast_check || policy_->allowed_command_set.test(COMMAND_UNLINK);
++ #endif
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_seccomp.h b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_seccomp.h
++--- a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_seccomp.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_seccomp.h	2026-12-12 09:25:47.055750858 +0800
++@@ -72,6 +72,15 @@
++ #define AUDIT_ARCH_AARCH64 (EM_AARCH64 | __AUDIT_ARCH_64BIT | __AUDIT_ARCH_LE)
++ #endif
++ 
+++#ifndef EM_LOONGARCH
+++#define EM_LOONGARCH 258
+++#endif
+++
+++#ifndef AUDIT_ARCH_LOONGARCH64
+++#define AUDIT_ARCH_LOONGARCH64 \
+++  (EM_LOONGARCH | __AUDIT_ARCH_64BIT | __AUDIT_ARCH_LE)
+++#endif
+++
++ // For prctl.h
++ #ifndef PR_SET_SECCOMP
++ #define PR_SET_SECCOMP               22
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_signal.h b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_signal.h
++--- a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_signal.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_signal.h	2026-12-12 09:25:47.056826298 +0800
++@@ -13,7 +13,9 @@
++ // (not undefined, but defined different values and in different memory
++ // layouts). So, fill the gap here.
++ #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || defined(__loongarch64) || \
+++    defined(__loongarch_lp64) || defined(__loongarch64) || \
+++    defined(__loongarch_lp64)
++ 
++ #define LINUX_SIGHUP 1
++ #define LINUX_SIGINT 2
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_stat.h b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_stat.h
++--- a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_stat.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_stat.h	2026-12-12 09:25:47.056293928 +0800
++@@ -150,7 +150,8 @@
++   int st_blocks;
++   int st_pad4[14];
++ };
++-#elif defined(__aarch64__)
+++#elif (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64)) || defined(__loongarch64) || \
+++    defined(__loongarch_lp64)
++ struct kernel_stat {
++   unsigned long st_dev;
++   unsigned long st_ino;
++diff -ruN a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_syscalls.h b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_syscalls.h
++--- a/src/3rdparty/chromium/sandbox/linux/system_headers/linux_syscalls.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/linux/system_headers/linux_syscalls.h	2026-12-12 09:25:47.051753928 +0800
++@@ -15,6 +15,10 @@
++ #include "sandbox/linux/system_headers/x86_64_linux_syscalls.h"
++ #endif
++ 
+++#if defined(__loongarch64) || defined(__loongarch_lp64)
+++#include <asm-generic/unistd.h>
+++#endif
+++
++ #if defined(__i386__)
++ #include "sandbox/linux/system_headers/x86_32_linux_syscalls.h"
++ #endif
++@@ -31,7 +35,7 @@
++ #include "sandbox/linux/system_headers/mips64_linux_syscalls.h"
++ #endif
++ 
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ #include "sandbox/linux/system_headers/arm64_linux_syscalls.h"
++ #endif
++ 
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cdm_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cdm_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cdm_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cdm_policy_linux.cc	2026-12-12 09:25:46.806748658 +0800
++@@ -33,7 +33,7 @@
++     case __NR_ftruncate:
++     case __NR_fallocate:
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++ #endif
++ #if defined(__i386__) || defined(__arm__)
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc	2026-12-12 09:25:46.822035678 +0800
++@@ -39,7 +39,7 @@
++     case __NR_sched_setscheduler:
++     case __NR_sysinfo:
++     case __NR_uname:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_readlink:
++     case __NR_stat:
++ #endif
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.cc	2026-12-12 09:25:46.832451078 +0800
++@@ -29,7 +29,7 @@
++ CrosArmGpuProcessPolicy::CrosArmGpuProcessPolicy(MremapPolicy mremap_policy,
++                                                  bool allow_shmat)
++     : GpuProcessPolicy(mremap_policy)
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++       ,
++       allow_shmat_(allow_shmat)
++ #endif
++@@ -39,13 +39,13 @@
++ CrosArmGpuProcessPolicy::~CrosArmGpuProcessPolicy() {}
++ 
++ ResultExpr CrosArmGpuProcessPolicy::EvaluateSyscall(int sysno) const {
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   if (allow_shmat_ && sysno == __NR_shmat)
++     return Allow();
++-#endif  // defined(__arm__) || defined(__aarch64__)
+++#endif  // defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++ 
++   switch (sysno) {
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     // ARM GPU sandbox is started earlier so we need to allow networking
++     // in the sandbox.
++     case __NR_connect:
++@@ -62,7 +62,7 @@
++       const Arg<int> domain(0);
++       return If(domain == AF_UNIX, Allow()).Else(Error(EPERM));
++     }
++-#endif  // defined(__arm__) || defined(__aarch64__)
+++#endif  // defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     default:
++       // Default to the generic GPU policy.
++       return GpuProcessPolicy::EvaluateSyscall(sysno);
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.h b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.h
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_cros_arm_gpu_policy_linux.h	2026-12-12 09:25:46.813392458 +0800
++@@ -25,7 +25,7 @@
++   bpf_dsl::ResultExpr EvaluateSyscall(int system_call_number) const override;
++ 
++  private:
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++   const bool allow_shmat_;  // Allow shmat(2).
++ #endif
++ };
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_gpu_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_gpu_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_gpu_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_gpu_policy_linux.cc	2026-12-12 09:25:46.826856818 +0800
++@@ -80,7 +80,7 @@
++     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_32_BITS))
++     case __NR_ftruncate64:
++ #endif
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_getdents:
++ #endif
++     case __NR_getdents64:
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_network_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_network_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_network_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_network_policy_linux.cc	2026-12-12 09:25:46.815758788 +0800
++@@ -259,7 +259,7 @@
++     case __NR_fdatasync:
++     case __NR_fsync:
++     case __NR_mremap:
++-#if !defined(__aarch64__)
+++#if !defined(__aarch64__) && !defined(__loongarch64) && !defined(__loongarch_lp64)
++     case __NR_getdents:
++ #endif
++     case __NR_getdents64:
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_print_compositor_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_print_compositor_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_print_compositor_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_print_compositor_policy_linux.cc	2026-12-12 09:25:46.825768668 +0800
++@@ -33,7 +33,7 @@
++     case __NR_fdatasync:
++     case __NR_fsync:
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++ #endif
++ #if defined(__i386__) || defined(__arm__)
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_renderer_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_renderer_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_renderer_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_renderer_policy_linux.cc	2026-12-12 09:25:46.817522868 +0800
++@@ -86,7 +86,7 @@
++     case __NR_ftruncate64:
++ #endif
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++     case __NR_setrlimit:
++ // We allow setrlimit to dynamically adjust the address space limit as
++@@ -113,16 +113,16 @@
++     case __NR_uname:
++       // getcpu() is allowed on ARM chips because it is used in
++       // //third_party/cpuinfo/ on those chips.
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getcpu:
++ #endif
++       return Allow();
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_prctl: {
++       const Arg<int> option(0);
++       return Switch(option)
++           .Cases({PR_SVE_GET_VL,
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++                   PR_SME_GET_VL
++ #endif
++                  },
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_screen_ai_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_screen_ai_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_screen_ai_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_screen_ai_policy_linux.cc	2026-12-12 09:25:46.812835748 +0800
++@@ -69,12 +69,12 @@
++           .Else(CrashSIGSYS());
++     }
++ 
++-#if defined(__arm__) || defined(__aarch64__)
+++#if defined(__arm__) || (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_prctl: {
++       const Arg<int> option(0);
++       return Switch(option)
++           .Cases({PR_SVE_GET_VL,
++-#if defined(__aarch64__)
+++#if (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++                   PR_SME_GET_VL
++ #endif
++                  },
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_service_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_service_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_service_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_service_policy_linux.cc	2026-12-12 09:25:46.812278828 +0800
++@@ -26,7 +26,7 @@
++       return RestrictIoctl();
++       // Allow the system calls below.
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++ #endif
++ #if defined(__i386__) || defined(__arm__)
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/bpf_utility_policy_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/bpf_utility_policy_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/bpf_utility_policy_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/bpf_utility_policy_linux.cc	2026-12-12 09:25:46.829702878 +0800
++@@ -34,7 +34,7 @@
++     case __NR_fdatasync:
++     case __NR_fsync:
++ #if defined(__i386__) || defined(__x86_64__) || defined(__mips__) || \
++-    defined(__aarch64__)
+++    (defined(__aarch64__) || defined(__loongarch64) || defined(__loongarch_lp64))
++     case __NR_getrlimit:
++ #endif
++ #if defined(__i386__) || defined(__arm__)
++diff -ruN a/src/3rdparty/chromium/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc b/src/3rdparty/chromium/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
++--- a/src/3rdparty/chromium/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc	2026-12-12 09:25:46.808659788 +0800
++@@ -23,6 +23,14 @@
++ #include "sandbox/policy/mojom/sandbox.mojom.h"
++ #include "sandbox/policy/switches.h"
++ #include "sandbox/sandbox_buildflags.h"
+++// The media/gpu and media buildflag headers are not generated in all
+++// configurations; treat the flags as off when they are absent.
+++#ifndef BUILDFLAG_INTERNAL_ALLOW_OOP_VIDEO_DECODER
+++#define BUILDFLAG_INTERNAL_ALLOW_OOP_VIDEO_DECODER() 0
+++#endif
+++#ifndef BUILDFLAG_INTERNAL_USE_LINUX_VIDEO_ACCELERATION
+++#define BUILDFLAG_INTERNAL_USE_LINUX_VIDEO_ACCELERATION() 0
+++#endif
++ 
++ #if BUILDFLAG(USE_SECCOMP_BPF)
++ 
++@@ -83,7 +91,8 @@
++ 
++ // Make sure that seccomp-bpf does not get disabled by mistake. Also make sure
++ // that we think twice about this when adding a new architecture.
++-#if !defined(ARCH_CPU_ARM64) && !defined(ARCH_CPU_MIPS64EL)
+++#if !defined(ARCH_CPU_ARM64) && !defined(ARCH_CPU_MIPS64EL) && \
+++    !defined(ARCH_CPU_LOONGARCH64) && !defined(ARCH_CPU_LOONGARCH_FAMILY)
++ #error "Seccomp-bpf disabled on supported architecture!"
++ #endif  // !defined(ARCH_CPU_ARM64) && !defined(ARCH_CPU_MIPS64EL)
++ 
++@@ -185,6 +194,10 @@
++ std::unique_ptr<BPFBasePolicy> SandboxSeccompBPF::PolicyForSandboxType(
++     sandbox::mojom::Sandbox sandbox_type,
++     const SandboxSeccompBPF::Options& options) {
+++#if !BUILDFLAG(USE_SECCOMP_BPF)
+++  // Seccomp-BPF is not available on this CPU architecture.
+++  return nullptr;
+++#else
++   switch (sandbox_type) {
++     case sandbox::mojom::Sandbox::kGpu:
++       return GetGpuProcessSandbox(options, MremapPolicy::kBlock);
++@@ -254,6 +267,7 @@
++       NOTREACHED();
++   }
++   NOTREACHED();
+++#endif  // !BUILDFLAG(USE_SECCOMP_BPF)
++ }
++ 
++ // If a BPF policy is engaged for |process_type|, run a few sanity checks.
++diff -ruN a/src/3rdparty/chromium/third_party/blink/renderer/platform/audio/delay.cc b/src/3rdparty/chromium/third_party/blink/renderer/platform/audio/delay.cc
++--- a/src/3rdparty/chromium/third_party/blink/renderer/platform/audio/delay.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/blink/renderer/platform/audio/delay.cc	2026-12-12 09:25:47.101986388 +0800
++@@ -107,8 +107,8 @@
++ #if !(defined(ARCH_CPU_X86_FAMILY) || defined(CPU_ARM_NEON))
++ // Default scalar versions if simd/neon are not available.
++ std::tuple<size_t, size_t> Delay::ProcessARateVector(
++-    float* destination,
++-    uint32_t frames_to_process) const {
+++    base::span<float> destination,
+++    size_t frames_to_process) const {
++   // We don't have a vectorized version, so just do nothing and return the 0 to
++   // indicate no frames processed and return the current write_index_.
++   return std::make_tuple(0, write_index_);
++diff -ruN a/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/cpu/loongarch64/webgl_image_conversion_lsx.h b/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/cpu/loongarch64/webgl_image_conversion_lsx.h
++--- a/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/cpu/loongarch64/webgl_image_conversion_lsx.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/cpu/loongarch64/webgl_image_conversion_lsx.h	2026-12-12 09:25:47.100809048 +0800
++@@ -7,7 +7,7 @@
++ 
++ #include "build/build_config.h"
++ 
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if defined(ARCH_CPU_LOONGARCH_FAMILY) && 0
++ #include <lsxintrin.h>
++ 
++ namespace blink {
++diff -ruN a/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/gpu/webgl_image_conversion.cc b/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/gpu/webgl_image_conversion.cc
++--- a/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/gpu/webgl_image_conversion.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/blink/renderer/platform/graphics/gpu/webgl_image_conversion.cc	2026-12-12 09:25:47.101380418 +0800
++@@ -915,7 +915,7 @@
++   simd::unpackOneRowOfBGRA8LittleToRGBA8MSA(source32, destination32,
++                                             pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::UnpackOneRowOfBGRA8LittleToRGBA8(source32, destination32,
++                                          pixels_per_row);
++ #endif
++@@ -949,7 +949,7 @@
++ #if defined(HAVE_MIPS_MSA_INTRINSICS)
++   simd::unpackOneRowOfRGBA5551ToRGBA8MSA(source, destination, pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::UnpackOneRowOfRGBA5551LittleToRGBA8(source, destination,
++                                             pixels_per_row);
++ #endif
++@@ -983,7 +983,7 @@
++ #if defined(HAVE_MIPS_MSA_INTRINSICS)
++   simd::unpackOneRowOfRGBA4444ToRGBA8MSA(source, destination, pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::UnpackOneRowOfRGBA4444LittleToRGBA8(source, destination,
++                                             pixels_per_row);
++ #endif
++@@ -1301,7 +1301,7 @@
++ #if defined(HAVE_MIPS_MSA_INTRINSICS)
++   simd::packOneRowOfRGBA8LittleToR8MSA(source, destination, pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::PackOneRowOfRGBA8LittleToR8(source, destination, pixels_per_row);
++ #endif
++   for (unsigned i = 0; i < pixels_per_row; ++i) {
++@@ -1406,7 +1406,7 @@
++ #if defined(HAVE_MIPS_MSA_INTRINSICS)
++   simd::packOneRowOfRGBA8LittleToRA8MSA(source, destination, pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::PackOneRowOfRGBA8LittleToRA8(source, destination, pixels_per_row);
++ #endif
++   for (unsigned i = 0; i < pixels_per_row; ++i) {
++@@ -1602,7 +1602,7 @@
++ #if defined(HAVE_MIPS_MSA_INTRINSICS)
++   simd::packOneRowOfRGBA8LittleToRGBA8MSA(source, destination, pixels_per_row);
++ #endif
++-#if defined(ARCH_CPU_LOONGARCH_FAMILY)
+++#if 0  // LSX fast path disabled: does not build with GCC 14
++   simd::PackOneRowOfRGBA8LittleToRGBA8(source, destination, pixels_per_row);
++ #endif
++   for (unsigned i = 0; i < pixels_per_row; ++i) {
++diff -ruN a/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/ptracer.cc b/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/ptracer.cc
++--- a/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/ptracer.cc	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/ptracer.cc	2026-12-12 09:25:47.094546278 +0800
++@@ -430,6 +430,68 @@
++   return true;
++ }
++ 
+++#elif defined(ARCH_CPU_LOONGARCH64)
+++
+++bool GetFloatingPointRegisters64(pid_t tid,
+++                                 FloatContext* context,
+++                                 bool can_log) {
+++  iovec iov;
+++  iov.iov_base = context;
+++  iov.iov_len = sizeof(*context);
+++  if (ptrace(
+++          PTRACE_GETREGSET, tid, reinterpret_cast<void*>(NT_PRFPREG), &iov) !=
+++      0) {
+++    PLOG_IF(ERROR, can_log) << "ptrace";
+++    return false;
+++  }
+++  if (iov.iov_len != sizeof(context->f64)) {
+++    LOG_IF(ERROR, can_log) << "Unexpected registers size " << iov.iov_len
+++                           << " != " << sizeof(context->f64);
+++    return false;
+++  }
+++  return true;
+++}
+++
+++bool GetThreadArea64(pid_t tid,
+++                     const ThreadContext& context,
+++                     LinuxVMAddress* address,
+++                     bool can_log) {
+++  // Thread pointer ($tp) is general register r2.
+++  *address = context.t64.regs[2];
+++  return true;
+++}
+++
+++#elif defined(ARCH_CPU_LOONGARCH64)
+++
+++bool GetFloatingPointRegisters64(pid_t tid,
+++                                 FloatContext* context,
+++                                 bool can_log) {
+++  iovec iov;
+++  iov.iov_base = context;
+++  iov.iov_len = sizeof(*context);
+++  if (ptrace(
+++          PTRACE_GETREGSET, tid, reinterpret_cast<void*>(NT_PRFPREG), &iov) !=
+++      0) {
+++    PLOG_IF(ERROR, can_log) << "ptrace";
+++    return false;
+++  }
+++  if (iov.iov_len != sizeof(context->f64)) {
+++    LOG_IF(ERROR, can_log) << "Unexpected registers size " << iov.iov_len
+++                           << " != " << sizeof(context->f64);
+++    return false;
+++  }
+++  return true;
+++}
+++
+++bool GetThreadArea64(pid_t tid,
+++                     const ThreadContext& context,
+++                     LinuxVMAddress* address,
+++                     bool can_log) {
+++  // Thread pointer ($tp) is general register r2.
+++  *address = context.t64.regs[2];
+++  return true;
+++}
+++
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86_FAMILY
++@@ -458,7 +520,7 @@
++   return iov.iov_len;
++ }
++ 
++-#if !defined(ARCH_CPU_RISCV64)
+++#if !defined(ARCH_CPU_RISCV64) && !defined(ARCH_CPU_LOONGARCH64)
++ bool GetGeneralPurposeRegisters32(pid_t tid,
++                                   ThreadContext* context,
++                                   bool can_log) {
++@@ -534,7 +596,7 @@
++                            can_log_);
++   }
++ 
++-#if !defined(ARCH_CPU_RISCV64)
+++#if !defined(ARCH_CPU_RISCV64) && !defined(ARCH_CPU_LOONGARCH64)
++   return GetGeneralPurposeRegisters32(tid, &info->thread_context, can_log_) &&
++          GetFloatingPointRegisters32(tid, &info->float_context, can_log_) &&
++          GetThreadArea32(tid,
++diff -ruN a/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/thread_info.h b/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/thread_info.h
++--- a/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/thread_info.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/crashpad/crashpad/util/linux/thread_info.h	2026-12-12 09:25:47.074935658 +0800
++@@ -87,6 +87,8 @@
++     uint32_t padding1_;
++ #elif defined(ARCH_CPU_RISCV64)
++     // 32 bit RISC-V not supported
+++#elif defined(ARCH_CPU_LOONGARCH_FAMILY)
+++    // 32 bit LoongArch not supported
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86_FAMILY
++@@ -144,13 +146,20 @@
++     // Reflects user_regs_struct in asm/ptrace.h.
++     uint64_t pc;
++     uint64_t regs[31];
+++#elif defined(ARCH_CPU_LOONGARCH64)
+++    // Reflects user_regs_struct in sys/user.h.
+++    uint64_t regs[32];
+++    uint64_t orig_a0;
+++    uint64_t csr_era;
+++    uint64_t csr_badv;
+++    uint64_t reserved[10];
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86_FAMILY
++   } t64;
++ 
++ #if defined(ARCH_CPU_X86_FAMILY) || defined(ARCH_CPU_ARM64) || \
++-    defined(ARCH_CPU_RISCV64)
+++    defined(ARCH_CPU_RISCV64) || defined(ARCH_CPU_LOONGARCH64)
++   using NativeThreadContext = user_regs_struct;
++ #elif defined(ARCH_CPU_ARMEL)
++   using NativeThreadContext = user_regs;
++@@ -233,6 +242,8 @@
++     uint32_t fpu_id;
++ #elif defined(ARCH_CPU_RISCV64)
++     // 32 bit RISC-V not supported
+++#elif defined(ARCH_CPU_LOONGARCH_FAMILY)
+++    // 32 bit LoongArch not supported
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86_FAMILY
++@@ -271,6 +282,11 @@
++     // Reflects __riscv_d_ext_state in asm/ptrace.h
++     uint64_t fpregs[32];
++     uint64_t fcsr;
+++#elif defined(ARCH_CPU_LOONGARCH64)
+++    // Reflects user_fp_struct in sys/user.h.
+++    uint64_t fpr[32];
+++    uint64_t fcc;
+++    uint32_t fcsr;
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86_FAMILY
++@@ -302,6 +318,8 @@
++ // No appropriate floating point context native type for available MIPS.
++ #elif defined(ARCH_CPU_RISCV64)
++   static_assert(sizeof(f64) == sizeof(__riscv_d_ext_state), "Size mismatch");
+++#elif defined(ARCH_CPU_LOONGARCH64)
+++  static_assert(sizeof(f64) == sizeof(user_fp_struct), "Size mismatch");
++ #else
++ #error Port.
++ #endif  // ARCH_CPU_X86
++diff -ruN a/src/3rdparty/chromium/v8/src/codegen/loong64/assembler-loong64.h b/src/3rdparty/chromium/v8/src/codegen/loong64/assembler-loong64.h
++--- a/src/3rdparty/chromium/v8/src/codegen/loong64/assembler-loong64.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/v8/src/codegen/loong64/assembler-loong64.h	2026-12-12 09:25:47.067362648 +0800
++@@ -932,9 +932,6 @@
++   void set_pc_for_safepoint() { pc_for_safepoint_ = pc_; }
++ 
++  private:
++-  // Avoid overflows for displacements etc.
++-  static const int kMaximalBufferSize = 512 * MB;
++-
++   // Buffer size and constant pool distance are checked together at regular
++   // intervals of kBufferCheckInterval emitted bytes.
++   static constexpr int kBufferCheckInterval = 1 * KB / 2;
++diff -ruN a/src/3rdparty/chromium/v8/src/execution/loong64/frame-constants-loong64.h b/src/3rdparty/chromium/v8/src/execution/loong64/frame-constants-loong64.h
++--- a/src/3rdparty/chromium/v8/src/execution/loong64/frame-constants-loong64.h	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/v8/src/execution/loong64/frame-constants-loong64.h	2026-12-12 09:25:47.072585268 +0800
++@@ -46,6 +46,12 @@
++       TYPED_FRAME_PUSHED_VALUE_OFFSET(6), TYPED_FRAME_PUSHED_VALUE_OFFSET(5),
++       TYPED_FRAME_PUSHED_VALUE_OFFSET(4), TYPED_FRAME_PUSHED_VALUE_OFFSET(3),
++       TYPED_FRAME_PUSHED_VALUE_OFFSET(2), TYPED_FRAME_PUSHED_VALUE_OFFSET(1)};
+++  // The setup builtin does not spill the calling PC on loong64; keep the slot
+++  // after the saved parameter registers so frame walking stays consistent with
+++  // the arm64 layout (1 instance + 6 gp regs + 8 fp regs * 2 slots).
+++  static constexpr int kCallingPCOffset = TYPED_FRAME_PUSHED_VALUE_OFFSET(
+++      1 + kNumberOfSavedGpParamRegs + 2 * kNumberOfSavedFpParamRegs);
+++
++ 
++   // SP-relative.
++   static constexpr int kWasmInstanceDataOffset = 2 * kSystemPointerSize;
++SABLOONGARCH
++cat $TMP/qtwebengine-loongarch64-port.patch | patch -p1 --verbose || exit 1
++
+ cat $CWD/patches/qtwebengine-6.140.0-icu4c_79-1.patch | patch -p1 --verbose || exit 1
+ 
+ if [ "$ARCH" = "i686" ]; then

@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -127,4 +127,6 @@
+ # CVE-2026-107080:
+ cat $CWD/patches/CVE-2026-107080.patch | patch -p1 --verbose || exit 1
++# BoringSSL has no loongarch backend; use the generic 64-bit C path:
++perl -0pi -e 's/#elif defined\(__pnacl__\)/#elif defined(__loongarch64) || (defined(__loongarch__) && __SIZEOF_POINTER__ == 8)\n#define OPENSSL_64_BIT\n#define OPENSSL_NO_ASM\n#elif defined(__pnacl__)/' src/3rdparty/chromium/third_party/boringssl/src/include/openssl/target.h
+ 
+ # Fix compile with icu4c-79.1:
