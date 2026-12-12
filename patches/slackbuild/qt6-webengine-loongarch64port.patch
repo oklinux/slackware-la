@@ -1,6 +1,6 @@
 --- a/qt6-webengine.SlackBuild
 +++ b/qt6-webengine.SlackBuild
-@@ -128,6 +128,1280 @@
+@@ -128,6 +128,1306 @@
  cat $CWD/patches/CVE-2026-107080.patch | patch -p1 --verbose || exit 1
  
  # Fix compile with icu4c-79.1:
@@ -1275,6 +1275,32 @@
 + 
 +   // SP-relative.
 +   static constexpr int kWasmInstanceDataOffset = 2 * kSystemPointerSize;
++diff -ruN a/src/3rdparty/chromium/third_party/node/node.py b/src/3rdparty/chromium/third_party/node/node.py
++--- a/src/3rdparty/chromium/third_party/node/node.py	2026-11-11 00:05:30.000000000 +0800
+++++ b/src/3rdparty/chromium/third_party/node/node.py	2026-12-12 13:02:44.928093408 +0800
++@@ -30,10 +30,18 @@
++ 
++ def RunNode(cmd_parts, stdout=None):
++   cmd = [GetBinaryPath()] + cmd_parts
++-  process = subprocess.Popen(
++-      cmd, cwd=os.getcwd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
++-      universal_newlines=True, encoding='utf-8')
++-  stdout, stderr = process.communicate()
+++  # qtwebengine loongarch64: the wasm build of rollup intermittently fails with
+++  # a wasm memory access error when several entrypoints are bundled on a
+++  # machine with many cores. Retry the rollup action a few times instead of
+++  # aborting the whole build.
+++  attempts = 6 if any('rollup' in p for p in cmd_parts) else 1
+++  for attempt in range(attempts):
+++    process = subprocess.Popen(
+++        cmd, cwd=os.getcwd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+++        universal_newlines=True, encoding='utf-8')
+++    stdout, stderr = process.communicate()
+++    if process.returncode == 0:
+++      return stdout
++ 
++   if process.returncode != 0:
++     # Handle cases where stderr is empty, even though the command failed, for
 +SABLOONGARCH
 +cat $TMP/qtwebengine-loongarch64-port.patch | patch -p1 --verbose || exit 1
 +
