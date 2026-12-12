@@ -1,6 +1,6 @@
 --- a/qt6-webengine.SlackBuild
 +++ b/qt6-webengine.SlackBuild
-@@ -128,6 +128,1306 @@
+@@ -128,6 +128,1321 @@
  cat $CWD/patches/CVE-2026-107080.patch | patch -p1 --verbose || exit 1
  
  # Fix compile with icu4c-79.1:
@@ -1277,8 +1277,8 @@
 +   static constexpr int kWasmInstanceDataOffset = 2 * kSystemPointerSize;
 +diff -ruN a/src/3rdparty/chromium/third_party/node/node.py b/src/3rdparty/chromium/third_party/node/node.py
 +--- a/src/3rdparty/chromium/third_party/node/node.py	2026-11-11 00:05:30.000000000 +0800
-++++ b/src/3rdparty/chromium/third_party/node/node.py	2026-12-12 13:02:44.928093408 +0800
-+@@ -30,10 +30,18 @@
+++++ b/src/3rdparty/chromium/third_party/node/node.py	2026-12-12 14:29:08.226963268 +0800
++@@ -30,10 +30,33 @@
 + 
 + def RunNode(cmd_parts, stdout=None):
 +   cmd = [GetBinaryPath()] + cmd_parts
@@ -1286,18 +1286,33 @@
 +-      cmd, cwd=os.getcwd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
 +-      universal_newlines=True, encoding='utf-8')
 +-  stdout, stderr = process.communicate()
-++  # qtwebengine loongarch64: the wasm build of rollup intermittently fails with
-++  # a wasm memory access error when several entrypoints are bundled on a
-++  # machine with many cores. Retry the rollup action a few times instead of
-++  # aborting the whole build.
-++  attempts = 6 if any('rollup' in p for p in cmd_parts) else 1
-++  for attempt in range(attempts):
-++    process = subprocess.Popen(
-++        cmd, cwd=os.getcwd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-++        universal_newlines=True, encoding='utf-8')
-++    stdout, stderr = process.communicate()
-++    if process.returncode == 0:
-++      return stdout
+++  # qtwebengine loongarch64: the wasm build of rollup used by the devtools and
+++  # inspector bundles corrupts its own heap when several instances run at the
+++  # same time on a many-core machine (wasm OOB errors and Rust panics in
+++  # parse_ast). Serialise those actions behind one lock and retry them a few
+++  # times instead of aborting the whole build.
+++  is_rollup = any('rollup' in p for p in cmd_parts)
+++  attempts = 6 if is_rollup else 1
+++  lock_file = None
+++  if is_rollup:
+++    try:
+++      import fcntl
+++      import tempfile
+++      lock_file = open(os.path.join(tempfile.gettempdir(), '.qtwebengine-rollup.lock'), 'w')
+++      fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+++    except Exception:
+++      lock_file = None
+++  try:
+++    for attempt in range(attempts):
+++      process = subprocess.Popen(
+++          cmd, cwd=os.getcwd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+++          universal_newlines=True, encoding='utf-8')
+++      stdout, stderr = process.communicate()
+++      if process.returncode == 0:
+++        return stdout
+++  finally:
+++    if lock_file is not None:
+++      lock_file.close()
 + 
 +   if process.returncode != 0:
 +     # Handle cases where stderr is empty, even though the command failed, for
