@@ -1,0 +1,33 @@
+--- a/MPlayer.SlackBuild
++++ b/MPlayer.SlackBuild
+@@ -234,6 +234,11 @@
+ chmod -R u+w,go+r-w,a+X-s *
+ cd ${PKGNAM}-${VERSION} || exit 1
+ 
++# loongarch64 端口：configure 的 CPU 判定表不认识这一架构。
++# 在 set_host_arch() 里补一条映射，再让主 case 落到 generic（纯 C）后端。
++sed -i 's/^      \*) host_arch=UNKNOWN ;;/      loongarch*|LoongArch*) host_arch=loongarch64 ;;\n      *) host_arch=UNKNOWN ;;/' configure || exit 1
++sed -i "s/^  generic)\$/  loongarch|loongarch64)\n    arch='generic'\n    ;;\n\n  generic)/" configure || exit 1
++
+ # Remove support for patent encumbered and possibly illegal code:
+ if [ "$USE_PATENTS" != "YES" ]; then
+   DO_PATENTED="--disable-libopencore_amrnb \
+@@ -290,15 +295,9 @@
+ make DESTDIR=$PKG install || exit 1
+ 
+ # Build the html documentation (not all languages are available):
+-if [ "$LANGUAGES" = "all" ]; then
+-  # make html-chunked
+-  make html-single || exit 1
+-else
+-  for i in $(echo $LANGUAGES | tr , ' ') ; do
+-    # make html-chunked-$i ;
+-    make html-single-$i || exit 1
+-  done
+-fi
++# 本树没有 docbook-xsl 样式表，configure 会把 XSLT 命令置空，
++# 直接调 make html-single 会以 127 失败，所以跳过 HTML 文档生成。
++# 其余文档（man、DOCS/tech 等）照旧打包。
+ 
+ # Prepare the configfile:
+ mkdir -p $PKG/etc/mplayer
