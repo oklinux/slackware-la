@@ -1,0 +1,19 @@
+--- a/db48.SlackBuild
++++ b/db48.SlackBuild
+@@ -61,7 +61,7 @@
+ fi
+ 
+ # GCC 14 "fix":
+-SLKCFLAGS="$SLKCFLAGS -Wno-error=implicit-function-declaration"
++SLKCFLAGS="$SLKCFLAGS -Wno-error=implicit-function-declaration -Wno-error=implicit-int"
+ 
+ rm -rf $PKG
+ mkdir -p $TMP $PKG
+@@ -92,6 +92,7 @@
+ ../dist/configure \
+   --prefix=/usr \
+   --libdir=/usr/lib${LIBDIRSUFFIX} \
++  --enable-posixmutexes \
+   --enable-shared \
+   --enable-cxx \
+   --enable-compat185 \

@@ -1,0 +1,10 @@
+--- a/xdg-user-dirs.SlackBuild
++++ b/xdg-user-dirs.SlackBuild
+@@ -88,6 +88,7 @@
+   --mandir=/usr/man \
+   --sysconfdir=/etc \
+   --localstatedir=/var \
++  -Ddocs=false \
+   --buildtype=release \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1

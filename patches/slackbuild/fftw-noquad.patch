@@ -1,0 +1,18 @@
+--- a/fftw.SlackBuild
++++ b/fftw.SlackBuild
+@@ -154,7 +154,6 @@
+     --disable-static \
+     --enable-threads \
+     --enable-openmp \
+-    --enable-quad-precision \
+     --build=$ARCH-slackware-linux || exit 1
+ 
+ make $NUMJOBS || exit 1
+@@ -175,7 +174,6 @@
+     -DENABLE_THREADS=ON \
+     -DENABLE_FLOAT=ON \
+     -DENABLE_LONG_DOUBLE=ON \
+-    -DENABLE_QUAD_PRECISION=ON \
+     -DENABLE_SSE=ON \
+     -DENABLE_SSE2=ON \
+     -DENABLE_AVX=OFF \

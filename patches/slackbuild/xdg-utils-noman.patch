@@ -1,0 +1,23 @@
+--- a/xdg-utils.SlackBuild
++++ b/xdg-utils.SlackBuild
+@@ -71,6 +71,20 @@
+   --mandir=/usr/man \
+   || exit 1
+ 
++# man/txt 页由 xmlto + docbook 样式表生成，本环境不提供：
++# 1) scripts 的 all 不再包含 html/man（用 awk 重写该行，避免依赖制表符宽度）；
++# 2) 把 XMLTO 指向 true，使依赖 .txt 的生成规则返回成功；
++# 3) 预置空 .txt，避免 generate-help-script.awk 中 getline < txtfile
++#    在文件缺失时返回 -1（非零为真）造成死循环。
++awk '/^all:/ && /html/ && /man/ {print "all:\tscripts"; next} {print}' \
++  scripts/Makefile > scripts/Makefile.new && mv scripts/Makefile.new scripts/Makefile
++sed -i 's|/usr/bin/xmlto|/usr/bin/true|g' scripts/Makefile
++for x in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource \
++         xdg-open xdg-email xdg-screensaver xdg-settings xdg-su \
++         xdg-copy xdg-file-dialog xdg-terminal ; do
++  : > scripts/$x.txt
++  touch -r scripts/$x.in scripts/$x.txt
++done
+ make $NUMJOBS || exit 1
+ make install DESTDIR=$PKG || exit 1
+ 

@@ -1,0 +1,14 @@
+--- a/moreutils.SlackBuild
++++ b/moreutils.SlackBuild
+@@ -80,7 +80,10 @@
+   -exec chmod 644 {} \+
+ 
+ # Patch parallel documentation, changing the name to parallel-moreutils:
+-cat $CWD/moreutils.parallel-moreutils.docbook.diff | patch -p1 --verbose || exit 1
++cat $CWD/moreutils.parallel-moreutils.docbook.diff | patch -p1 || exit 1
++# docbook 转 man 需要 DTD/样式表，本环境不提供；把生成规则改成只 touch 空页，
++# 并避开 Makefile 中 MANS=.noop 的抗议分支（该分支会 sleep 3600）
++sed -i 's|$(DOCBOOK2XMAN) $<|@touch $@|' Makefile
+ mv parallel.docbook parallel-moreutils.docbook
+ 
+ # Build and install:
