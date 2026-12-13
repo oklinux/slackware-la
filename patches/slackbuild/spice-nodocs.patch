@@ -1,0 +1,19 @@
+--- a/spice.SlackBuild
++++ b/spice.SlackBuild
+@@ -92,7 +92,7 @@
+ fi
+ CFLAGS="$SLKCFLAGS" \
+ CXXFLAGS="$SLKCFLAGS" \
+-./configure \
++ASCIIDOC=no ./configure \
+   --prefix=/usr \
+   --libdir=/usr/lib${LIBDIRSUFFIX} \
+   --sysconfdir=/etc \
+@@ -105,6 +105,7 @@
+   --enable-smartcard \
+   --disable-celt051 \
+   --build=$ARCH-slackware-linux || exit 1
++sed -i 's#^SUBDIRS = .*#SUBDIRS = subprojects/spice-common server tools#' Makefile
+ make $NUMJOBS || exit 1
+ make install DESTDIR=$PKG || exit 1
+ 
