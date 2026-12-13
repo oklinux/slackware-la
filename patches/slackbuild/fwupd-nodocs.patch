@@ -1,0 +1,11 @@
+--- a/fwupd.SlackBuild
++++ b/fwupd.SlackBuild
+@@ -98,7 +98,7 @@
+   --sysconfdir=/etc \
+   --localstatedir=/var \
+   --buildtype=release \
+-  -Ddocs=enabled \
++  -Ddocs=disabled \
+   -Defi_binary=false \
+   -Dsupported_build=enabled \
+   -Dlogind=enabled \

@@ -1,0 +1,26 @@
+--- a/libdbusmenu.SlackBuild
++++ b/libdbusmenu.SlackBuild
+@@ -77,7 +77,7 @@
+   \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
+   -exec chmod 644 {} \+
+ 
+-zcat $CWD/libdbusmenu_configure_valgrind.patch.gz | patch -p1 --verbose || exit 1
++zcat $CWD/libdbusmenu_configure_valgrind.patch.gz | patch -p1 || exit 1
+ 
+ for file in libdbusmenu-glib/Makefile.in libdbusmenu-glib/Makefile.am libdbusmenu-gtk/Makefile.in libdbusmenu-gtk/Makefile.am tests/Makefile.in tests/Makefile.am tools/Makefile.in tools/testapp/Makefile.in tools/testapp/Makefile.am tools/Makefile.am ; do
+   sed -i "s/-Werror//g" $file
+@@ -96,12 +96,14 @@
+   --infodir=/usr/info \
+   --disable-static \
+   --disable-tests \
++  --disable-gtk-doc \
+   --build=$ARCH-slackware-linux \
+   $* || return 1
+ make $NUMJOBS || return 1
+ make install DESTDIR=$PKG || return 1
+ }
+ 
++  sed -i '/^libdbusmenu_gtk3include_HEADERS = /d' libdbusmenu-gtk/Makefile.am
+ autoreconf -vif
+ 
+ # GTK+-2 support:
