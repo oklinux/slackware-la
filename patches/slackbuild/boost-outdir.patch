@@ -1,0 +1,8 @@
+--- a/boost.SlackBuild
++++ b/boost.SlackBuild
+@@ -147,4 +147,4 @@
+ cat $CWD/slack-desc > $PKG/install/slack-desc
+ 
+ cd $PKG
+-/sbin/makepkg -l y -c n /tmp/boost-$PKG_VERSION-$ARCH-$BUILD.txz
++/sbin/makepkg -l y -c n $TMP/$PKGNAM-$PKG_VERSION-$ARCH-$BUILD.txz

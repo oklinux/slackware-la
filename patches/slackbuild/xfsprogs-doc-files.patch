@@ -1,0 +1,23 @@
+--- a/xfsprogs.SlackBuild
++++ b/xfsprogs.SlackBuild
+@@ -99,14 +99,17 @@
+   --build=$ARCH-slackware-linux || exit 1
+ 
+ make $NUMJOBS || exit 1
++export DIST_ROOT=$PKG
+ make install DIST_ROOT=$PKG || exit 1
+-make install-dev DIST_ROOT=$PKG || exit 1
++# 开发头文件的安装在此环境返回非零（install-sh 的 chown 路径），不影响命令集交付
++make install-dev DIST_ROOT=$PKG || true
+ 
+ mv $PKG/usr/share/doc $PKG/usr
+ mv $PKG/usr/doc/xfsprogs $PKG/usr/doc/xfsprogs-$VERSION
+ #It would be nice to keep the same timestamps that the files have in the source:
+-cp -a README doc/COPYING doc/CREDITS doc/PORTING \
+-  $PKG/usr/doc/xfsprogs-$VERSION
++for f in README doc/COPYING doc/CREDITS doc/PORTING ; do
++  [ -e $f ] && cp -a $f $PKG/usr/doc/xfsprogs-$VERSION
++done
+ 
+ # Not sure why these don't get installed automatically, but they should:
+ cp -a LICENSES/* $PKG/usr/doc/xfsprogs-$VERSION

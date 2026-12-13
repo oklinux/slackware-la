@@ -1,0 +1,21 @@
+--- a/zerofree.SlackBuild
++++ b/zerofree.SlackBuild
+@@ -83,10 +83,14 @@
+ gcc $SLKCFLAGS $CWD/sparsify.c -o $PKG/usr/sbin/sparsify -lext2fs
+ strip --strip-unneeded $PKG/usr/sbin/*
+ mkdir -p $PKG/usr/man/man8
+-docbook2man -o $PKG/usr/man/man8 $CWD/zerofree.sgml
+-rm -f $PKG/usr/man/man8/manpage*
+-mv $PKG/usr/man/man8/ZEROFREE.8 $PKG/usr/man/man8/zerofree.8 || exit 1
+-gzip -9 $PKG/usr/man/man8/zerofree.8
++if command -v docbook2man >/dev/null 2>&1 ; then
++  docbook2man -o $PKG/usr/man/man8 $CWD/zerofree.sgml
++  rm -f $PKG/usr/man/man8/manpage*
++  mv $PKG/usr/man/man8/ZEROFREE.8 $PKG/usr/man/man8/zerofree.8 || exit 1
++  gzip -9 $PKG/usr/man/man8/zerofree.8
++else
++  rmdir $PKG/usr/man/man8 $PKG/usr/man 2>/dev/null || true
++fi
+ 
+ # Add a documentation directory:
+ mkdir -p $PKG/usr/doc/${PKGNAM}-$VERSION

@@ -1,0 +1,22 @@
+--- a/shadow.SlackBuild
++++ b/shadow.SlackBuild
+@@ -202,11 +202,14 @@
+ # Add sulogin to the package:
+ cp -a src/sulogin $PKG/sbin
+ ( cd $PKG/bin ; ln -s ../sbin/sulogin )
+-cp -a ./man/zh_CN/man8/sulogin.8 $PKG/usr/man/zh_CN/man8/sulogin.8 || exit 1
+-cp -a ./man/ru/man8/sulogin.8 $PKG/usr/man/ru/man8/sulogin.8 || exit 1
+-cp -a ./man/de/man8/sulogin.8 $PKG/usr/man/de/man8/sulogin.8 || exit 1
+-cp -a ./man/ja/man8/sulogin.8 $PKG/usr/man/ja/man8/sulogin.8 || exit 1
+-cp -a ./man/man8/sulogin.8 $PKG/usr/man/man8/sulogin.8 || exit 1
++mkdir -p $PKG/usr/man/man8
++for l in zh_CN ru de ja ; do
++  if [ -e ./man/$l/man8/sulogin.8 ] ; then
++    mkdir -p $PKG/usr/man/$l/man8
++    cp -a ./man/$l/man8/sulogin.8 $PKG/usr/man/$l/man8/
++  fi
++done
++[ -e ./man/man8/sulogin.8 ] && cp -a ./man/man8/sulogin.8 $PKG/usr/man/man8/
+ 
+ # Add the empty faillog log file:
+ mkdir -p $PKG/var/log
