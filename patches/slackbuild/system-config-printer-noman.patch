@@ -1,0 +1,13 @@
+--- a/system-config-printer.SlackBuild
++++ b/system-config-printer.SlackBuild
+@@ -114,6 +114,10 @@
+   --build=$TARGET || exit 1
+ 
+ # Build and install:
++# man 页由 xmlto + docbook 样式表生成，本环境不提供：
++# 这里把 xmlto 调用改为空操作，并给 man 页目标补空的 touch 规则
++sed -i 's|xmlto man -o man|true xmlto|' Makefile
++printf '$(man_MANS):\n\t@mkdir -p man\n\t@touch $@\n' >> Makefile
+ make $NUMJOBS || exit 1
+ make install DESTDIR=$PKG || exit 1
+ 
