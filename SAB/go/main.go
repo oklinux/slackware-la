@@ -31,6 +31,9 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
                             --with-src 文件 --desc "一句话" --homepage URL --dry
                             git 仓库也行：--newpkg https://…/x.git --git-ref v1.2.3
                             --git-depth 1 --git-submodules
+  ./sab --makerepo          把 out/packages 做成 Slackware 仓库（PACKAGES.TXT 等）
+                            --repo-out DIR --repo-sub slackware64 --repo-copy
+                            --repo-clean --repo-sign KEY --repo-filter 组 --repo-map 文件
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
   ./sab --AMI               一条命令：造镜像 → 自举工具链 → 全量构建
@@ -155,6 +158,30 @@ func main() {
 				i++
 			}
 			i--
+		case "--makerepo":
+			cfg.RepoRun = true
+		case "--repo-out", "--repo-sub", "--repo-sign", "--repo-filter", "--repo-map":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			switch rest[i] {
+			case "--repo-out":
+				cfg.RepoOut = rest[i+1]
+			case "--repo-sub":
+				cfg.RepoSub = rest[i+1]
+			case "--repo-sign":
+				cfg.RepoSign = rest[i+1]
+			case "--repo-filter":
+				cfg.RepoFilter = rest[i+1]
+			case "--repo-map":
+				cfg.RepoMap = rest[i+1]
+			}
+			i++
+		case "--repo-copy":
+			cfg.RepoCopy = true
+		case "--repo-clean":
+			cfg.RepoClean = true
 		case "--git-ref", "--git-depth":
 			if i+1 >= len(rest) {
 				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
@@ -263,6 +290,12 @@ func main() {
 	}
 	if cfg.OnlyGroup != "" {
 		cfg.PkgGroups = strings.Fields(cfg.OnlyGroup)
+	}
+
+	if cfg.RepoRun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runMakeRepo())
 	}
 
 	if cfg.NewPkgRun {

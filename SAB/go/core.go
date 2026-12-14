@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 114 // 每次改动代码 +1
+const Revision = 116 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -118,6 +118,16 @@ type Config struct {
 	NewGitRef   string // tag / 分支 / 提交
 	NewGitDepth string // 默认 1；0 = 全量
 	NewGitSub   bool   // 连子模块一起导出
+
+	// --makerepo：把 out/packages 做成可发布的 Slackware 仓库（见 makerepo.go）
+	RepoRun    bool
+	RepoOut    string // 默认 <root>/out/repo
+	RepoSub    string // 组目录的上一层，默认 slackware64
+	RepoCopy   bool   // 复制而不是硬链接
+	RepoClean  bool   // 先清空目标目录
+	RepoSign   string // gpg 用户；"1"/"auto" 用默认密钥
+	RepoFilter string // 只收某个组
+	RepoMap    string // 手工归属表：每行 "<包名> <组>"
 
 	dockerImageSet bool // build.conf 是否显式指定了 DOCKER_IMAGE
 }
