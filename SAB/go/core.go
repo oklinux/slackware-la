@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 111 // 每次改动代码 +1
+const Revision = 112 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -88,6 +88,20 @@ type Config struct {
 	Sysroot   string
 	RsyncBase string
 
+	// --rustpkg：把官方预编译 rust 工具链打成 Slackware 包（见 rustpkg.go）
+	RustRun     bool
+	RustList    bool   // 只列组件与地址
+	RustClean   bool   // 清缓存
+	RustVersion string // 默认 1.99.0
+	RustTriple  string // 默认 loongarch64-unknown-linux-gnu
+	RustMirror  string // 默认 https://static.rust-lang.org/dist
+	RustSrcDir  string // 本地已有 dist 目录，有就不下载
+	RustCache   string // 默认 work/cache/rust
+	RustWith    []string
+	RustBuild   string // 包构建号，默认 1
+	RustPkgName string // 默认 rust
+	RustLibDir  string // lib 落到 usr/<libdir>，默认 lib64
+
 	dockerImageSet bool // build.conf 是否显式指定了 DOCKER_IMAGE
 }
 
@@ -146,6 +160,12 @@ func loadBuildConf(path string, c *Config) {
 			if n, err := strconv.Atoi(v); err == nil && n >= 0 {
 				c.BootTimeout = n
 			}
+		case "RUST_VERSION":
+			c.RustVersion = v
+		case "RUST_TRIPLE":
+			c.RustTriple = v
+		case "RUST_MIRROR":
+			c.RustMirror = v
 		}
 	}
 }
@@ -166,7 +186,13 @@ func defaultConfig(root string) *Config {
 		NoProxy:      "localhost,127.0.0.1,10.0.0.0/8,mirrors.nju.edu.cn,127.0.0.0/8",
 		DockerPriv:   true,
 		DoTC:         true,
-		AddPkgs: map[string]bool{},
+		RustVersion:  "1.99.0",
+		RustTriple:   "loongarch64-unknown-linux-gnu",
+		RustMirror:   "https://static.rust-lang.org/dist",
+		RustBuild:    "1",
+		RustPkgName:  "rust",
+		RustLibDir:   "lib64",
+		AddPkgs:      map[string]bool{},
 		SkipPkgs: map[string]bool{
 			"aaa_libraries": true, "aaa_elflibs": true, "devs": true, "kernel-firmware": true,
 		},

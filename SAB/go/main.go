@@ -21,6 +21,10 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --chreboot          chroot 换根自举（自建 rootfs，不用 docker）
   ./sab --clean [root|pkgs|all]  安全删除 rootfs/产物（先卸绑定再删，默认 all）
   ./sab --reset             清空状态与产物
+  ./sab --rustpkg           官方预编译 rust 工具链 → 包（--rust-list 只看地址）
+                            --rust-version V --rust-triple T --rust-mirror URL
+                            --rust-with 组件,组件 --rust-src DIR --rust-clean
+                            --rust-build N --rust-libdir lib64 --install 装根
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
   ./sab --AMI               一条命令：造镜像 → 自举工具链 → 全量构建
@@ -108,6 +112,39 @@ func main() {
 				cfg.CleanMode = rest[i+1]
 				i++
 			}
+		case "--rustpkg", "--rust":
+			cfg.RustRun = true
+		case "--rust-list":
+			cfg.RustRun, cfg.RustList = true, true
+		case "--rust-clean":
+			cfg.RustRun, cfg.RustClean = true, true
+		case "--rust-version", "--rust-triple", "--rust-mirror", "--rust-src", "--rust-build", "--rust-libdir", "--rust-with":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			val := rest[i+1]
+			i++
+			switch rest[i-1] {
+			case "--rust-version":
+				cfg.RustVersion = val
+			case "--rust-triple":
+				cfg.RustTriple = val
+			case "--rust-mirror":
+				cfg.RustMirror = val
+			case "--rust-src":
+				cfg.RustSrcDir = val
+			case "--rust-build":
+				cfg.RustBuild = val
+			case "--rust-libdir":
+				cfg.RustLibDir = val
+			case "--rust-with":
+				for _, one := range strings.FieldsFunc(val, func(r rune) bool { return r == ',' || r == ' ' }) {
+					if one != "" {
+						cfg.RustWith = append(cfg.RustWith, one)
+					}
+				}
+			}
 		case "--chreboot":
 			// chroot 换根自举：自建 rootfs，全程在根里编，装完 glibc 换根
 			cfg.ChReboot, cfg.Bootstrap = true, true
@@ -168,6 +205,12 @@ func main() {
 	}
 	if cfg.OnlyGroup != "" {
 		cfg.PkgGroups = strings.Fields(cfg.OnlyGroup)
+	}
+
+	if cfg.RustRun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runRustPkg())
 	}
 
 	if cfg.Clean {
