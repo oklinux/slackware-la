@@ -1,0 +1,10 @@
+--- a/lxc.SlackBuild
++++ b/lxc.SlackBuild
+@@ -92,6 +92,7 @@
+   --includedir=/usr/include \
+   --datadir=/usr/share \
+   --mandir=/usr/man \
++  -Dman=false \
+   --sysconfdir=/etc \
+   --localstatedir=/var \
+   --buildtype=release \

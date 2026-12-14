@@ -1,0 +1,11 @@
+--- a/cpufrequtils.SlackBuild
++++ b/cpufrequtils.SlackBuild
+@@ -74,6 +74,8 @@
+   -exec chmod 644 {} \+
+ 
+ # Build and install:
++sed -i 's|utils: cpufreq-info cpufreq-set cpufreq-aperf|utils: cpufreq-info cpufreq-set|' Makefile
++sed -i 's|^\t\$(INSTALL_PROGRAM) cpufreq-aperf .*|\t: # skip x86-only cpufreq-aperf|' Makefile
+ make libdir=/usr/lib${LIBDIRSUFFIX} || exit 1
+ make install libdir=/usr/lib${LIBDIRSUFFIX} DESTDIR=$PKG || exit 1
+ 

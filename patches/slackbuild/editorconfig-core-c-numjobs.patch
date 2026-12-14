@@ -1,0 +1,10 @@
+--- a/editorconfig-core-c.SlackBuild
++++ b/editorconfig-core-c.SlackBuild
+@@ -84,6 +84,7 @@
+     -DCMAKE_INSTALL_MANDIR=/usr/man \
+     -DCMAKE_BUILD_TYPE=Release \
+     ..
++   NUMJOBS=${NUMJOBS:-"-j$(nproc)"}
+    make $NUMJOBS || exit 1
+    make install/strip DESTDIR=$PKG || exit 1
+ cd ..

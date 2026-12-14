@@ -1,0 +1,12 @@
+--- a/spice.SlackBuild
++++ b/spice.SlackBuild
+@@ -104,7 +104,9 @@
+   --enable-client \
+   --enable-smartcard \
+   --disable-celt051 \
++  --enable-manual=no \
+   --build=$ARCH-slackware-linux || exit 1
++sed -i 's|^\t$(AM_V_GEN) $(ASCIIDOC)|\t@touch $@ #|' docs/Makefile docs/manual/Makefile 2>/dev/null || true
+ make $NUMJOBS || exit 1
+ make install DESTDIR=$PKG || exit 1
+ 
