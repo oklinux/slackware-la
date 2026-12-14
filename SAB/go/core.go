@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 113 // 每次改动代码 +1
+const Revision = 114 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -114,6 +114,10 @@ type Config struct {
 	NewHomepage string
 	NewDry      bool
 	NewForce    bool
+	// git 仓库导入（见 gitsrc.go）
+	NewGitRef   string // tag / 分支 / 提交
+	NewGitDepth string // 默认 1；0 = 全量
+	NewGitSub   bool   // 连子模块一起导出
 
 	dockerImageSet bool // build.conf 是否显式指定了 DOCKER_IMAGE
 }

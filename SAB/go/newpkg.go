@@ -173,6 +173,11 @@ func (a *App) runNewPkg() int {
 // 把输入变成本地文件：URL 下载，目录打 tar.xz，tar/zip 原样用
 func (a *App) materializeNewSrc(raw string) (string, func(), error) {
 	noop := func() {}
+	// git 仓库：clone 出来再导出成源码包（tar 里不带 .git）
+	if isGitSpec(raw) {
+		f, err := a.exportGit(raw)
+		return f, noop, err
+	}
 	if strings.HasPrefix(raw, "http://") || strings.HasPrefix(raw, "https://") || strings.HasPrefix(raw, "ftp://") {
 		dir := filepath.Join(a.cfg.Work, "cache", "import")
 		mkdirp(dir)

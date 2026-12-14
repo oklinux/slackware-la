@@ -29,6 +29,8 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
                             --pkgname N --pkgver V --to-group n
                             --buildsystem auto|autotools|cmake|meson|cargo|go|make|python
                             --with-src 文件 --desc "一句话" --homepage URL --dry
+                            git 仓库也行：--newpkg https://…/x.git --git-ref v1.2.3
+                            --git-depth 1 --git-submodules
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
   ./sab --AMI               一条命令：造镜像 → 自举工具链 → 全量构建
@@ -153,6 +155,19 @@ func main() {
 				i++
 			}
 			i--
+		case "--git-ref", "--git-depth":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			if rest[i] == "--git-ref" {
+				cfg.NewGitRef = rest[i+1]
+			} else {
+				cfg.NewGitDepth = rest[i+1]
+			}
+			i++
+		case "--git-submodules":
+			cfg.NewGitSub = true
 		case "--dry":
 			cfg.NewDry = true
 		case "--rustpkg", "--rust":
