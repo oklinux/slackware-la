@@ -1,0 +1,11 @@
+--- a/gtk4.SlackBuild
++++ b/gtk4.SlackBuild
+@@ -103,7 +103,7 @@
+   -Dbuild-tests=false \
+   -Dwayland-backend=true \
+   -Dintrospection=enabled \
+-  -Dmedia-gstreamer=enabled \
++  -Dmedia-gstreamer=disabled \
+   -Dprint-cups=enabled \
+   -Dcolord=enabled \
+   .. || exit 1

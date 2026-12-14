@@ -1,0 +1,10 @@
+--- a/mozilla-firefox.SlackBuild
++++ b/mozilla-firefox.SlackBuild
+@@ -238,7 +238,6 @@
+   --disable-crashreporter \
+   --disable-debug-symbols \
+   --disable-debug \
+-  --disable-elf-hack \
+   --disable-updater"
+ # Complains about missing APNG support in Slackware's libpng:
+ # --with-system-png \

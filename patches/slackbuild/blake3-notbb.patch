@@ -1,0 +1,11 @@
+--- a/blake3.SlackBuild
++++ b/blake3.SlackBuild
+@@ -95,7 +95,7 @@
+     -DCMAKE_INSTALL_MANDIR=/usr/man \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DBUILD_SHARED_LIBS=ON \
+-    -DBLAKE3_USE_TBB=1 \
++    -DBLAKE3_USE_TBB=0 \
+     .. || exit 1
+   make $NUMJOBS || exit 1
+   make install DESTDIR=$PKG || exit 1

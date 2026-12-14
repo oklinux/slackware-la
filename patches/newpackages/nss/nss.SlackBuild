@@ -1,0 +1,82 @@
+#!/bin/sh
+PRGNAM=nss
+VERSION=${VERSION:-3.135}
+BUILD=${BUILD:-1}
+TAG=${TAG:-}
+CWD=$(pwd)
+TMP=${TMP:-/tmp/SBo}
+PKG=$TMP/package-$PRGNAM
+OUTPUT=${OUTPUT:-/tmp}
+ARCH=${ARCH:-loongarch64}
+LIBDIRSUFFIX=${LIBDIRSUFFIX:-}
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+cd $TMP
+rm -rf $PRGNAM-$VERSION
+tar -xzf $CWD/$PRGNAM-$VERSION.tar.gz || exit 1
+cd $PRGNAM-$VERSION
+# NSS 的 make 构建系统要求同级存在 nspr 源码目录
+if [ ! -d nspr ]; then
+  tar -xzf $CWD/nspr-4.41.tar.gz || exit 1
+  mv nspr-4.41/nspr nspr || exit 1
+  rm -rf nspr-4.41
+fi
+cd nss
+
+make BUILD_OPT=1 \
+  USE_64=1 \
+  NSS_USE_SYSTEM_SQLITE=1 \
+  USE_SYSTEM_ZLIB=1 \
+  NSPR_INCLUDE_DIR=/usr/include/nspr \
+  NSPR_LIB_DIR=/usr/lib \
+  NSS_ENABLE_WERROR=0 \
+  nss_build_all || exit 1
+
+make export BUILD_OPT=1 \
+  USE_64=1 \
+  NSS_USE_SYSTEM_SQLITE=1 \
+  NSPR_INCLUDE_DIR=/usr/include/nspr \
+  NSPR_LIB_DIR=/usr/lib || exit 1
+
+mkdir -p $PKG/usr/lib${LIBDIRSUFFIX} $PKG/usr/include/nss $PKG/usr/bin $PKG/usr/lib${LIBDIRSUFFIX}/pkgconfig
+OBJDIR=$(ls -d ../dist/*_OPT.OBJ | head -1)
+echo "OBJDIR=$OBJDIR"
+ls $OBJDIR/lib | head -5
+cp -aL $OBJDIR/lib/*.so $PKG/usr/lib${LIBDIRSUFFIX}/ || exit 1
+cp -aL $OBJDIR/lib/*.chk $PKG/usr/lib${LIBDIRSUFFIX}/ 2>/dev/null || true
+cp -aL ../dist/public/nss/*.h $PKG/usr/include/nss/ || exit 1
+[ -d $OBJDIR/bin ] && cp -aL $OBJDIR/bin/* $PKG/usr/bin/ 2>/dev/null || true
+
+cat > $PKG/usr/lib${LIBDIRSUFFIX}/pkgconfig/nss.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include/nss
+
+Name: NSS
+Description: Network Security Services
+Version: $VERSION
+Requires: nspr >= 4.35
+Libs: -L\${libdir} -lnss3 -lnssutil3 -lsmime3 -lssl3
+Cflags: -I\${includedir}
+EOF
+
+mkdir -p $PKG/install
+cat > $PKG/install/slack-desc <<EOF
+nss: nss (Network Security Services)
+nss:
+nss: NSS is a set of libraries designed to support cross-platform
+nss: development of security-enabled client and server applications.
+nss:
+EOF
+cat > $PKG/install/doinst.sh <<EOF
+if [ -x /sbin/ldconfig ]; then /sbin/ldconfig; fi
+EOF
+
+cd $PKG
+chown -R root:root .
+find . -type f -exec chmod 644 {} \;
+find . -type f -name "*.so*" -exec chmod 755 {} \;
+[ -d usr/bin ] && find usr/bin -type f -exec chmod 755 {} \;
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.txz
