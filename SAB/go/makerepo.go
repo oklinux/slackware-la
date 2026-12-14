@@ -89,6 +89,26 @@ func (a *App) runMakeRepo() int {
 		a.log.Info("归属表补充 %d 条：%s", len(extra), c.RepoMap)
 	}
 	var noOwner []string
+	// 第一遍先算名字，剩下的交给文本兜底，再正式分组
+	wantText := map[string]bool{}
+	for _, f := range files {
+		n, g := splitPkgFile(filepath.Base(f), idx)
+		if g == "" {
+			// 兜底返回的是 "<名>-<版本>"，再剥一次版本才是包名
+			if m := verTail.FindStringSubmatch(n); m != nil {
+				n = m[1]
+			}
+			wantText[n] = true
+		}
+	}
+	if len(wantText) > 0 {
+		before := len(wantText)
+		a.resolveByText(idx, wantText)
+		if len(wantText) < before {
+			a.log.Info("%d 个包按 SlackBuild 文本补上了归属", before-len(wantText))
+		}
+	}
+
 	var pkgs []repoPkg
 	for _, f := range files {
 		base := filepath.Base(f)
@@ -185,12 +205,27 @@ func (a *App) pkgOwnerIndex() map[string]string {
 			continue
 		}
 		for _, e := range ents {
-			if !e.IsDir() {
+			dir := filepath.Join(a.cfg.Src, g, e.Name())
+			// 上游常把子包写成软链（d/libgccjit -> ../d/gcc），必须跟随
+			if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
 				continue
 			}
 			name := e.Name()
 			if _, ok := idx[name]; !ok {
 				idx[name] = g
+			}
+			// 一个目录出几十个子包的（x/x11 的 modularize）：build/ 下每个条目名就是一个包名。
+			// 注意这些条目是几字节的小文件，不是目录，别用 IsDir 过滤。
+			if subs, err := os.ReadDir(filepath.Join(a.cfg.Src, g, name, "build")); err == nil {
+				for _, sub := range subs {
+					sn := sub.Name()
+					if strings.HasPrefix(sn, ".") {
+						continue
+					}
+					if _, ok := idx[sn]; !ok {
+						idx[sn] = g
+					}
+				}
 			}
 			for _, n := range sbOutNames(filepath.Join(a.cfg.Src, g, name)) {
 				switch n {
@@ -204,6 +239,74 @@ func (a *App) pkgOwnerIndex() map[string]string {
 		}
 	}
 	return idx
+}
+
+// 兜底：还找不到归属的包名，去各 SlackBuild 的文本里找（aaa_terminfo 这种由
+// ncurses 顺带产出、又没有 build/ 清单的）。只在候选数不多时做，避免病态扫描。
+func (a *App) resolveByText(idx map[string]string, want map[string]bool) {
+	if len(want) == 0 || len(want) > 300 {
+		return
+	}
+	for _, g := range a.cfg.PkgGroups {
+		ents, err := os.ReadDir(filepath.Join(a.cfg.Src, g))
+		if err != nil {
+			continue
+		}
+		for _, e := range ents {
+			if len(want) == 0 {
+				return
+			}
+			dir := filepath.Join(a.cfg.Src, g, e.Name())
+			sb := findSlackBuild(dir)
+			if sb == "" {
+				continue
+			}
+			b, err := os.ReadFile(sb)
+			if err != nil {
+				continue
+			}
+			text := string(b)
+			for n := range want {
+				if _, ok := idx[n]; ok {
+					delete(want, n)
+					continue
+				}
+				if mentionsWord(text, n) {
+					idx[n] = g
+					delete(want, n)
+				}
+			}
+		}
+	}
+}
+
+// 包名出现在文本里，且前后不是包名字符（避免 ncurses 命中 ncurses-utils）
+func mentionsWord(text, word string) bool {
+	ok := func(r byte) bool {
+		return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_' || r == '+' || r == '-'
+	}
+	for i := 0; ; {
+		j := strings.Index(text[i:], word)
+		if j < 0 {
+			return false
+		}
+		j += i
+		before := byte(' ')
+		if j > 0 {
+			before = text[j-1]
+		}
+		after := byte(' ')
+		if j+len(word) < len(text) {
+			after = text[j+len(word)]
+		}
+		// 前面放宽到"非字母数字"即可：包名常写成 $TMP/package-aaa_terminfo
+		beforeOK := !(before >= 'a' && before <= 'z' || before >= 'A' && before <= 'Z' ||
+			before >= '0' && before <= '9' || before == '_' || before == '+')
+		if beforeOK && !ok(after) {
+			return true
+		}
+		i = j + len(word)
+	}
 }
 
 // <名>-<版本>-<架构>-<构建>.txz，名字本身可能带 -，所以从右往左试
