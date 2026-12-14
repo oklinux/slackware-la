@@ -264,6 +264,14 @@ func linkOrCopy(src, dst string, copyMode bool) error {
 	return os.Rename(tmp, dst)
 }
 
+// ls -l 行里最后一个字段是路径
+func pathOfLine(line string) string {
+	if i := strings.LastIndex(line, " "); i >= 0 {
+		return line[i+1:]
+	}
+	return line
+}
+
 func slackDate(t time.Time) string {
 	return t.UTC().Format("Mon Jan _2 15:04:05 MST 2006")
 }
@@ -306,7 +314,10 @@ func packageDesc(pkgfile, name string) []string {
 		}
 		var lines []string
 		for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
-			if strings.HasPrefix(strings.TrimSpace(line), "#") {
+			trimmed := strings.TrimSpace(line)
+			// 模板留下的注释行与 handbook 标尺行都不算描述
+			if strings.HasPrefix(trimmed, "#") || strings.HasPrefix(trimmed, "|") ||
+				strings.Contains(line, "handy-ruler") {
 				continue
 			}
 			if strings.TrimSpace(line) == "" {
@@ -432,6 +443,13 @@ func writeFileList(root string) error {
 	if err != nil {
 		return err
 	}
-	b.Write(out)
+	// find 的遍历顺序在 ext4 下是 hash 序，官方清单是按路径排的
+	lines := strings.Split(strings.TrimRight(string(out), "\n"), "\n")
+	sort.SliceStable(lines, func(i, j int) bool {
+		return pathOfLine(lines[i]) < pathOfLine(lines[j])
+	})
+	for _, line := range lines {
+		b.WriteString(line + "\n")
+	}
 	return os.WriteFile(path, []byte(b.String()), 0o644)
 }
