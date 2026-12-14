@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 112 // 每次改动代码 +1
+const Revision = 113 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -101,6 +101,19 @@ type Config struct {
 	RustBuild   string // 包构建号，默认 1
 	RustPkgName string // 默认 rust
 	RustLibDir  string // lib 落到 usr/<libdir>，默认 lib64
+
+	// --newpkg：外部项目导入源码树并生成 SlackBuild（见 newpkg.go）
+	NewPkgRun   bool
+	NewPkgSrc   string
+	NewPkgName  string
+	NewPkgVer   string
+	NewPkgGroup string
+	NewBuildSys string
+	NewWithSrc  []string
+	NewDesc     string
+	NewHomepage string
+	NewDry      bool
+	NewForce    bool
 
 	dockerImageSet bool // build.conf 是否显式指定了 DOCKER_IMAGE
 }

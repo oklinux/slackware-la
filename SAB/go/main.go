@@ -25,6 +25,10 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
                             --rust-version V --rust-triple T --rust-mirror URL
                             --rust-with 组件,组件 --rust-src DIR --rust-clean
                             --rust-build N --rust-libdir lib64 --install 装根
+  ./sab --newpkg SRC        把外部项目导进源码树并生成 SlackBuild（tar/目录/URL）
+                            --pkgname N --pkgver V --to-group n
+                            --buildsystem auto|autotools|cmake|meson|cargo|go|make|python
+                            --with-src 文件 --desc "一句话" --homepage URL --dry
   ./sab --deps              解析依赖并重建依赖树
   ./sab --order             只重算构建顺序
   ./sab --AMI               一条命令：造镜像 → 自举工具链 → 全量构建
@@ -90,7 +94,7 @@ func main() {
 		case "--minimal":
 			cfg.Minimal = true
 		case "--force":
-			cfg.ForceRebuild = true
+			cfg.ForceRebuild, cfg.NewForce = true, true
 		case "--bootstrap":
 			cfg.Bootstrap = true
 		case "--import":
@@ -112,6 +116,45 @@ func main() {
 				cfg.CleanMode = rest[i+1]
 				i++
 			}
+		case "--newpkg", "--importsrc":
+			cfg.NewPkgRun = true
+			if i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
+				cfg.NewPkgSrc = rest[i+1]
+				i++
+			}
+		case "--pkgname", "--pkgver", "--to-group", "--buildsystem", "--desc", "--homepage":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			switch rest[i] {
+			case "--pkgname":
+				cfg.NewPkgName = rest[i+1]
+			case "--pkgver":
+				cfg.NewPkgVer = rest[i+1]
+			case "--to-group":
+				cfg.NewPkgGroup = rest[i+1]
+			case "--buildsystem":
+				cfg.NewBuildSys = rest[i+1]
+			case "--desc":
+				cfg.NewDesc = rest[i+1]
+			case "--homepage":
+				cfg.NewHomepage = rest[i+1]
+			}
+			i++
+		case "--with-src":
+			i++
+			for i < len(rest) && !strings.HasPrefix(rest[i], "-") {
+				for _, one := range strings.FieldsFunc(rest[i], func(r rune) bool { return r == ',' || r == ' ' }) {
+					if one != "" {
+						cfg.NewWithSrc = append(cfg.NewWithSrc, one)
+					}
+				}
+				i++
+			}
+			i--
+		case "--dry":
+			cfg.NewDry = true
 		case "--rustpkg", "--rust":
 			cfg.RustRun = true
 		case "--rust-list":
@@ -205,6 +248,12 @@ func main() {
 	}
 	if cfg.OnlyGroup != "" {
 		cfg.PkgGroups = strings.Fields(cfg.OnlyGroup)
+	}
+
+	if cfg.NewPkgRun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runNewPkg())
 	}
 
 	if cfg.RustRun {
