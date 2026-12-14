@@ -1,0 +1,11 @@
+--- a/hfsutils.SlackBuild
++++ b/hfsutils.SlackBuild
+@@ -87,7 +87,7 @@
+   --libdir=/usr/lib${LIBDIRSUFFIX} \
+   --mandir=/usr/man \
+   --with-tcl=/usr/lib${LIBDIRSUFFIX} \
+-  --with-tk=/usr/lib${LIBDIRSUFFIX} \
++  --without-tk \
+   --enable-devlibs \
+   --build=$ARCH-slackware-linux || exit 1
+ 
