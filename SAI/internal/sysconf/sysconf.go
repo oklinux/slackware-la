@@ -132,13 +132,21 @@ func Services(ctx context.Context, t disk.Target) error {
 	return nil
 }
 
-// KernelVersion 从目标根读出内核版本。
-func KernelVersion(t disk.Target) (string, error) {
+// KernelFile 返回目标根里带版本的内核文件名，如 vmlinuz-generic-6.12.18。
+func KernelFile(t disk.Target) (string, error) {
 	matches, err := filepath.Glob(filepath.Join(t.Root, "boot/vmlinuz-*"))
 	if err != nil || len(matches) == 0 {
 		return "", fmt.Errorf("目标根里没有 /boot/vmlinuz-*")
 	}
-	name := filepath.Base(matches[0])
+	return filepath.Base(matches[0]), nil
+}
+
+// KernelVersion 从目标根读出内核版本。
+func KernelVersion(t disk.Target) (string, error) {
+	name, err := KernelFile(t)
+	if err != nil {
+		return "", err
+	}
 	if strings.HasPrefix(name, "vmlinuz-generic-") {
 		return strings.TrimPrefix(name, "vmlinuz-generic-"), nil
 	}

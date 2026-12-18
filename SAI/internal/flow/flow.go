@@ -36,8 +36,9 @@ type Config struct {
 
 // Result 保留中间产物，供后续步骤和完成页使用。
 type Result struct {
-	Parts disk.Parts
-	Kver  string
+	Parts  disk.Parts
+	Kver   string
+	Kernel string
 }
 
 // Step 是一个可执行步骤。
@@ -192,8 +193,12 @@ func stepSysconf(ctx context.Context, c *Config, r *Result) error {
 	if err != nil {
 		return err
 	}
+	kfile, err := sysconf.KernelFile(t)
+	if err != nil {
+		return err
+	}
 	r.Kver = kver
-	// /boot/vmlinuz 软链，grub.cfg 里写的是这个名字
+	r.Kernel = kfile
 	return nil
 }
 
@@ -215,6 +220,7 @@ func stepGrub(ctx context.Context, c *Config, r *Result) error {
 		Dev:     c.Disk,
 		SrcDir:  c.SrcDir,
 		Kver:    r.Kver,
+		Kernel:  r.Kernel,
 		NoNVRAM: os.Getenv("SAI_NO_NVRAM") == "1",
 	})
 }

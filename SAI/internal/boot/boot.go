@@ -22,8 +22,9 @@ type Options struct {
 	Root    string // 目标根，通常 /mnt
 	Dev     string // 整盘设备，如 /dev/sda
 	SrcDir  string // 安装源根，如 /cdrom
-	Kver    string // 内核版本，用于 grub.cfg 里的 vmlinuz 软链
-	BootDir string // /boot 下内核文件名，默认 vmlinuz
+	Kver    string // 内核版本，对应 initrd-<版本>.gz
+	Kernel  string // /boot 下带版本的内核文件名，如 vmlinuz-generic-6.12.18
+	BootDir string // 保留兼容，默认 vmlinuz
 	// NoNVRAM 用于容器/无 efivars 的环境：grub-install 只铺文件，不写固件启动项
 	NoNVRAM bool
 }
@@ -72,7 +73,7 @@ func Install(ctx context.Context, o Options) error {
 	if err := startupNSH(o.Root); err != nil {
 		log.Warn("写 startup.nsh 失败：%v", err)
 	}
-	if err := writeCfg(o.Root, o.Kver); err != nil {
+	if err := writeCfg(o.Root, o.Kver, o.Kernel); err != nil {
 		return err
 	}
 
@@ -163,20 +164,24 @@ func startupNSH(root string) error {
 }
 
 // writeCfg 自写，不用 grub-mkconfig：安装器完全知道自己把系统装在哪。
-func writeCfg(root, kver string) error {
+func writeCfg(root, kver, kernel string) error {
 	dir := filepath.Join(root, "boot/grub")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	cfg := `set timeout=3
+	if kernel == "" {
+		kernel = "vmlinuz-" + kver
+	}
+	initrd := "initrd-" + kver + ".gz"
+	cfg := fmt.Sprintf(`set timeout=3
 set default=0
 
-menuentry "Slackware (loongarch64)" {
+menuentry "Slackware (loongarch64, %s)" {
     search --no-floppy --file --set=root /etc/sai-root-id
-    linux  /boot/vmlinuz ro quiet
-    initrd /boot/initrd.gz
+    linux  /boot/%s ro quiet
+    initrd /boot/%s
 }
-`
+`, kver, kernel, initrd)
 	if err := os.WriteFile(filepath.Join(dir, "grub.cfg"), []byte(cfg), 0o644); err != nil {
 		return err
 	}

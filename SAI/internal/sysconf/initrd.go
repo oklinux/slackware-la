@@ -19,7 +19,12 @@ import (
 	"sai/internal/log"
 )
 
-// Initrd 独立生成目标系统的 initrd.gz。
+// InitrdName 返回带内核版本的 initrd 文件名。
+func InitrdName(kver string) string {
+	return "initrd-" + kver + ".gz"
+}
+
+// Initrd 独立生成目标系统的 initrd-<内核版本>.gz。
 //
 // 不再调用目标系统的 mkinitrd，也不依赖卷标：安装时在目标根写
 // /etc/sai-root-id，initrd 里的 /init 扫描块设备，按标记文件找到根分区，
@@ -42,12 +47,12 @@ func Initrd(ctx context.Context, t disk.Target, kver string) error {
 	if err != nil {
 		return err
 	}
-	out := filepath.Join(t.Root, "boot/initrd.gz")
+	out := filepath.Join(t.Root, "boot", InitrdName(kver))
 	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 		return err
 	}
 	if err := os.WriteFile(out, img, 0o644); err != nil {
-		return fmt.Errorf("写入 initrd.gz 失败：%w", err)
+		return fmt.Errorf("写入 %s 失败：%w", InitrdName(kver), err)
 	}
 	log.Info("initrd 写入：%s（%d 字节）", out, len(img))
 	return nil
