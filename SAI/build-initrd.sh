@@ -10,6 +10,7 @@ SAI_BIN=""
 OUT=""
 ROOTFS=""
 KEEP=0
+KERNEL_PKG=""
 
 usage() {
   echo "用法: $0 --pkgs <txz目录> --sai <sai二进制> [--out <输出.img>] [--rootfs <工作目录>] [--keep]" >&2
@@ -22,6 +23,7 @@ while [ $# -gt 0 ]; do
     --sai) SAI_BIN="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     --rootfs) ROOTFS="$2"; shift 2 ;;
+    --kernel-pkg) KERNEL_PKG="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     -h|--help) usage ;;
     *) echo "未知参数: $1" >&2; usage ;;
@@ -97,6 +99,14 @@ mkdir -p /dev/pts /dev/shm /run /var/run /tmp /var/log /cdrom
 mount -t devpts devpts /dev/pts 2>/dev/null
 mount -t tmpfs tmpfs /run 2>/dev/null
 
+# 载入 initrd 内置的 DRM 显示模块，让 tty0 在没有固件帧缓冲时也能显示控制台
+KV=$(uname -r)
+for m in virtio_dma_buf virtio-gpu virtio_input; do
+  for d in /lib/modules/$KV/kernel/drivers/virtio /lib/modules/$KV/kernel/drivers/gpu/drm/virtio; do
+    [ -f "$d/$m.ko" ] && insmod "$d/$m.ko" 2>/dev/null
+  done
+done
+
 # 找只读安装源并挂到 /cdrom（ISO9660）
 for dev in /dev/sr* /dev/sd* /dev/vd* /dev/nvme*n* /dev/loop*; do
     [ -b "$dev" ] || continue
@@ -114,10 +124,9 @@ EOF
 chmod 0755 "$ROOTFS/init"
 
 cat >"$ROOTFS/etc/inittab" <<'EOF'
-::sysinit:/sbin/rc.sai
-::askfirst:/bin/sh
-::ctrlaltdel:/sbin/reboot
-::shutdown:/bin/umount -a -r
+si::sysinit:/sbin/rc.sai
+sh:2345:respawn:/bin/sh
+ca::ctrlaltdel:/sbin/reboot
 EOF
 
 cat >"$ROOTFS/sbin/rc.sai" <<'EOF'
@@ -150,7 +159,30 @@ rm -f "$ROOTFS/usr/bin/pzstd" "$ROOTFS/bin/pzstd" \
 rm -rf "$ROOTFS/usr/doc" "$ROOTFS/usr/man" "$ROOTFS/usr/info" \
        "$ROOTFS/usr/share/locale" "$ROOTFS/usr/share/i18n" "$ROOTFS/usr/share/doc" 2>/dev/null || true
 
-(cd "$ROOTFS" && find . -print0 | cpio --null -o -H newc 2>/dev/null | xz -T0 -9 > "$OUT")
+# 把内核里的 DRM 显示模块塞进 initrd（QEMU virtio-gpu 或没有固件帧缓冲的机器上 tty0 才有控制台）
+[ -n "$KERNEL_PKG" ] || KERNEL_PKG=$(find "$PKGS_DIR" -maxdepth 3 -name "kernel-generic-*.txz" 2>/dev/null | sort | tail -1)
+if [ -n "$KERNEL_PKG" ] && [ -f "$KERNEL_PKG" ]; then
+  KVER=$(tar -tJf "$KERNEL_PKG" | sed -n 's|^\./lib/modules/\([^/]*\)/$|\1|p' | head -1)
+  if [ -n "$KVER" ]; then
+    MODDIR="$ROOTFS/lib/modules/$KVER"
+    mkdir -p "$MODDIR"
+    KM=$(mktemp -d /tmp/sai-kmod.XXXXXX)
+    tar -xJf "$KERNEL_PKG" -C "$KM" --wildcards \
+        './lib/modules/*/kernel/drivers/gpu/drm/virtio/*' \
+        './lib/modules/*/kernel/drivers/virtio/virtio_dma_buf.ko*' \
+        './lib/modules/*/kernel/drivers/virtio/virtio_input.ko*' 2>/dev/null || true
+    if [ -d "$KM/lib/modules/$KVER" ]; then
+      cp -a "$KM/lib/modules/$KVER/." "$MODDIR/"
+      find "$MODDIR" -name '*.ko.zst' | while read -r f; do
+        zstd -d -q -f "$f" -o "${f%.zst}" && rm -f "$f" || true
+      done
+      echo "initrd: 注入显示模块 $KVER: $(cd "$MODDIR" && find . -name '*.ko' | tr '\n' ' ')"
+    fi
+    rm -rf "$KM"
+  fi
+fi
+
+(cd "$ROOTFS" && find . -print0 | cpio --null -o -H newc 2>/dev/null | xz -T0 -9 --check=crc32 > "$OUT")
 echo "initrd: $OUT ($(du -h "$OUT" | cut -f1), rootfs $(du -sh "$ROOTFS" | cut -f1))"
 
 if [ "$KEEP" -eq 0 ]; then rm -rf "$ROOTFS"; fi
