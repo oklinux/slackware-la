@@ -334,13 +334,14 @@ func (a *App) applyKernelPatches(src string) error {
 
 func (a *App) prepareKernelConfig(src string) error {
 	c := a.cfg
-	data, err := os.ReadFile(filepath.Join(src, ".config"))
+	var data []byte
+	var err error
 	if c.KernelConfig != "" {
 		data, err = os.ReadFile(c.KernelConfig)
 		if err != nil {
 			return fmt.Errorf("读取自定义配置失败：%w", err)
 		}
-	} else if err != nil {
+	} else {
 		data, err = kernelAssets.ReadFile("kerneldata/config-loongarch64")
 		if err != nil {
 			return err
