@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 123 // 每次改动代码 +1
+const Revision = 124 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -94,6 +94,18 @@ type Config struct {
 	KernelConfig string // 自定义配置；为空用内置 config-loongarch64
 	KernelURL    string // 源码归档地址，默认 gitiles loongarch-next.tar.gz
 	KernelBuild  string // 包构建号，默认 1
+
+	// --mkiso：从 SAI 源码与包仓库现场生成可引导安装 ISO（见 mkiso.go）
+	MkISORun        bool
+	ISOSaiSrc       string // SAI 源码目录，默认 <root>/SAI
+	ISOSaiBin       string // 可选：指定本次编译出的 SAI 二进制；默认从源码编译
+	ISOGo           string // 可选：go 可执行文件
+	ISOInitrdScript string // 可选：initrd 脚本，默认 <sai-src>/build-initrd.sh
+	ISOKernel       string // 可选：kernel-generic 包或 vmlinuz-<版本>
+	ISORepo         string // 包仓库，默认 <root>/out/repo
+	ISOOut          string // 输出 ISO，默认 <root>/out/sai-installer.iso
+	ISOWork         string // 工作目录，默认 <root>/work/mkiso
+	ISOKeep         bool   // 保留现场工作目录
 
 	// --rustpkg：把官方预编译 rust 工具链打成 Slackware 包（见 rustpkg.go）
 	RustRun     bool

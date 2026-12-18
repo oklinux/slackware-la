@@ -24,6 +24,10 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --kernel             陈华才 linux-loongson 内核 + 旧世界补丁 → Slackware 包并入库
                             --kernel-src DIR 用已有源码树 --kernel-config FILE 用自定义配置
                             --kernel-url URL --kernel-build N
+  ./sab --mkiso             SAI 源码 + 包仓库现场生成可引导安装 ISO
+                            --iso-sai-src DIR --iso-repo DIR --iso-out FILE
+                            --iso-kernel PKG_OR_VMLINUZ --iso-sai-bin FILE
+                            --iso-go PATH --iso-initrd-script FILE --iso-work DIR --iso-keep
   ./sab --rustpkg           官方预编译 rust 工具链 → 包（--rust-list 只看地址）
                             --rust-version V --rust-triple T --rust-mirror URL
                             --rust-with 组件,组件 --rust-src DIR --rust-clean
@@ -202,6 +206,36 @@ func main() {
 			cfg.NewDry = true
 		case "--kernel":
 			cfg.KernelRun = true
+		case "--mkiso":
+			cfg.MkISORun = true
+		case "--iso-sai-src", "--iso-sai-bin", "--iso-go", "--iso-initrd-script",
+			"--iso-kernel", "--iso-repo", "--iso-out", "--iso-work":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			val := rest[i+1]
+			i++
+			switch rest[i-1] {
+			case "--iso-sai-src":
+				cfg.ISOSaiSrc = val
+			case "--iso-sai-bin":
+				cfg.ISOSaiBin = val
+			case "--iso-go":
+				cfg.ISOGo = val
+			case "--iso-initrd-script":
+				cfg.ISOInitrdScript = val
+			case "--iso-kernel":
+				cfg.ISOKernel = val
+			case "--iso-repo":
+				cfg.ISORepo = val
+			case "--iso-out":
+				cfg.ISOOut = val
+			case "--iso-work":
+				cfg.ISOWork = val
+			}
+		case "--iso-keep":
+			cfg.ISOKeep = true
 		case "--kernel-src", "--kernel-config", "--kernel-url", "--kernel-build":
 			if i+1 >= len(rest) {
 				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
@@ -330,6 +364,12 @@ func main() {
 		log := newLogger(cfg.LogFile)
 		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
 		os.Exit(app.runKernel())
+	}
+
+	if cfg.MkISORun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runMkISO())
 	}
 
 	if cfg.RustRun {
