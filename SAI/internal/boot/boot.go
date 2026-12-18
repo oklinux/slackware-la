@@ -172,8 +172,8 @@ func writeCfg(root, kver string) error {
 set default=0
 
 menuentry "Slackware (loongarch64)" {
-    search --no-floppy --label SLK-ROOT --set=root
-    linux  /boot/vmlinuz root=LABEL=SLK-ROOT ro quiet
+    search --no-floppy --file --set=root /etc/sai-root-id
+    linux  /boot/vmlinuz ro quiet
     initrd /boot/initrd.gz
 }
 `

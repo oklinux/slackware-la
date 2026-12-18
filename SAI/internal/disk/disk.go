@@ -324,15 +324,15 @@ func autoSwapMiB() int {
 // block 大于 page 会挂不上。
 func Format(ctx context.Context, p Parts) error {
 	log.Step("格式化分区")
-	if _, err := run.Do(ctx, "mkfs.vfat", "-F", "32", "-n", LabelESP, p.ESP); err != nil {
+	if _, err := run.Do(ctx, "mkfs.vfat", "-F", "32", p.ESP); err != nil {
 		return fmt.Errorf("格式化 ESP 失败：%w", err)
 	}
 	if p.Swap != "" {
-		if _, err := run.Do(ctx, "mkswap", "-L", LabelSwap, p.Swap); err != nil {
+		if _, err := run.Do(ctx, "mkswap", p.Swap); err != nil {
 			return fmt.Errorf("格式化 swap 失败：%w", err)
 		}
 	}
-	if _, err := run.Do(ctx, "mkfs.ext4", "-b", "4096", "-L", LabelRoot, "-F", p.Root); err != nil {
+	if _, err := run.Do(ctx, "mkfs.ext4", "-b", "4096", "-F", p.Root); err != nil {
 		return fmt.Errorf("格式化根分区失败：%w", err)
 	}
 	return nil

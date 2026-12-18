@@ -168,7 +168,7 @@ func stepPackages(ctx context.Context, c *Config, r *Result) error {
 }
 
 func stepFstab(ctx context.Context, c *Config, r *Result) error {
-	return sysconf.Fstab(disk.Target{Root: c.Target}, c.Scheme == disk.EFIWithSwap)
+	return sysconf.Fstab(ctx, disk.Target{Root: c.Target}, r.Parts, c.Scheme == disk.EFIWithSwap)
 }
 
 func stepSysconf(ctx context.Context, c *Config, r *Result) error {
