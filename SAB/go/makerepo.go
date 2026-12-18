@@ -198,7 +198,8 @@ func (a *App) runMakeRepo() int {
 // 再用 SlackBuild 声明的产物名补多产物包（glibc 那种）。
 // $TMP/package-$PKGNAM 这种写法会被 sbOutNames 抓成 "package"，这里滤掉。
 func (a *App) pkgOwnerIndex() map[string]string {
-	idx := map[string]string{}
+	// Slackware 标准归组：kernel-generic 在 a/，kernel-source 在 k/。
+	idx := map[string]string{"kernel-generic": "a", "kernel-firmware": "a", "kernel-source": "k"}
 	for _, g := range a.cfg.PkgGroups {
 		ents, err := os.ReadDir(filepath.Join(a.cfg.Src, g))
 		if err != nil {

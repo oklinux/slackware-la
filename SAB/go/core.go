@@ -18,7 +18,7 @@ import (
 // 版本分两段：Version 是里程碑，Revision 是修改次数，每次改代码 +1。
 // 用户要求长期停在 0.x，不升 1.0。
 const Version = "0.5"
-const Revision = 121 // 每次改动代码 +1
+const Revision = 122 // 每次改动代码 +1
 
 // ---------- 配置 ----------
 
@@ -87,6 +87,13 @@ type Config struct {
 
 	Sysroot   string
 	RsyncBase string
+
+	// --kernel：下载陈华才 linux-loongson 内核，叠加旧世界补丁并打成 Slackware 包（见 kernel.go）
+	KernelRun    bool
+	KernelSrc    string // 已有源码树；为空则下载到 work/kernel/linux-next
+	KernelConfig string // 自定义配置；为空用内置 config-loongarch64
+	KernelURL    string // 源码归档地址，默认 gitiles loongarch-next.tar.gz
+	KernelBuild  string // 包构建号，默认 1
 
 	// --rustpkg：把官方预编译 rust 工具链打成 Slackware 包（见 rustpkg.go）
 	RustRun     bool
@@ -213,6 +220,8 @@ func defaultConfig(root string) *Config {
 		NoProxy:      "localhost,127.0.0.1,10.0.0.0/8,mirrors.nju.edu.cn,127.0.0.0/8",
 		DockerPriv:   true,
 		DoTC:         true,
+		KernelURL:    "https://kernel.googlesource.com/pub/scm/linux/kernel/git/chenhuacai/linux-loongson/+archive/loongarch-next.tar.gz",
+		KernelBuild:  "1",
 		RustVersion:  "1.99.0",
 		RustTriple:   "loongarch64-unknown-linux-gnu",
 		RustMirror:   "https://static.rust-lang.org/dist",

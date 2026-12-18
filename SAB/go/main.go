@@ -21,6 +21,9 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --chreboot          chroot 换根自举（自建 rootfs，不用 docker）
   ./sab --clean [root|pkgs|all]  安全删除 rootfs/产物（先卸绑定再删，默认 all）
   ./sab --reset             清空状态与产物
+  ./sab --kernel             陈华才 linux-loongson 内核 + 旧世界补丁 → Slackware 包并入库
+                            --kernel-src DIR 用已有源码树 --kernel-config FILE 用自定义配置
+                            --kernel-url URL --kernel-build N
   ./sab --rustpkg           官方预编译 rust 工具链 → 包（--rust-list 只看地址）
                             --rust-version V --rust-triple T --rust-mirror URL
                             --rust-with 组件,组件 --rust-src DIR --rust-clean
@@ -197,6 +200,25 @@ func main() {
 			cfg.NewGitSub = true
 		case "--dry":
 			cfg.NewDry = true
+		case "--kernel":
+			cfg.KernelRun = true
+		case "--kernel-src", "--kernel-config", "--kernel-url", "--kernel-build":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			val := rest[i+1]
+			i++
+			switch rest[i-1] {
+			case "--kernel-src":
+				cfg.KernelSrc = val
+			case "--kernel-config":
+				cfg.KernelConfig = val
+			case "--kernel-url":
+				cfg.KernelURL = val
+			case "--kernel-build":
+				cfg.KernelBuild = val
+			}
 		case "--rustpkg", "--rust":
 			cfg.RustRun = true
 		case "--rust-list":
@@ -302,6 +324,12 @@ func main() {
 		log := newLogger(cfg.LogFile)
 		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
 		os.Exit(app.runNewPkg())
+	}
+
+	if cfg.KernelRun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runKernel())
 	}
 
 	if cfg.RustRun {

@@ -1,0 +1,456 @@
+package main
+
+import (
+	"bufio"
+	"embed"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+)
+
+//go:embed kerneldata/oldworld/*.patch kerneldata/config-loongarch64
+var kernelAssets embed.FS
+
+// ---------- --kernel：linux-loongson + 旧世界补丁 → Slackware 标准包 ----------
+//
+// 源码默认从陈华才 linux-loongson 的 loongarch-next 分支拉 gitiles archive，
+// 叠加 AOSC 旧世界补丁（0368/0375/0376）后编译，产出 kernel-generic-<ver>-<arch>-<build>.txz：
+//   /boot/vmlinuz-<ver> + vmlinuz / vmlinuz-generic 软链
+//   /boot/System.map-<ver>、/boot/config-<ver> 及对应软链
+//   /lib/modules/<ver>/ 完整模块树（含 la_ow_syscall.ko）
+//   install/slack-desc、install/doinst.sh
+// 打完自动放进 out/repo（可用 --makerepo 单独刷新）。
+//
+// 用法：
+//   ./sab --kernel
+//   ./sab --kernel --kernel-src /path/to/linux-next
+//   ./sab --kernel --kernel-config /path/to/config --kernel-build 2
+
+const kernelDefaultURL = "https://kernel.googlesource.com/pub/scm/linux/kernel/git/chenhuacai/linux-loongson/+archive/loongarch-next.tar.gz"
+
+func (a *App) runKernel() int {
+	c := a.cfg
+	jobs := c.Jobs
+	if jobs <= 0 {
+		jobs = runtime.NumCPU()
+	}
+	a.log.Info("kernel：准备 linux-loongson 源码（loongarch-next）")
+	src, err := a.ensureKernelSource()
+	if err != nil {
+		a.log.Err("kernel：%v", err)
+		return 1
+	}
+	a.log.Info("kernel：源码树 %s", src)
+
+	if err := a.applyKernelPatches(src); err != nil {
+		a.log.Err("kernel：%v", err)
+		return 1
+	}
+	if err := a.prepareKernelConfig(src); err != nil {
+		a.log.Err("kernel：%v", err)
+		return 1
+	}
+	version, release, err := kernelMakeVersion(src)
+	if err != nil {
+		a.log.Err("kernel：%v", err)
+		return 1
+	}
+	a.log.Info("kernel：版本 %s（内核 release：%s）", version, release)
+
+	if err := a.runMakeInKernel(src, jobs, nil, ""); err != nil {
+		a.log.Err("kernel：make 失败：%v", err)
+		return 1
+	}
+	if err := a.runMakeInKernel(src, jobs, nil, "modules"); err != nil {
+		a.log.Err("kernel：make modules 失败：%v", err)
+		return 1
+	}
+
+	stage := filepath.Join(c.Work, "kernel", "package-kernel-generic")
+	os.RemoveAll(stage)
+	mkdirp(stage)
+	if err := a.runMakeInKernel(src, jobs, []string{"INSTALL_MOD_PATH=" + stage, "INSTALL_MOD_STRIP=1"}, "modules_install"); err != nil {
+		a.log.Err("kernel：安装模块失败：%v", err)
+		return 1
+	}
+	modDir := filepath.Join(stage, "lib", "modules", release)
+	for _, sl := range []string{"build", "source"} {
+		os.Remove(filepath.Join(modDir, sl))
+	}
+	if _, err := os.Stat(filepath.Join(modDir, "modules.dep")); err != nil {
+		if dep, lookErr := exec.LookPath("depmod"); lookErr == nil {
+			cmd := exec.Command(dep, "-b", stage, "-a", release)
+			cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+			if err := cmd.Run(); err != nil {
+				a.log.Warn("kernel：depmod 失败：%v", err)
+			}
+		} else {
+			a.log.Warn("kernel：找不到 depmod，modules.dep 可能缺失")
+		}
+	}
+
+	img := ""
+	for _, cand := range []string{
+		"arch/loongarch/boot/vmlinuz.efi",
+		"arch/loongarch/boot/vmlinuz",
+		"arch/loongarch/boot/Image",
+	} {
+		if fi, err := os.Stat(filepath.Join(src, cand)); err == nil && fi.Size() > 0 {
+			img = filepath.Join(src, cand)
+			break
+		}
+	}
+	if img == "" {
+		a.log.Err("kernel：源码树里找不到可启动内核镜像（vmlinuz.efi / vmlinuz / Image）")
+		return 1
+	}
+	bootDir := filepath.Join(stage, "boot")
+	mkdirp(bootDir)
+	arch := c.PkgArch
+	if arch == "" {
+		arch = "loong64"
+	}
+	imgName := "vmlinuz-generic-" + release
+	cfgName := "config-" + release + "." + arch
+	if err := copyFileMode(img, filepath.Join(bootDir, imgName), 0o755); err != nil {
+		a.log.Err("kernel：复制内核镜像失败：%v", err)
+		return 1
+	}
+	if err := copyFileMode(filepath.Join(src, "System.map"), filepath.Join(bootDir, "System.map-"+release), 0o644); err != nil {
+		a.log.Err("kernel：复制 System.map 失败：%v", err)
+		return 1
+	}
+	if err := copyFileMode(filepath.Join(src, ".config"), filepath.Join(bootDir, cfgName), 0o644); err != nil {
+		a.log.Err("kernel：复制 config 失败：%v", err)
+		return 1
+	}
+
+	inst := filepath.Join(stage, "install")
+	mkdirp(inst)
+	desc := `# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+              |-----handy-ruler------------------------------------------------------|
+kernel-generic: kernel-generic (Linux kernel + modules from linux-loongson)
+kernel-generic:
+kernel-generic: Linux kernel built from Chen Huacai's linux-loongson
+kernel-generic: loongarch-next branch with AOSC oldworld firmware patches
+kernel-generic: (0368/0375/0376) and the la_ow_syscall module.
+kernel-generic:
+kernel-generic: This package includes the kernel image, config, System.map and
+kernel-generic: the complete loadable module tree.
+kernel-generic:
+kernel-generic:
+kernel-generic:
+`
+	if err := os.WriteFile(filepath.Join(inst, "slack-desc"), []byte(desc), 0o644); err != nil {
+		a.log.Err("kernel：写 slack-desc 失败：%v", err)
+		return 1
+	}
+	doinst := fmt.Sprintf(`( cd boot ; rm -rf System.map )
+( cd boot ; ln -sf System.map-%s System.map )
+( cd boot ; rm -rf config )
+( cd boot ; ln -sf %s config )
+( cd boot ; rm -rf vmlinuz )
+( cd boot ; ln -sf %s vmlinuz )
+( cd boot ; rm -rf vmlinuz-generic )
+( cd boot ; ln -sf %s vmlinuz-generic )
+( cd lib/modules/%s ; rm -rf build )
+( cd lib/modules/%s ; ln -sf /usr/src/linux-%s build )
+`, release, cfgName, imgName, imgName, release, release, release)
+	if err := os.WriteFile(filepath.Join(inst, "doinst.sh"), []byte(doinst), 0o644); err != nil {
+		a.log.Err("kernel：写 doinst.sh 失败：%v", err)
+		return 1
+	}
+
+	pkgVer := strings.ReplaceAll(release, "-", "_")
+	build := c.KernelBuild
+	if build == "" {
+		build = "1"
+	}
+	base := fmt.Sprintf("kernel-generic-%s-%s-%s.txz", pkgVer, arch, build)
+	mkdirp(c.Out)
+	out := filepath.Join(c.Out, base)
+	part := out + ".part"
+	os.Remove(part)
+	if err := tarKernelPkg(stage, part); err != nil {
+		a.log.Err("kernel：打包失败：%v", err)
+		return 1
+	}
+	if err := os.Rename(part, out); err != nil {
+		a.log.Err("kernel：落盘失败：%v", err)
+		return 1
+	}
+	if fi, err := os.Stat(out); err == nil {
+		a.log.Info("kernel：产出 %s（%d 字节）", out, fi.Size())
+	}
+	a.st.Set("kernel-generic", "OK")
+	c.saveArtifacts("kernel-generic", []string{base})
+
+	a.log.Info("kernel：刷新包仓库")
+	if rc := a.runMakeRepo(); rc != 0 {
+		return rc
+	}
+	a.log.Result("kernel", "OK", 0)
+	return 0
+}
+
+func (a *App) ensureKernelSource() (string, error) {
+	c := a.cfg
+	if c.KernelSrc != "" {
+		src, err := filepath.Abs(c.KernelSrc)
+		if err != nil {
+			return "", err
+		}
+		if !kernelSourceReady(src) {
+			return "", fmt.Errorf("%s 不是可用的内核源码树", src)
+		}
+		return src, nil
+	}
+	src := filepath.Join(c.Work, "kernel", "linux-next")
+	if kernelSourceReady(src) {
+		a.log.Info("kernel：命中已有源码树 %s", src)
+		return src, nil
+	}
+	dir := filepath.Join(c.Work, "kernel")
+	mkdirp(dir)
+	archive := filepath.Join(dir, "linux-next.tar.gz")
+	part := archive + ".part"
+	if kernelArchiveOK(part) {
+		if err := os.Rename(part, archive); err != nil {
+			return "", err
+		}
+	}
+	if !kernelArchiveOK(archive) {
+		url := c.KernelURL
+		if url == "" {
+			url = kernelDefaultURL
+		}
+		a.log.Pkg("kernel：下载 %s", url)
+		cmd := exec.Command("curl", "-fL", "--retry", "5", "--retry-delay", "3",
+			"--connect-timeout", "20", "--speed-limit", "1024", "--speed-time", "120",
+			"-C", "-", "-o", part, url)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		env := os.Environ()
+		if c.Proxy != "" {
+			env = append(env, "http_proxy="+c.Proxy, "https_proxy="+c.Proxy)
+		}
+		cmd.Env = env
+		if err := cmd.Run(); err != nil {
+			return "", fmt.Errorf("下载内核源码失败：%w", err)
+		}
+		if !kernelArchiveOK(part) {
+			return "", fmt.Errorf("下载完成但归档校验失败：%s", part)
+		}
+		if err := os.Rename(part, archive); err != nil {
+			return "", err
+		}
+	} else {
+		a.log.Info("kernel：命中源码缓存 %s", archive)
+	}
+
+	tmp := filepath.Join(dir, ".linux-next.extract")
+	os.RemoveAll(tmp)
+	mkdirp(tmp)
+	a.log.Pkg("kernel：解压源码")
+	cmd := exec.Command("tar", "--touch", "-xzf", archive, "-C", tmp)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		os.RemoveAll(tmp)
+		return "", fmt.Errorf("解压源码失败：%w", err)
+	}
+	if !kernelSourceReady(tmp) {
+		os.RemoveAll(tmp)
+		return "", fmt.Errorf("解压后的目录不是内核源码树")
+	}
+	os.RemoveAll(src)
+	if err := os.Rename(tmp, src); err != nil {
+		return "", err
+	}
+	return src, nil
+}
+
+func kernelSourceReady(dir string) bool {
+	if fi, err := os.Stat(filepath.Join(dir, "Makefile")); err != nil || fi.IsDir() {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(dir, "arch", "loongarch"))
+	return err == nil
+}
+
+func kernelArchiveOK(file string) bool {
+	fi, err := os.Stat(file)
+	if err != nil || fi.Size() < 1<<20 {
+		return false
+	}
+	cmd := exec.Command("tar", "-tzf", file)
+	cmd.Stdout, cmd.Stderr = nil, nil
+	return cmd.Run() == nil
+}
+
+func (a *App) applyKernelPatches(src string) error {
+	patDir := filepath.Join(a.cfg.Work, "kernel", "patches")
+	os.RemoveAll(patDir)
+	mkdirp(patDir)
+	names, err := fs.Glob(kernelAssets, "kerneldata/oldworld/*.patch")
+	if err != nil {
+		return err
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		data, err := kernelAssets.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		p := filepath.Join(patDir, filepath.Base(name))
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			return err
+		}
+		if exec.Command("patch", "-p1", "-R", "--dry-run", "-s", "-d", src, "-i", p).Run() == nil {
+			a.log.Info("kernel：补丁已应用，跳过 %s", filepath.Base(p))
+			continue
+		}
+		if err := exec.Command("patch", "-p1", "--dry-run", "-s", "-d", src, "-i", p).Run(); err != nil {
+			return fmt.Errorf("补丁无法应用到源码树：%s", filepath.Base(p))
+		}
+		a.log.Pkg("kernel：应用补丁 %s", filepath.Base(p))
+		cmd := exec.Command("patch", "-p1", "--no-backup-if-mismatch", "-d", src, "-i", p)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("应用补丁失败：%s：%w", filepath.Base(p), err)
+		}
+	}
+	return nil
+}
+
+func (a *App) prepareKernelConfig(src string) error {
+	c := a.cfg
+	data, err := os.ReadFile(filepath.Join(src, ".config"))
+	if c.KernelConfig != "" {
+		data, err = os.ReadFile(c.KernelConfig)
+		if err != nil {
+			return fmt.Errorf("读取自定义配置失败：%w", err)
+		}
+	} else if err != nil {
+		data, err = kernelAssets.ReadFile("kerneldata/config-loongarch64")
+		if err != nil {
+			return err
+		}
+	}
+	if err := os.WriteFile(filepath.Join(src, ".config"), data, 0o644); err != nil {
+		return err
+	}
+	if err := a.runMakeInKernel(src, 0, nil, "olddefconfig"); err != nil {
+		return err
+	}
+	scriptsConfig := filepath.Join(src, "scripts", "config")
+	if fi, err := os.Stat(scriptsConfig); err == nil && !fi.IsDir() {
+		cmd := exec.Command(scriptsConfig, "--module", "LOONGARCH_OW_SYSCALL")
+		cmd.Dir = src
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("开启 LOONGARCH_OW_SYSCALL 失败：%w", err)
+		}
+		if err := a.runMakeInKernel(src, 0, nil, "olddefconfig"); err != nil {
+			return err
+		}
+	}
+	cfg, err := os.ReadFile(filepath.Join(src, ".config"))
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(cfg), "CONFIG_LOONGARCH_OW_SYSCALL=m") {
+		return fmt.Errorf("配置未启用 CONFIG_LOONGARCH_OW_SYSCALL=m")
+	}
+	return nil
+}
+
+func kernelMakeVersion(src string) (version, release string, err error) {
+	f, err := os.Open(filepath.Join(src, "Makefile"))
+	if err != nil {
+		return "", "", err
+	}
+	defer f.Close()
+	vals := map[string]string{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := sc.Text()
+		if strings.HasPrefix(line, "VERSION =") || strings.HasPrefix(line, "PATCHLEVEL =") ||
+			strings.HasPrefix(line, "SUBLEVEL =") || strings.HasPrefix(line, "EXTRAVERSION =") {
+			parts := strings.SplitN(line, "=", 2)
+			if len(parts) == 2 {
+				vals[strings.TrimSpace(parts[0])] = strings.TrimSpace(parts[1])
+			}
+		}
+	}
+	if vals["VERSION"] == "" {
+		return "", "", fmt.Errorf("Makefile 里读不到 VERSION")
+	}
+	version = vals["VERSION"] + "." + vals["PATCHLEVEL"] + "." + vals["SUBLEVEL"] + vals["EXTRAVERSION"]
+	local := ""
+	if cfg, err := os.ReadFile(filepath.Join(src, ".config")); err == nil {
+		for _, line := range strings.Split(string(cfg), "\n") {
+			if strings.HasPrefix(line, "CONFIG_LOCALVERSION=") {
+				local = strings.Trim(strings.TrimPrefix(line, "CONFIG_LOCALVERSION="), "\"")
+				break
+			}
+		}
+	}
+	return version, version + local, nil
+}
+
+func (a *App) runMakeInKernel(src string, jobs int, extraEnv []string, target string) error {
+	args := []string{"-C", src}
+	if jobs > 0 {
+		args = append(args, fmt.Sprintf("-j%d", jobs))
+	}
+	if target != "" {
+		args = append(args, target)
+	}
+	cmd := exec.Command("make", args...)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	cmd.Env = append(os.Environ(), extraEnv...)
+	return cmd.Run()
+}
+
+func tarKernelPkg(stage, out string) error {
+	args := []string{"--format=gnu", "-C", stage, "-I", "xz -T0 -6", "-cf", out, "."}
+	if os.Geteuid() == 0 {
+		args = append([]string{"--owner=0", "--group=0", "--numeric-owner"}, args...)
+	}
+	cmd := exec.Command("tar", args...)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	return cmd.Run()
+}
+
+func copyFileMode(src, dst string, mode os.FileMode) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+	if err != nil {
+		return err
+	}
+	if _, err := out.ReadFrom(in); err != nil {
+		out.Close()
+		return err
+	}
+	if err := out.Close(); err != nil {
+		return err
+	}
+	return os.Chmod(dst, mode)
+}
