@@ -17,6 +17,7 @@ import (
 
 	"sai/internal/disk"
 	"sai/internal/log"
+	"sai/internal/run"
 )
 
 // InitrdName 返回带内核版本的 initrd 文件名。
@@ -43,7 +44,12 @@ func Initrd(ctx context.Context, t disk.Target, kver string) error {
 	if err := os.WriteFile(marker, []byte(token+"\n"), 0o644); err != nil {
 		return fmt.Errorf("写入根分区标记失败：%w", err)
 	}
-	img, err := buildInitramfs(t.Root, token)
+	// 目标根刚装完包通常还没有 /etc/ld.so.cache；在生成 initrd 前刷新一遍，
+	// 否则目标系统里放在 /lib 下的库（如 udevd 的 libblkid）会找不到。
+	if _, err := run.Do(ctx, "ldconfig", "-r", t.Root); err != nil {
+		log.Warn("ldconfig -r %s 失败：%v", t.Root, err)
+	}
+	img, err := buildInitramfs(t.Root, kver, token)
 	if err != nil {
 		return err
 	}
@@ -58,8 +64,9 @@ func Initrd(ctx context.Context, t disk.Target, kver string) error {
 	return nil
 }
 
-// buildInitramfs 从目标根挑出 init 脚本需要的可执行文件和运行库，打成 gzip cpio。
-func buildInitramfs(root, token string) ([]byte, error) {
+// buildInitramfs 从目标根挑出 init 脚本需要的可执行文件和运行库、
+// 全部内核模块（/lib/modules/<kver>）和 udev 规则，打成 gzip cpio。
+func buildInitramfs(root, kver, token string) ([]byte, error) {
 	entries := map[string]*cpioEntry{}
 	addDir := func(p string) {
 		p = strings.Trim(p, "/")
@@ -80,14 +87,18 @@ func buildInitramfs(root, token string) ([]byte, error) {
 		addDir(path.Dir(p))
 		entries[p] = &cpioEntry{mode: mode, data: data}
 	}
-	for _, d := range []string{"bin", "sbin", "usr", "usr/bin", "usr/sbin", "lib64", "usr/lib64", "proc", "sys", "dev", "newroot", "run", "tmp"} {
+	for _, d := range []string{"bin", "sbin", "usr", "usr/bin", "usr/sbin", "lib64", "usr/lib64", "proc", "sys", "dev", "newroot", "run", "tmp", "etc", "etc/udev", "etc/udev/rules.d"} {
 		addDir(d)
 	}
 	libDirs := initrdLibDirs(root)
 	seen := map[string]bool{}
-	var addELF func(logical string) error
-	addELF = func(logical string) error {
+	// addELF(logical, dest)：logical 是在目标根里的路径，dest 是写进 initrd 的路径。
+	// 所有运行库统一落到 /lib64（动态链接器的默认搜索目录），否则放在 /lib
+	// 下的库（如 libtinfo）在 initrd 里没有 ld.so.cache 就加载不到。
+	var addELF func(logical, dest string) error
+	addELF = func(logical, dest string) error {
 		logical = strings.Trim(logical, "/")
+		dest = strings.Trim(dest, "/")
 		if seen[logical] {
 			return nil
 		}
@@ -100,7 +111,7 @@ func buildInitramfs(root, token string) ([]byte, error) {
 		if err != nil {
 			return err
 		}
-		addFile(logical, 0o100755, data)
+		addFile(dest, 0o100755, data)
 		ef, err := elf.NewFile(bytes.NewReader(data))
 		if err != nil {
 			return nil // 脚本或非 ELF 文件
@@ -115,7 +126,7 @@ func buildInitramfs(root, token string) ([]byte, error) {
 				return err
 			}
 			interp := strings.TrimRight(string(buf), "\x00")
-			if err := addELF(interp); err != nil {
+			if err := addELF(interp, interp); err != nil {
 				return err
 			}
 		}
@@ -135,15 +146,91 @@ func buildInitramfs(root, token string) ([]byte, error) {
 			if found == "" {
 				return fmt.Errorf("目标根里找不到运行库 %s（%s 需要）", lib, logical)
 			}
-			if err := addELF(found); err != nil {
+			if err := addELF(found, path.Join("lib64", path.Base(found))); err != nil {
 				return err
 			}
 		}
 		return nil
 	}
-	for _, bin := range []string{"bin/bash", "bin/mount", "bin/umount", "sbin/blkid", "sbin/switch_root"} {
-		if err := addELF(bin); err != nil {
+	for _, bin := range []string{"bin/bash", "bin/mount", "bin/umount", "bin/mkdir", "sbin/blkid", "sbin/switch_root"} {
+		if err := addELF(bin, bin); err != nil {
 			return nil, err
+		}
+	}
+	// udev 冷插拔 / modprobe 兜底：目标系统是完整 Slackware 时装包会带上；
+	// 缺了也不至于让 initrd 生成失败，只是回退到内核内建驱动。
+	for _, bin := range []string{"sbin/udevd", "sbin/udevadm", "sbin/modprobe"} {
+		if _, _, err := resolveInRoot(root, bin); err != nil {
+			log.Warn("initrd：目标根缺少 /%s，跳过", bin)
+			continue
+		}
+		if err := addELF(bin, bin); err != nil {
+			return nil, err
+		}
+	}
+
+	// 全量内核模块：/lib/modules/<kver> 整棵原样进 initrd（.ko.zst 不展开，
+	// 配合同步进去的 modules.dep / modules.alias，udevd 与 modprobe 直接可用）
+	modRel := path.Join("lib/modules", kver)
+	modRoot := filepath.Join(root, filepath.FromSlash(modRel))
+	if _, err := os.Stat(modRoot); err != nil {
+		return nil, fmt.Errorf("目标根缺少内核模块目录 /%s：%w", modRel, err)
+	}
+	modCount := 0
+	if err := filepath.Walk(modRoot, func(p string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, p)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		if info.IsDir() {
+			addDir(rel)
+			return nil
+		}
+		if !info.Mode().IsRegular() {
+			return nil
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		addFile(rel, 0o100644, data)
+		modCount++
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("打包内核模块失败：%w", err)
+	}
+	log.Info("initrd：内核模块 %d 个（/%s）", modCount, modRel)
+
+	// udev 规则与配置：80-drivers.rules 负责按 modalias 调 kmod load
+	for _, dir := range []string{"lib/udev/rules.d", "etc/udev/rules.d"} {
+		dirRoot := filepath.Join(root, filepath.FromSlash(dir))
+		if _, err := os.Stat(dirRoot); err != nil {
+			continue
+		}
+		filepath.Walk(dirRoot, func(p string, info os.FileInfo, err error) error {
+			if err != nil || info.IsDir() || !info.Mode().IsRegular() {
+				return nil
+			}
+			rel, err := filepath.Rel(root, p)
+			if err != nil {
+				return nil
+			}
+			data, err := os.ReadFile(p)
+			if err != nil {
+				return nil
+			}
+			addFile(filepath.ToSlash(rel), 0o100644, data)
+			return nil
+		})
+	}
+	for _, rel := range []string{"etc/udev/udev.conf", "etc/group", "etc/ld.so.cache"} {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if data, err := os.ReadFile(p); err == nil {
+			addFile(rel, 0o100644, data)
 		}
 	}
 	script := fmt.Sprintf(`#!/bin/bash
@@ -151,6 +238,24 @@ export PATH=/sbin:/bin:/usr/sbin:/usr/bin
 mount -t proc proc /proc 2>/dev/null
 mount -t sysfs sysfs /sys 2>/dev/null
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /run /tmp
+mount -t devpts devpts /dev/pts 2>/dev/null
+mount -t tmpfs tmpfs /run 2>/dev/null
+
+# 全量内核模块都在 /lib/modules：起 udevd 冷插拔按 modalias 自动加载，
+# 再 modprobe 兜底根分区要用的存储驱动
+if [ -x /sbin/udevd ]; then
+    /sbin/udevd --daemon 2>/dev/null
+    /sbin/udevadm trigger --action=add 2>/dev/null
+    /sbin/udevadm settle --timeout=20 2>/dev/null
+    /sbin/udevadm control --exit 2>/dev/null
+fi
+if [ -x /sbin/modprobe ]; then
+    for m in virtio_dma_buf virtio-gpu virtio_input virtio_blk virtio_pci virtio_net \
+             virtio_scsi sr_mod sd_mod usb_storage uas nvme ahci libata xhci_pci; do
+        modprobe "$m" 2>/dev/null || true
+    done
+fi
 ROOT_ID="%s"
 found=""
 for sys in /sys/class/block/*; do
