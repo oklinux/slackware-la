@@ -56,6 +56,22 @@ func Run(ctx context.Context, mono bool, envLang string) error {
 	ui.disks, _ = disk.List()
 	ui.render()
 
+	// PollEvent 会阻塞；放到单独 goroutine，主循环才能按时重绘进度
+	evCh := make(chan tcell.Event, 16)
+	go func() {
+		for {
+			ev := scr.PollEvent()
+			if ev == nil {
+				return
+			}
+			select {
+			case evCh <- ev:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
 
@@ -66,8 +82,7 @@ func Run(ctx context.Context, mono bool, envLang string) error {
 		case <-ticker.C:
 			ui.st.Sweep()
 			ui.render()
-		default:
-			ev := scr.PollEvent()
+		case ev := <-evCh:
 			switch e := ev.(type) {
 			case *tcell.EventResize:
 				scr.Sync()

@@ -107,9 +107,12 @@ if [ -x /sbin/udevd ]; then
     /sbin/udevadm settle --timeout=20 2>/dev/null
 fi
 for m in virtio_dma_buf virtio-gpu virtio_input virtio_blk virtio_pci virtio_net \
-         virtio_scsi sr_mod sd_mod usb_storage uas nvme; do
+         virtio_scsi sr_mod sd_mod usb_storage uas nvme efivarfs; do
     modprobe "$m" 2>/dev/null || true
 done
+# grub-install 写 UEFI NVRAM 需要 efivarfs（内核里是 =m，不会自动加载）
+mkdir -p /sys/firmware/efi/efivars
+mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
 
 # 找只读安装源并挂到 /cdrom（ISO9660）
 for dev in /dev/sr* /dev/sd* /dev/vd* /dev/nvme*n* /dev/loop*; do

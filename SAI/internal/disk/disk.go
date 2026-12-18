@@ -375,11 +375,18 @@ func Unmount(ctx context.Context, t Target) error {
 	var firstErr error
 	for _, sub := range seq {
 		p := filepath.Join(t.Root, sub)
-		if _, err := run.Do(ctx, "umount", "-l", p); err != nil {
-			if firstErr == nil && sub == "" {
-				firstErr = err
+		// 根和 ESP 用普通 umount，确保数据落盘；其余 bind 视图可以懒卸载
+		if sub == "" || sub == "boot/efi" {
+			if _, err := run.Quiet(ctx, "umount", p); err != nil {
+				if _, err2 := run.Quiet(ctx, "umount", "-l", p); err2 != nil {
+					if firstErr == nil && sub == "" {
+						firstErr = err2
+					}
+				}
 			}
+			continue
 		}
+		run.Quiet(ctx, "umount", "-l", p)
 	}
 	if _, err := run.Do(ctx, "swapoff", "-a"); err != nil {
 		log.Warn("swapoff 失败：%v", err)

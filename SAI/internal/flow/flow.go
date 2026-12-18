@@ -13,6 +13,7 @@ import (
 	"sai/internal/disk"
 	"sai/internal/log"
 	"sai/internal/pkg"
+	"sai/internal/run"
 	"sai/internal/state"
 	"sai/internal/sysconf"
 )
@@ -95,6 +96,10 @@ func Auto(ctx context.Context, c *Config, r *Result, onStep func(name string)) e
 		if err := s.Run(ctx, c, r); err != nil {
 			return fmt.Errorf("%s: %w", s.Desc, err)
 		}
+	}
+	// 安装完成后必须真正卸载并 sync，否则用户直接复位/重启会丢刚写的 grub.cfg
+	if err := Cleanup(ctx, c.Target); err != nil {
+		log.Warn("安装完成后的卸载清理失败：%v", err)
 	}
 	st.SetProgress(100, "完成")
 	return nil
@@ -233,6 +238,9 @@ func Cleanup(ctx context.Context, target string) error {
 	if err := disk.Unmount(ctx, disk.Target{Root: target}); err != nil {
 		log.Warn("卸载失败：%v", err)
 		return err
+	}
+	if _, err := run.Do(ctx, "sync"); err != nil {
+		log.Warn("sync 失败：%v", err)
 	}
 	return nil
 }
