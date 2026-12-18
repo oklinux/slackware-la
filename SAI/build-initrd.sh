@@ -99,12 +99,16 @@ mkdir -p /dev/pts /dev/shm /run /var/run /tmp /var/log /cdrom
 mount -t devpts devpts /dev/pts 2>/dev/null
 mount -t tmpfs tmpfs /run 2>/dev/null
 
-# 载入 initrd 内置的 DRM 显示模块，让 tty0 在没有固件帧缓冲时也能显示控制台
-KV=$(uname -r)
-for m in virtio_dma_buf virtio-gpu virtio_input; do
-  for d in /lib/modules/$KV/kernel/drivers/virtio /lib/modules/$KV/kernel/drivers/gpu/drm/virtio; do
-    [ -f "$d/$m.ko" ] && insmod "$d/$m.ko" 2>/dev/null
-  done
+# 全量模块都在 /lib/modules：先起 udevd 做冷插拔让内核按 modalias 自动加载，
+# 再兜底 modprobe 安装器一定会用到的驱动（存储/显示/输入）
+if [ -x /sbin/udevd ]; then
+    /sbin/udevd --daemon 2>/dev/null
+    /sbin/udevadm trigger --action=add 2>/dev/null
+    /sbin/udevadm settle --timeout=20 2>/dev/null
+fi
+for m in virtio_dma_buf virtio-gpu virtio_input virtio_blk virtio_pci virtio_net \
+         virtio_scsi sr_mod sd_mod usb_storage uas nvme; do
+    modprobe "$m" 2>/dev/null || true
 done
 
 # 找只读安装源并挂到 /cdrom（ISO9660）
@@ -159,7 +163,8 @@ rm -f "$ROOTFS/usr/bin/pzstd" "$ROOTFS/bin/pzstd" \
 rm -rf "$ROOTFS/usr/doc" "$ROOTFS/usr/man" "$ROOTFS/usr/info" \
        "$ROOTFS/usr/share/locale" "$ROOTFS/usr/share/i18n" "$ROOTFS/usr/share/doc" 2>/dev/null || true
 
-# 把内核里的 DRM 显示模块塞进 initrd（QEMU virtio-gpu 或没有固件帧缓冲的机器上 tty0 才有控制台）
+# 带全量内核模块进 initrd：安装器要能在任意存储/显卡/输入设备上跑起来，
+# 只挑 virtio 三个模块只够 QEMU 用，实机就会缺驱动
 [ -n "$KERNEL_PKG" ] || KERNEL_PKG=$(find "$PKGS_DIR" -maxdepth 3 -name "kernel-generic-*.txz" 2>/dev/null | sort | tail -1)
 if [ -n "$KERNEL_PKG" ] && [ -f "$KERNEL_PKG" ]; then
   KVER=$(tar -tJf "$KERNEL_PKG" | sed -n 's|^\./lib/modules/\([^/]*\)/$|\1|p' | head -1)
@@ -167,16 +172,13 @@ if [ -n "$KERNEL_PKG" ] && [ -f "$KERNEL_PKG" ]; then
     MODDIR="$ROOTFS/lib/modules/$KVER"
     mkdir -p "$MODDIR"
     KM=$(mktemp -d /tmp/sai-kmod.XXXXXX)
-    tar -xJf "$KERNEL_PKG" -C "$KM" --wildcards \
-        './lib/modules/*/kernel/drivers/gpu/drm/virtio/*' \
-        './lib/modules/*/kernel/drivers/virtio/virtio_dma_buf.ko*' \
-        './lib/modules/*/kernel/drivers/virtio/virtio_input.ko*' 2>/dev/null || true
+    tar -xJf "$KERNEL_PKG" -C "$KM" './lib/modules' 2>/dev/null || true
     if [ -d "$KM/lib/modules/$KVER" ]; then
       cp -a "$KM/lib/modules/$KVER/." "$MODDIR/"
-      find "$MODDIR" -name '*.ko.zst' | while read -r f; do
-        zstd -d -q -f "$f" -o "${f%.zst}" && rm -f "$f" || true
-      done
-      echo "initrd: 注入显示模块 $KVER: $(cd "$MODDIR" && find . -name '*.ko' | tr '\n' ' ')"
+      depmod -a -b "$ROOTFS" "$KVER" 2>/dev/null || true
+      echo "initrd: 全量模块 $KVER：$(find "$MODDIR" -name '*.ko*' | wc -l) 个，$(du -sh "$MODDIR" | cut -f1)"
+    else
+      echo "initrd: 警告——内核包里没找到模块树，initrd 将不含任何模块" >&2
     fi
     rm -rf "$KM"
   fi
