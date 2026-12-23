@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/sha256"
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -20,7 +21,9 @@ var kernelAssets embed.FS
 
 // ---------- --kernel：linux-loongson + 旧世界补丁 → Slackware 标准包 ----------
 //
-// 源码默认从陈华才 linux-loongson 的 loongarch-next 分支拉 gitiles archive，
+// 源码默认从陈华才 linux-loongson 的 loongarch-next 分支拉 gitiles archive；
+// 每次先查上游最新提交，与 work/kernel/linux-next.rev 比对，有更新就重下归档并刷新源码树，
+// 离线检查失败时沿用已有源码树；--kernel-src 指定源码树时跳过更新检查。
 // 叠加 AOSC 旧世界补丁（0368/0375/0376）及内建适配补丁 0377 后编译，
 // 产出 kernel-generic-<ver>-<arch>-<build>.txz：
 //   /boot/vmlinuz-<ver> + vmlinuz / vmlinuz-generic 软链（旧世界 syscall 内建）
@@ -219,46 +222,63 @@ func (a *App) ensureKernelSource() (string, error) {
 		}
 		return src, nil
 	}
-	src := filepath.Join(c.Work, "kernel", "linux-next")
-	if kernelSourceReady(src) {
-		a.log.Info("kernel：命中已有源码树 %s", src)
-		return src, nil
-	}
 	dir := filepath.Join(c.Work, "kernel")
 	mkdirp(dir)
+	src := filepath.Join(dir, "linux-next")
 	archive := filepath.Join(dir, "linux-next.tar.gz")
-	part := archive + ".part"
-	if kernelArchiveOK(part) {
-		if err := os.Rename(part, archive); err != nil {
-			return "", err
-		}
+	revFile := filepath.Join(dir, "linux-next.rev")
+	url := c.KernelURL
+	if url == "" {
+		url = kernelDefaultURL
 	}
-	if !kernelArchiveOK(archive) {
-		url := c.KernelURL
-		if url == "" {
-			url = kernelDefaultURL
+	oldRev := ""
+	if b, err := os.ReadFile(revFile); err == nil {
+		oldRev = strings.TrimSpace(string(b))
+	}
+
+	latest, checkErr := a.kernelUpstreamCommit(url)
+	if checkErr != nil {
+		a.log.Warn("kernel：检查上游更新失败（%v），沿用已有缓存", checkErr)
+		if kernelSourceReady(src) {
+			a.log.Info("kernel：沿用已有源码树 %s", src)
+			return src, nil
 		}
+	} else if kernelSourceReady(src) && oldRev == latest {
+		a.log.Info("kernel：命中已有源码树 %s（上游 %s）", src, shortRev(latest))
+		return src, nil
+	} else if oldRev == "" {
+		a.log.Pkg("kernel：上游最新 %s，刷新源码树", shortRev(latest))
+	} else if oldRev != latest {
+		a.log.Pkg("kernel：上游更新 %s -> %s，刷新源码树", shortRev(oldRev), shortRev(latest))
+	}
+
+	part := archive + ".part"
+	needDownload := true
+	if latest != "" && oldRev == latest && kernelArchiveOK(archive) {
+		a.log.Info("kernel：命中源码缓存 %s（上游 %s）", archive, shortRev(latest))
+		needDownload = false
+	}
+	if needDownload {
+		_ = os.Remove(part)
 		a.log.Pkg("kernel：下载 %s", url)
 		cmd := exec.Command("curl", "-fL", "--retry", "5", "--retry-delay", "3",
 			"--connect-timeout", "20", "--speed-limit", "1024", "--speed-time", "120",
-			"-C", "-", "-o", part, url)
+			"-o", part, url)
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-		env := os.Environ()
-		if c.Proxy != "" {
-			env = append(env, "http_proxy="+c.Proxy, "https_proxy="+c.Proxy)
-		}
-		cmd.Env = env
+		cmd.Env = a.kernelCurlEnv()
 		if err := cmd.Run(); err != nil {
+			_ = os.Remove(part)
 			return "", fmt.Errorf("下载内核源码失败：%w", err)
 		}
 		if !kernelArchiveOK(part) {
+			_ = os.Remove(part)
 			return "", fmt.Errorf("下载完成但归档校验失败：%s", part)
 		}
 		if err := os.Rename(part, archive); err != nil {
 			return "", err
 		}
-	} else {
-		a.log.Info("kernel：命中源码缓存 %s", archive)
+	} else if !kernelArchiveOK(archive) {
+		return "", fmt.Errorf("源码缓存损坏：%s", archive)
 	}
 
 	tmp := filepath.Join(dir, ".linux-next.extract")
@@ -279,7 +299,75 @@ func (a *App) ensureKernelSource() (string, error) {
 	if err := os.Rename(tmp, src); err != nil {
 		return "", err
 	}
+	if latest != "" {
+		if err := os.WriteFile(revFile, []byte(latest+"\n"), 0o644); err != nil {
+			return "", err
+		}
+	}
 	return src, nil
+}
+
+func shortRev(rev string) string {
+	if len(rev) > 10 {
+		return rev[:10]
+	}
+	return rev
+}
+
+func (a *App) kernelCurlEnv() []string {
+	env := os.Environ()
+	if a.cfg.Proxy != "" {
+		env = append(env, "http_proxy="+a.cfg.Proxy, "https_proxy="+a.cfg.Proxy)
+	}
+	return env
+}
+
+func deriveKernelLogURL(archiveURL string) string {
+	const marker = "/+archive/"
+	i := strings.Index(archiveURL, marker)
+	if i < 0 {
+		return ""
+	}
+	base := archiveURL[:i]
+	ref := archiveURL[i+len(marker):]
+	for _, suffix := range []string{".tar.gz", ".tar.xz", ".tar"} {
+		ref = strings.TrimSuffix(ref, suffix)
+	}
+	ref = strings.TrimSuffix(ref, "/")
+	if ref == "" {
+		return ""
+	}
+	return base + "/+log/" + ref + "?format=JSON&n=1"
+}
+
+func (a *App) kernelUpstreamCommit(archiveURL string) (string, error) {
+	api := deriveKernelLogURL(archiveURL)
+	if api == "" {
+		return "", fmt.Errorf("无法从地址推导上游提交接口：%s", archiveURL)
+	}
+	cmd := exec.Command("curl", "-fsSL", "--retry", "3", "--retry-delay", "2",
+		"--connect-timeout", "10", "--max-time", "25", api)
+	cmd.Env = a.kernelCurlEnv()
+	out, err := cmd.Output()
+	if err != nil {
+		return "", err
+	}
+	body := string(out)
+	if i := strings.Index(body, "{"); i >= 0 {
+		body = body[i:]
+	}
+	var info struct {
+		Log []struct {
+			Commit string `json:"commit"`
+		} `json:"log"`
+	}
+	if err := json.Unmarshal([]byte(body), &info); err != nil {
+		return "", err
+	}
+	if len(info.Log) == 0 || info.Log[0].Commit == "" {
+		return "", fmt.Errorf("上游提交接口没有返回 commit")
+	}
+	return info.Log[0].Commit, nil
 }
 
 func kernelSourceReady(dir string) bool {

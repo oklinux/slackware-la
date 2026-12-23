@@ -79,6 +79,8 @@ make -j32
 
 `defconfig` 默认不开旧世界 syscall，必须显式 `--enable`；SAB 的 `--kernel` 已固定设为 `=y` 并校验，旧世界 syscall 支持会编进 `vmlinuz`。
 
+SAB 的 `--kernel` 默认不再无条件复用本地缓存：每次先查 `loongarch-next` 最新提交，与 `work/kernel/linux-next.rev` 比对；有新提交就重新下载归档、解压源码树并重打补丁。上游检查失败时退回沿用已有源码树或归档；`--kernel-src DIR` 仍强制使用指定源码树。
+
 ## 实测
 
 在 7.4.0 上：`0368`、`0375`、`0376` 三个干净打上，无 fuzz；`0371`\~`0374`（PCI root 偏移、DSDT 依赖、DMA 地址偏移、HT_RX_INT_TRANS）冲突，属于特定板子的修复，7.4 里代码已变或已被上游收下，不打。
