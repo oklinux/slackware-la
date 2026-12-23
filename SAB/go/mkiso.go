@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 )
 
 // ---------- --mkiso：SAI 源码 + 包仓库 → 可引导安装 ISO ----------
@@ -23,13 +24,13 @@ import (
 // 用法：
 //   ./sab --mkiso
 //   ./sab --mkiso --iso-sai-src /path/to/SAI --iso-repo out/repo
-//   ./sab --mkiso --iso-kernel out/packages/kernel-generic-*.txz --iso-out out/sai-installer.iso
+//   ./sab --mkiso --iso-kernel out/packages/kernel-generic-*.txz --iso-out out/sai-installer-<YYYYMMDD>.iso
 
 func (a *App) runMkISO() int {
 	c := a.cfg
 	root, _ := filepath.Abs(c.Root)
 	repo := absOr(c.ISORepo, filepath.Join(root, "out", "repo"))
-	outISO := absOr(c.ISOOut, filepath.Join(root, "out", "sai-installer.iso"))
+	outISO := absOr(c.ISOOut, filepath.Join(root, "out", "sai-installer-"+time.Now().Format("20060102")+".iso"))
 	work := absOr(c.ISOWork, filepath.Join(root, "work", "mkiso"))
 	saiSrc := c.ISOSaiSrc
 	if saiSrc == "" {
