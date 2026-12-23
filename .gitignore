@@ -33,3 +33,6 @@
 SAI/sai
 SAB/sab
 SAB/sab-loong64
+
+# SAB embedded kernel patches (generated from patches/linux by go generate)
+SAB/go/kerneldata/oldworld/

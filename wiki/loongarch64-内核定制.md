@@ -69,7 +69,7 @@ SAB 的 `0377` 在其上做内建适配：去掉 Kconfig 的 `depends on m`，�
 cd /srv/kernel/linux-next
 P=../abbs/runtime-kernel/linux-kernel/autobuild/patches
 for n in 0368 0375 0376; do patch -p1 < $P/$n-*.patch; done
-# SAB 另从自带 kerneldata/oldworld 应用 0377 内建适配补丁
+# SAB 另应用顶层 patches/linux/ 下的 0377 内建适配补丁
 patch -p1 < 0377-SAB-arch-loongarch-ow_syscall-allow-building-into-vm.patch
 make defconfig
 ./scripts/config --enable LOONGARCH_OW_SYSCALL

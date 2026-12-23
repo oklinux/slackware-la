@@ -6,7 +6,7 @@ Slackware loongarch64 的构建与安装工具集，各块内容彼此独立、�
 |-|-|-|
 | `SAB/` | Slackware Auto Builder：跟随上游构建安装器 initrd 与 ISO，以及在容器里全量编译 slackwareloong64 包 | Shell + Go |
 | `SAI/` | Slackware 自动安装器：单二进制，终端与网页双前端 | Go |
-| `patches/` | 全仓补丁：`slackbuild/` 包构建补丁、`initrd/` 安装器 initrd 补丁 | Patch |
+| `patches/` | 全仓补丁：`slackbuild/` 包构建补丁、`initrd/` 安装器 initrd 补丁、`linux/` 内核补丁 | Patch |
 | `wiki/` | 设计与运维文档，从飞书知识库同步 | Markdown |
 
 ## SAB
@@ -20,6 +20,7 @@ Slackware loongarch64 的构建与安装工具集，各块内容彼此独立、�
 
 ```sh
 cd SAB/go
+go generate ./...                                       # 把顶层 patches/linux/ 拷进嵌入目录
 go build -o sab .                                        # 本机
 CGO_ENABLED=0 GOOS=linux GOARCH=loong64 go build -o sab-loong64 .   # 龙芯
 ```

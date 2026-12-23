@@ -14,6 +14,7 @@ import (
 	"strings"
 )
 
+//go:generate sh -c "rm -rf kerneldata/oldworld && mkdir -p kerneldata/oldworld && cp ../../patches/linux/*.patch kerneldata/oldworld/"
 //go:embed kerneldata/oldworld/*.patch kerneldata/config-loongarch64
 var kernelAssets embed.FS
 
