@@ -1,0 +1,189 @@
+From: SAB Kernel Maintainer <sab@localhost>
+Subject: [PATCH] arch/loongarch/ow_syscall: allow building into vmlinuz
+
+The AOSC old-world syscall support used unique sys_* names, which conflict
+with the in-tree signal/select/epoll implementations when built as =y.
+Rename the wrappers to sys_la_ow_* and drop the module-only dependency so
+old-world syscall support can be compiled into vmlinuz.
+
+--- a/arch/loongarch/ow_syscall/Kconfig
++++ b/arch/loongarch/ow_syscall/Kconfig
+@@ -4,14 +4,13 @@
+ #
+ 
+ config LOONGARCH_OW_SYSCALL
+-	tristate "Old-world system call compatibility module"
+-	depends on m
++	tristate "Old-world system call compatibility"
+ 	select KALLSYMS
+ 	select KPROBES
+ 	help
+-	  Say M to compile support for old-world system calls
+- 	  as a module. This is needed to run liblol and programs
+-	  compiled for old world.
++	  Say Y to build old-world system call support into the kernel,
++	  or M to build it as a module. This is needed to run liblol and
++	  programs compiled for old world.
+ 
+ 	  If unsure, say N.
+ 
+--- a/arch/loongarch/ow_syscall/signal.c
++++ b/arch/loongarch/ow_syscall/signal.c
+@@ -22,7 +22,7 @@
+ 	return 0;
+ }
+ 
+-__SYSCALL_DEFINEx(4, _rt_sigprocmask, int, how, sigset_t __user *, nset,
++__SYSCALL_DEFINEx(4, _la_ow_rt_sigprocmask, int, how, sigset_t __user *, nset,
+ 		  sigset_t __user *, oset, size_t, sigsetsize)
+ {
+ 	if (sigsetsize == sizeof(sigset_t)) {
+@@ -45,7 +45,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(2, _rt_sigpending, sigset_t __user *, uset, size_t,
++__SYSCALL_DEFINEx(2, _la_ow_rt_sigpending, sigset_t __user *, uset, size_t,
+ 		  sigsetsize)
+ {
+ 	if (sigsetsize == sizeof(sigset_t)) {
+@@ -65,7 +65,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(4, _rt_sigtimedwait, const sigset_t __user *, uthese,
++__SYSCALL_DEFINEx(4, _la_ow_rt_sigtimedwait, const sigset_t __user *, uthese,
+ 		  siginfo_t __user *, uinfo,
+ 		  const struct __kernel_timespec __user *, uts, size_t,
+ 		  sigsetsize)
+@@ -84,7 +84,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(4, _rt_sigaction, int, sig, const struct sigaction __user *,
++__SYSCALL_DEFINEx(4, _la_ow_rt_sigaction, int, sig, const struct sigaction __user *,
+ 		  act, struct sigaction __user *, oact, size_t, sigsetsize)
+ {
+ 	if (sigsetsize == sizeof(sigset_t)) {
+@@ -106,7 +106,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(2, _rt_sigsuspend, sigset_t __user *, unewset, size_t,
++__SYSCALL_DEFINEx(2, _la_ow_rt_sigsuspend, sigset_t __user *, unewset, size_t,
+ 		  sigsetsize)
+ {
+ 	if (sigsetsize == sizeof(sigset_t)) {
+@@ -122,7 +122,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(6, _pselect6, int, n, fd_set __user *, inp, fd_set __user *,
++__SYSCALL_DEFINEx(6, _la_ow_pselect6, int, n, fd_set __user *, inp, fd_set __user *,
+ 		  outp, fd_set __user *, exp, struct __kernel_timespec __user *,
+ 		  tsp, void __user *, sig)
+ {
+@@ -157,7 +157,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(5, _ppoll, struct pollfd __user *, ufds, unsigned int, nfds,
++__SYSCALL_DEFINEx(5, _la_ow_ppoll, struct pollfd __user *, ufds, unsigned int, nfds,
+ 		struct __kernel_timespec __user *, tsp, const sigset_t __user *, sigmask,
+ 		size_t, sigsetsize)
+ {
+@@ -176,7 +176,7 @@
+ 
+ #ifdef CONFIG_EPOLL
+ 
+-__SYSCALL_DEFINEx(6, _epoll_pwait, int, epfd, struct epoll_event __user *,
++__SYSCALL_DEFINEx(6, _la_ow_epoll_pwait, int, epfd, struct epoll_event __user *,
+ 		  events, int, maxevents, int, timeout, const sigset_t __user *,
+ 		  sigmask, size_t, sigsetsize)
+ {
+@@ -195,7 +195,7 @@
+ 	}
+ }
+ 
+-__SYSCALL_DEFINEx(6, _epoll_pwait2, int, epfd, struct epoll_event __user *,
++__SYSCALL_DEFINEx(6, _la_ow_epoll_pwait2, int, epfd, struct epoll_event __user *,
+ 		  events, int, maxevents,
+ 		  const struct __kernel_timespec __user *, timeout,
+ 		  const sigset_t __user *, sigmask, size_t, sigsetsize)
+@@ -219,7 +219,7 @@
+ 
+ #ifdef CONFIG_SIGNALFD
+ 
+-__SYSCALL_DEFINEx(4, _signalfd4, int, ufd, sigset_t __user *, user_mask, size_t,
++__SYSCALL_DEFINEx(4, _la_ow_signalfd4, int, ufd, sigset_t __user *, user_mask, size_t,
+ 		  sizemask, int, flags)
+ {
+ 	if (sizemask == sizeof(sigset_t)) {
+--- a/arch/loongarch/ow_syscall/systable.c
++++ b/arch/loongarch/ow_syscall/systable.c
+@@ -28,8 +28,35 @@
+ #define __ASM_VDSO_H		/* prevent loading asm/vdso.h */
+ #define _ASM_SECCOMP_H		/* prevent loading asm/seccomp.h */
+ #include <linux/syscalls.h>
++#include <linux/signal.h>
++#include <linux/poll.h>
++#include <linux/eventpoll.h>
+ 
+ #define __ARCH_WANT_SET_GET_RLIMIT
++
++/* Built-in wrappers: no collision with the in-tree sys_* symbols. */
++extern asmlinkage long sys_la_ow_rt_sigprocmask(int, sigset_t __user *, sigset_t __user *, size_t);
++extern asmlinkage long sys_la_ow_rt_sigpending(sigset_t __user *, size_t);
++extern asmlinkage long sys_la_ow_rt_sigtimedwait(const sigset_t __user *, siginfo_t __user *,
++                                                  const struct __kernel_timespec __user *, size_t);
++extern asmlinkage long sys_la_ow_rt_sigaction(int, const struct sigaction __user *,
++                                               struct sigaction __user *, size_t);
++extern asmlinkage long sys_la_ow_rt_sigsuspend(sigset_t __user *, size_t);
++extern asmlinkage long sys_la_ow_pselect6(int, fd_set __user *, fd_set __user *,
++                                           fd_set __user *, struct __kernel_timespec __user *, void __user *);
++extern asmlinkage long sys_la_ow_ppoll(struct pollfd __user *, unsigned int,
++                                        struct __kernel_timespec __user *, const sigset_t __user *, size_t);
++#ifdef CONFIG_SIGNALFD
++extern asmlinkage long sys_la_ow_signalfd4(int, sigset_t __user *, size_t, int);
++#endif
++#ifdef CONFIG_EPOLL
++extern asmlinkage long sys_la_ow_epoll_pwait(int, struct epoll_event __user *, int, int,
++                                              const sigset_t __user *, size_t);
++extern asmlinkage long sys_la_ow_epoll_pwait2(int, struct epoll_event __user *, int,
++                                               const struct __kernel_timespec __user *,
++                                               const sigset_t __user *, size_t);
++#endif
++
+ #define __ARCH_WANT_NEW_STAT
+ 
+ #undef __SYSCALL
+@@ -47,19 +74,19 @@
+ #endif
+ 	{ __NR_getrlimit, NULL },
+ 	{ __NR_setrlimit, NULL },
+-	{ __NR_rt_sigprocmask, sys_rt_sigprocmask },
+-	{ __NR_rt_sigpending, sys_rt_sigpending },
+-	{ __NR_rt_sigtimedwait, sys_rt_sigtimedwait },
+-	{ __NR_rt_sigaction, sys_rt_sigaction },
+-	{ __NR_rt_sigsuspend, sys_rt_sigsuspend },
+-	{ __NR_pselect6, sys_pselect6 },
+-	{ __NR_ppoll, sys_ppoll },
++	{ __NR_rt_sigprocmask, sys_la_ow_rt_sigprocmask },
++	{ __NR_rt_sigpending, sys_la_ow_rt_sigpending },
++	{ __NR_rt_sigtimedwait, sys_la_ow_rt_sigtimedwait },
++	{ __NR_rt_sigaction, sys_la_ow_rt_sigaction },
++	{ __NR_rt_sigsuspend, sys_la_ow_rt_sigsuspend },
++	{ __NR_pselect6, sys_la_ow_pselect6 },
++	{ __NR_ppoll, sys_la_ow_ppoll },
+ #ifdef CONFIG_SIGNALFD
+-	{ __NR_signalfd4, sys_signalfd4 },
++	{ __NR_signalfd4, sys_la_ow_signalfd4 },
+ #endif
+ #ifdef CONFIG_EPOLL
+-	{ __NR_epoll_pwait, sys_epoll_pwait },
+-	{ __NR_epoll_pwait2, sys_epoll_pwait2 },
++	{ __NR_epoll_pwait, sys_la_ow_epoll_pwait },
++	{ __NR_epoll_pwait2, sys_la_ow_epoll_pwait2 },
+ #endif
+ 	{ -1, NULL },
+ };

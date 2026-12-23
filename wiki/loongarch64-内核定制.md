@@ -47,11 +47,13 @@ SAI 的内核以陈华才的 loongarch-next 为基线，叠加安同社区（AOS
 
 机制：旧固件在 EFI 系统表、initrd 表、EFI 内存映射表里传下来的全是虚拟地址，补丁把它们无条件转回物理地址——新固件传入的物理地址转换后不变，所以两种固件共用一套逻辑。EFI Stub 侧 `GetMemoryMap()` 在旧固件上返回的项 phys_addr 是虚拟地址、virt_addr 全是 `0x1xxxx`，导致 `SetVirtualAddressMap()` 失败，补丁修正 virt_addr。判定是否旧固件靠读 DMW1 CSR，和旧世界 GRUB 移植同一判据。
 
-## 旧世界 syscall：0375 / 0376
+## 旧世界 syscall：0375 / 0376 / 0377
 
-`0375` 把旧世界系统调用支持做成树内模块，落在 `arch/loongarch/ow_syscall/`（systable.c / signal.h / Kbuild / LICENSE / README）；`0376` 补上 `ow_syscall/Kconfig`，符号 `CONFIG_LOONGARCH_OW_SYSCALL`，tristate、depends on m、默认 N。
+`0375` 把旧世界系统调用支持放进树内 `arch/loongarch/ow_syscall/`（systable.c / signal.h / Kbuild / LICENSE / README）；`0376` 补上 `ow_syscall/Kconfig`，符号 `CONFIG_LOONGARCH_OW_SYSCALL`，默认 N。
 
-这个模块是 liblol 和旧世界程序在内核侧的对接口：应用层的 ABI 1.0 调用最终要落到这里翻译。
+SAB 的 `0377` 在其上做内建适配：去掉 Kconfig 的 `depends on m`，把与内核原有实现重名的 10 个 signal/select/epoll 封装改名为 `sys_la_ow_*` 并补上原型，使 `CONFIG_LOONGARCH_OW_SYSCALL=y` 时可以直接链接进 `vmlinuz`，不再只作为 `la_ow_syscall.ko` 模块存在。
+
+旧世界 syscall 支持是 liblol 和旧世界程序在内核侧的对接口：应用层的 ABI 1.0 调用最终要落到这里翻译；内建后无需在启动阶段额外加载模块。
 
 ## GRUB 侧：0021
 
@@ -67,21 +69,23 @@ SAI 的内核以陈华才的 loongarch-next 为基线，叠加安同社区（AOS
 cd /srv/kernel/linux-next
 P=../abbs/runtime-kernel/linux-kernel/autobuild/patches
 for n in 0368 0375 0376; do patch -p1 < $P/$n-*.patch; done
+# SAB 另从自带 kerneldata/oldworld 应用 0377 内建适配补丁
+patch -p1 < 0377-SAB-arch-loongarch-ow_syscall-allow-building-into-vm.patch
 make defconfig
-./scripts/config --module LOONGARCH_OW_SYSCALL
+./scripts/config --enable LOONGARCH_OW_SYSCALL
 make olddefconfig
 make -j32
 ```
 
-`defconfig` 默认不开旧世界 syscall，必须显式 `--module`，否则 la_ow_syscall.ko 不会生成。
+`defconfig` 默认不开旧世界 syscall，必须显式 `--enable`；SAB 的 `--kernel` 已固定设为 `=y` 并校验，旧世界 syscall 支持会编进 `vmlinuz`。
 
 ## 实测
 
 在 7.4.0 上：`0368`、`0375`、`0376` 三个干净打上，无 fuzz；`0371`\~`0374`（PCI root 偏移、DSDT 依赖、DMA 地址偏移、HT_RX_INT_TRANS）冲突，属于特定板子的修复，7.4 里代码已变或已被上游收下，不打。
 
-板子级最小补丁集就是 `0368 + 0375 + 0376`，外加 GRUB 的 `0021`。
+板子级最小补丁集就是 `0368 + 0375 + 0376 + 0377`，外加 GRUB 的 `0021`。
 
-构建产物：`vmlinux` 55 MB、`arch/loongarch/boot/vmlinuz.efi` 49 MB、`arch/loongarch/ow_syscall/la_ow_syscall.ko` 56 KB。g3 上 `make -j32` 全程 0 error、0 warning，gcc 14.2 编 7.4 没有老代码那种 -Werror 炸锅的问题。
+构建产物：`vmlinux` 与 `arch/loongarch/boot/vmlinuz.efi` 均已含内建的 `sys_la_ow_*` 符号，`modules.builtin` 将旧世界 syscall 目标列为内建；不再依赖独立的 `la_ow_syscall.ko`。构建机 `make -j32` 全程 0 error、0 warning，gcc 14.2 编 7.4 没有老代码那种 -Werror 炸锅的问题。
 
 ## 与 liblol 的分工
 

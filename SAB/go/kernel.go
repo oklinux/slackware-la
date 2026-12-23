@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"crypto/sha256"
 	"embed"
 	"fmt"
 	"io/fs"
@@ -19,10 +20,11 @@ var kernelAssets embed.FS
 // ---------- --kernel：linux-loongson + 旧世界补丁 → Slackware 标准包 ----------
 //
 // 源码默认从陈华才 linux-loongson 的 loongarch-next 分支拉 gitiles archive，
-// 叠加 AOSC 旧世界补丁（0368/0375/0376）后编译，产出 kernel-generic-<ver>-<arch>-<build>.txz：
-//   /boot/vmlinuz-<ver> + vmlinuz / vmlinuz-generic 软链
+// 叠加 AOSC 旧世界补丁（0368/0375/0376）及内建适配补丁 0377 后编译，
+// 产出 kernel-generic-<ver>-<arch>-<build>.txz：
+//   /boot/vmlinuz-<ver> + vmlinuz / vmlinuz-generic 软链（旧世界 syscall 内建）
 //   /boot/System.map-<ver>、/boot/config-<ver> 及对应软链
-//   /lib/modules/<ver>/ 完整模块树（含 la_ow_syscall.ko）
+//   /lib/modules/<ver>/ 完整模块树
 //   install/slack-desc、install/doinst.sh
 // 打完自动放进 out/repo（可用 --makerepo 单独刷新）。
 //
@@ -144,7 +146,7 @@ kernel-generic: kernel-generic (Linux kernel + modules from linux-loongson)
 kernel-generic:
 kernel-generic: Linux kernel built from Chen Huacai's linux-loongson
 kernel-generic: loongarch-next branch with AOSC oldworld firmware patches
-kernel-generic: (0368/0375/0376) and the la_ow_syscall module.
+kernel-generic: (0368/0375/0376 + 0377) and built-in oldworld syscalls.
 kernel-generic:
 kernel-generic: This package includes the kernel image, config, System.map and
 kernel-generic: the complete loadable module tree.
@@ -306,6 +308,21 @@ func (a *App) applyKernelPatches(src string) error {
 		return err
 	}
 	sort.Strings(names)
+	h := sha256.New()
+	for _, name := range names {
+		data, err := kernelAssets.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(h, "%s\n", filepath.Base(name))
+		h.Write(data)
+	}
+	stamp := filepath.Join(src, ".sab-oldworld-patches")
+	want := fmt.Sprintf("%x", h.Sum(nil))
+	if b, err := os.ReadFile(stamp); err == nil && strings.TrimSpace(string(b)) == want {
+		a.log.Info("kernel：旧世界补丁集已应用，跳过")
+		return nil
+	}
 	for _, name := range names {
 		data, err := kernelAssets.ReadFile(name)
 		if err != nil {
@@ -328,6 +345,9 @@ func (a *App) applyKernelPatches(src string) error {
 		if err := cmd.Run(); err != nil {
 			return fmt.Errorf("应用补丁失败：%s：%w", filepath.Base(p), err)
 		}
+	}
+	if err := os.WriteFile(stamp, []byte(want+"\n"), 0o644); err != nil {
+		return err
 	}
 	return nil
 }
@@ -355,7 +375,7 @@ func (a *App) prepareKernelConfig(src string) error {
 	}
 	scriptsConfig := filepath.Join(src, "scripts", "config")
 	if fi, err := os.Stat(scriptsConfig); err == nil && !fi.IsDir() {
-		cmd := exec.Command(scriptsConfig, "--module", "LOONGARCH_OW_SYSCALL")
+		cmd := exec.Command(scriptsConfig, "--enable", "LOONGARCH_OW_SYSCALL")
 		cmd.Dir = src
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
@@ -369,8 +389,8 @@ func (a *App) prepareKernelConfig(src string) error {
 	if err != nil {
 		return err
 	}
-	if !strings.Contains(string(cfg), "CONFIG_LOONGARCH_OW_SYSCALL=m") {
-		return fmt.Errorf("配置未启用 CONFIG_LOONGARCH_OW_SYSCALL=m")
+	if !strings.Contains(string(cfg), "CONFIG_LOONGARCH_OW_SYSCALL=y") {
+		return fmt.Errorf("配置未启用 CONFIG_LOONGARCH_OW_SYSCALL=y")
 	}
 	return nil
 }
