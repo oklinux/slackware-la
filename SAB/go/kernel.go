@@ -200,6 +200,9 @@ kernel-generic:
 		a.log.Info("kernel：产出 %s（%d 字节）", out, fi.Size())
 	}
 	a.st.Set("kernel-generic", "OK")
+	if removed := a.pruneOldKernelPackages(base); len(removed) > 0 {
+		a.log.Info("kernel：清理旧内核包 %s（保留 6.6 系列）", strings.Join(removed, ", "))
+	}
 	c.saveArtifacts("kernel-generic", []string{base})
 
 	a.log.Info("kernel：刷新包仓库")
@@ -368,6 +371,70 @@ func (a *App) kernelUpstreamCommit(archiveURL string) (string, error) {
 		return "", fmt.Errorf("上游提交接口没有返回 commit")
 	}
 	return info.Log[0].Commit, nil
+}
+
+func kernelPkgVersion(name string) string {
+	const prefix = "kernel-generic-"
+	base := filepath.Base(name)
+	if !strings.HasPrefix(base, prefix) || !strings.HasSuffix(base, ".txz") {
+		return ""
+	}
+	rest := strings.TrimSuffix(strings.TrimPrefix(base, prefix), ".txz")
+	i := strings.LastIndex(rest, "-")
+	if i < 0 {
+		return ""
+	}
+	rest = rest[:i]
+	i = strings.LastIndex(rest, "-")
+	if i < 0 {
+		return ""
+	}
+	return rest[:i]
+}
+
+func keepLegacyKernelSeries(ver string) bool {
+	return ver == "6.6" || strings.HasPrefix(ver, "6.6.") || strings.HasPrefix(ver, "6.6_")
+}
+
+func (a *App) pruneOldKernelPackages(current string) []string {
+	c := a.cfg
+	repoOut := c.RepoOut
+	if repoOut == "" {
+		repoOut = filepath.Join(c.Root, "out", "repo")
+	}
+	sub := c.RepoSub
+	if sub == "" {
+		sub = "slackware64"
+	}
+	var removed []string
+	for _, dir := range []string{c.Out, filepath.Join(repoOut, sub, "a")} {
+		files, _ := filepath.Glob(filepath.Join(dir, "kernel-generic-*.txz"))
+		for _, f := range files {
+			base := filepath.Base(f)
+			if base == current {
+				continue
+			}
+			ver := kernelPkgVersion(base)
+			if ver == "" || keepLegacyKernelSeries(ver) {
+				continue
+			}
+			if err := os.Remove(f); err != nil && !os.IsNotExist(err) {
+				a.log.Warn("kernel：删除旧包失败 %s：%v", f, err)
+				continue
+			}
+			removed = append(removed, base)
+		}
+	}
+	sort.Strings(removed)
+	seen := map[string]bool{}
+	uniq := removed[:0]
+	for _, n := range removed {
+		if !seen[n] {
+			seen[n] = true
+			uniq = append(uniq, n)
+		}
+	}
+	return uniq
 }
 
 func kernelSourceReady(dir string) bool {
