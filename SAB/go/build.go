@@ -609,14 +609,39 @@ func findSlackBuildName(dir string) string {
 	return filepath.Base(sb)
 }
 
+// buildTmpEnv returns the temporary-directory environment for a package build.
+// TMP points at SAB's per-package work directory, while TMPDIR/TEMP stay at /tmp:
+// some build systems (notably dbus's meson.build) inspect TMPDIR/TEMP/TMP and bake
+// the value into runtime configuration such as the session bus socket directory.
+// Keeping TMPDIR=/tmp prevents ephemeral SAB work paths leaking into packages.
+func buildTmpEnv(tmp string) []string {
+	return []string{"TMP=" + tmp, "TMPDIR=/tmp", "TEMP=/tmp"}
+}
+
+// withoutTmpEnv strips inherited temporary-directory variables so explicit
+// buildTmpEnv values are not shadowed by duplicate keys in host builds.
+func withoutTmpEnv(env []string) []string {
+	out := make([]string, 0, len(env)+3)
+	for _, e := range env {
+		if strings.HasPrefix(e, "TMP=") || strings.HasPrefix(e, "TMPDIR=") || strings.HasPrefix(e, "TEMP=") {
+			continue
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
 // 单次构建（docker）
 func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
 	c := a.cfg
 	args := []string{"exec"}
 	args = append(args, a.sbx.proxyArgs()...)
 	args = append(args,
-		"-e", "PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig",
-		"-e", "TMP=/__sai/work/tmp/"+p.Name,
+		"-e", "PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig")
+	for _, kv := range buildTmpEnv("/__sai/work/tmp/" + p.Name) {
+		args = append(args, "-e", kv)
+	}
+	args = append(args,
 		"-e", "OUTPUT=/__sai/out/packages",
 		"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
 		"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs), "-e", fmt.Sprintf("NUMJOBS=-j%d", c.Jobs),
@@ -634,11 +659,11 @@ func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
 		"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 		"HOME=/root", "TERM=dumb", "LANG=C",
 		"PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig",
-		"TMP=/__sai/work/tmp/" + p.Name,
 		"OUTPUT=/__sai/out/packages",
 		"ARCH=" + c.ArchOverride, "BUILD=1", "TAG=", "PKGTYPE=txz",
 		fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs),
 	}
+	env = append(env, buildTmpEnv("/__sai/work/tmp/"+p.Name)...)
 	if c.Proxy != "" {
 		env = append(env, "http_proxy="+c.Proxy, "https_proxy="+c.Proxy,
 			"HTTP_PROXY="+c.Proxy, "HTTPS_PROXY="+c.Proxy, "no_proxy="+c.NoProxy)
@@ -669,8 +694,8 @@ func (a *App) buildOnceHost(p Pkg, w, sbName, logf string) int {
 	c := a.cfg
 	cmd := exec.Command("bash", sbName)
 	cmd.Dir = w
-	cmd.Env = append(os.Environ(),
-		"TMP="+filepath.Join(c.Work, "tmp", p.Name),
+	cmd.Env = append(withoutTmpEnv(os.Environ()), buildTmpEnv(filepath.Join(c.Work, "tmp", p.Name))...)
+	cmd.Env = append(cmd.Env,
 		"OUTPUT="+c.Out,
 		"ARCH="+c.ArchOverride, "BUILD=1", "TAG=", "PKGTYPE=txz",
 		fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs))
@@ -700,8 +725,11 @@ func (a *App) buildStaged(p Pkg, w, sbName, logf string, stages []string) int {
 		args = append(args, a.sbx.proxyArgs()...)
 		args = append(args,
 			"-e", fmt.Sprintf("NUMJOBS=-j%d", c.Jobs),
-			"-e", "PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig",
-			"-e", "TMP=/__sai/work/tmp/"+p.Name,
+			"-e", "PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig")
+		for _, kv := range buildTmpEnv("/__sai/work/tmp/" + p.Name) {
+			args = append(args, "-e", kv)
+		}
+		args = append(args,
 			"-e", "OUTPUT=/__sai/out/packages",
 			"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
 			"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs),
