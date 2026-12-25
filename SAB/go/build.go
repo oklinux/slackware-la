@@ -245,19 +245,32 @@ func (a *App) installPkgOne(one, logf string) error {
 		a.log.Warn("%s 既没容器也没 chroot 根，跳过", one)
 		return nil
 	}
+	cmd := a.pkgInstallCmd(one)
+	if cmd == nil {
+		return nil
+	}
+	return runToLog(cmd, logf)
+}
+
+// pkgInstallCmd 生成安装/升级命令。
+// 不能用 installpkg：Slackware 的 installpkg 遇到同名旧包会拒绝或跳过，
+// 于是 needInstall 判定“版本不一致要装”后仍然装不进去，旧版本一直留在根里。
+// upgradepkg --install-new 负责首次安装，--reinstall 允许同版本重装，
+// 从而让按需安装真正把旧依赖升级到 out/packages 里的新产物。
+func (a *App) pkgInstallCmd(one string) *exec.Cmd {
+	c := a.cfg
 	switch {
 	case a.sbx.cid != "":
-		cmd := exec.Command("docker", "exec", a.sbx.cid, "/sbin/installpkg", "--terse",
-			"/__sai/out/packages/"+one)
-		return runToLog(cmd, logf)
+		return exec.Command("docker", "exec", a.sbx.cid, "/sbin/upgradepkg",
+			"--install-new", "--reinstall", "--terse", "/__sai/out/packages/"+one)
 	case c.DoChroot:
-		cmd := exec.Command("chroot", c.Sysroot, "/sbin/installpkg", "--terse",
-			"/__sai/out/packages/"+one)
-		return runToLog(cmd, logf)
+		return exec.Command("chroot", c.Sysroot, "/sbin/upgradepkg",
+			"--install-new", "--reinstall", "--terse", "/__sai/out/packages/"+one)
 	case c.Sysroot != "":
-		cmd := exec.Command("installpkg", "--root", c.Sysroot, "--terse",
+		cmd := exec.Command("upgradepkg", "--install-new", "--reinstall", "--terse",
 			filepath.Join(c.Out, one))
-		return runToLog(cmd, logf)
+		cmd.Env = append(os.Environ(), "ROOT="+c.Sysroot)
+		return cmd
 	}
 	return nil
 }
