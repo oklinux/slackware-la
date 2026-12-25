@@ -249,7 +249,29 @@ func (a *App) installPkgOne(one, logf string) error {
 	if cmd == nil {
 		return nil
 	}
-	return runToLog(cmd, logf)
+	if err := runToLog(cmd, logf); err != nil {
+		return err
+	}
+	// 包里的动态库刚落地，必须刷新构建根的 ld.so.cache；
+	// 否则新装的库（如 vulkan-sdk 的 libglslang.so.16）找不到，后续配置/链接随机失败。
+	if lc := a.ldconfigCmd(); lc != nil {
+		return runToLog(lc, logf)
+	}
+	return nil
+}
+
+// ldconfigCmd 生成刷新构建根动态库缓存的命令。
+func (a *App) ldconfigCmd() *exec.Cmd {
+	c := a.cfg
+	switch {
+	case a.sbx.cid != "":
+		return exec.Command("docker", "exec", a.sbx.cid, "/sbin/ldconfig")
+	case c.DoChroot:
+		return exec.Command("chroot", c.Sysroot, "/sbin/ldconfig")
+	case c.Sysroot != "":
+		return exec.Command("/sbin/ldconfig", "-r", c.Sysroot)
+	}
+	return nil
 }
 
 // pkgInstallCmd 生成安装/升级命令。
