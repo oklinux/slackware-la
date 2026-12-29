@@ -77,28 +77,16 @@ func (a *App) runKernel() int {
 		return 1
 	}
 
-	stage := filepath.Join(c.Work, "kernel", "package-kernel-generic")
-	os.RemoveAll(stage)
-	mkdirp(stage)
-	if err := a.runMakeInKernel(src, jobs, []string{"INSTALL_MOD_PATH=" + stage, "INSTALL_MOD_STRIP=1"}, "modules_install"); err != nil {
-		a.log.Err("kernel：安装模块失败：%v", err)
-		return 1
+	arch := c.PkgArch
+	if arch == "" {
+		arch = "loong64"
 	}
-	modDir := filepath.Join(stage, "lib", "modules", release)
-	for _, sl := range []string{"build", "source"} {
-		os.Remove(filepath.Join(modDir, sl))
+	pkgVer := strings.ReplaceAll(release, "-", "_")
+	build := c.KernelBuild
+	if build == "" {
+		build = "1"
 	}
-	if _, err := os.Stat(filepath.Join(modDir, "modules.dep")); err != nil {
-		if dep, lookErr := exec.LookPath("depmod"); lookErr == nil {
-			cmd := exec.Command(dep, "-b", stage, "-a", release)
-			cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-			if err := cmd.Run(); err != nil {
-				a.log.Warn("kernel：depmod 失败：%v", err)
-			}
-		} else {
-			a.log.Warn("kernel：找不到 depmod，modules.dep 可能缺失")
-		}
-	}
+	mkdirp(c.Out)
 
 	img := ""
 	for _, cand := range []string{
@@ -115,12 +103,13 @@ func (a *App) runKernel() int {
 		a.log.Err("kernel：源码树里找不到可启动内核镜像（vmlinuz.efi / vmlinuz / Image）")
 		return 1
 	}
-	bootDir := filepath.Join(stage, "boot")
+
+	// 1/4 kernel-generic：内核镜像、System.map、config
+	stageGeneric := filepath.Join(c.Work, "kernel", "package-kernel-generic")
+	os.RemoveAll(stageGeneric)
+	mkdirp(stageGeneric)
+	bootDir := filepath.Join(stageGeneric, "boot")
 	mkdirp(bootDir)
-	arch := c.PkgArch
-	if arch == "" {
-		arch = "loong64"
-	}
 	imgName := "vmlinuz-generic-" + release
 	cfgName := "config-" + release + "." + arch
 	if err := copyFileMode(img, filepath.Join(bootDir, imgName), 0o755); err != nil {
@@ -135,34 +124,18 @@ func (a *App) runKernel() int {
 		a.log.Err("kernel：复制 config 失败：%v", err)
 		return 1
 	}
-
-	inst := filepath.Join(stage, "install")
-	mkdirp(inst)
-	desc := `# HOW TO EDIT THIS FILE:
-# The "handy ruler" below makes it easier to edit a package description. Line
-# up the first '|' above the ':' following the base package name, and the '|'
-# on the right side marks the last column you can put a character in. You must
-# make exactly 11 lines for the formatting to be correct. It's also
-# customary to leave one space after the ':'.
-
-              |-----handy-ruler------------------------------------------------------|
-kernel-generic: kernel-generic (Linux kernel + modules from linux-loongson)
-kernel-generic:
-kernel-generic: Linux kernel built from Chen Huacai's linux-loongson
-kernel-generic: loongarch-next branch with AOSC oldworld firmware patches
-kernel-generic: (0368/0375/0376 + 0377) and built-in oldworld syscalls.
-kernel-generic:
-kernel-generic: This package includes the kernel image, config, System.map and
-kernel-generic: the complete loadable module tree.
-kernel-generic:
-kernel-generic:
-kernel-generic:
-`
-	if err := os.WriteFile(filepath.Join(inst, "slack-desc"), []byte(desc), 0o644); err != nil {
-		a.log.Err("kernel：写 slack-desc 失败：%v", err)
+	if err := writeKernelSlackDesc(stageGeneric, "kernel-generic", "Linux kernel image from linux-loongson", []string{
+		"Linux kernel built from Chen Huacai's linux-loongson",
+		"loongarch-next branch with AOSC oldworld firmware patches",
+		"(0368/0375/0376 + 0377) and built-in oldworld syscalls.",
+		"",
+		"This package includes the kernel image, config and System.map.",
+		"Install kernel-modules for the loadable module tree.",
+	}); err != nil {
+		a.log.Err("kernel：写 kernel-generic slack-desc 失败：%v", err)
 		return 1
 	}
-	doinst := fmt.Sprintf(`( cd boot ; rm -rf System.map )
+	doinstGeneric := fmt.Sprintf(`( cd boot ; rm -rf System.map )
 ( cd boot ; ln -sf System.map-%s System.map )
 ( cd boot ; rm -rf config )
 ( cd boot ; ln -sf %s config )
@@ -170,40 +143,110 @@ kernel-generic:
 ( cd boot ; ln -sf %s vmlinuz )
 ( cd boot ; rm -rf vmlinuz-generic )
 ( cd boot ; ln -sf %s vmlinuz-generic )
-( cd lib/modules/%s ; rm -rf build )
-( cd lib/modules/%s ; ln -sf /usr/src/linux-%s build )
-`, release, cfgName, imgName, imgName, release, release, release)
-	if err := os.WriteFile(filepath.Join(inst, "doinst.sh"), []byte(doinst), 0o644); err != nil {
-		a.log.Err("kernel：写 doinst.sh 失败：%v", err)
+`, release, cfgName, imgName, imgName)
+	if err := os.WriteFile(filepath.Join(stageGeneric, "install", "doinst.sh"), []byte(doinstGeneric), 0o644); err != nil {
+		a.log.Err("kernel：写 kernel-generic doinst.sh 失败：%v", err)
+		return 1
+	}
+	baseGeneric := fmt.Sprintf("kernel-generic-%s-%s-%s.txz", pkgVer, arch, build)
+	outGeneric, err := a.packKernelPackage(stageGeneric, baseGeneric)
+	if err != nil {
+		a.log.Err("kernel：打包 kernel-generic 失败：%v", err)
 		return 1
 	}
 
-	pkgVer := strings.ReplaceAll(release, "-", "_")
-	build := c.KernelBuild
-	if build == "" {
-		build = "1"
-	}
-	base := fmt.Sprintf("kernel-generic-%s-%s-%s.txz", pkgVer, arch, build)
-	mkdirp(c.Out)
-	out := filepath.Join(c.Out, base)
-	part := out + ".part"
-	os.Remove(part)
-	if err := tarKernelPkg(stage, part); err != nil {
-		a.log.Err("kernel：打包失败：%v", err)
+	// 2/4 kernel-modules：完整模块树 + build/source 软链
+	stageMod := filepath.Join(c.Work, "kernel", "package-kernel-modules")
+	os.RemoveAll(stageMod)
+	mkdirp(stageMod)
+	if err := a.runMakeInKernel(src, jobs, []string{"INSTALL_MOD_PATH=" + stageMod, "INSTALL_MOD_STRIP=1"}, "modules_install"); err != nil {
+		a.log.Err("kernel：安装模块失败：%v", err)
 		return 1
 	}
-	if err := os.Rename(part, out); err != nil {
-		a.log.Err("kernel：落盘失败：%v", err)
+	modDir := filepath.Join(stageMod, "lib", "modules", release)
+	for _, sl := range []string{"build", "source"} {
+		os.Remove(filepath.Join(modDir, sl))
+	}
+	if _, err := os.Stat(filepath.Join(modDir, "modules.dep")); err != nil {
+		if dep, lookErr := exec.LookPath("depmod"); lookErr == nil {
+			cmd := exec.Command(dep, "-b", stageMod, "-a", release)
+			cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+			if err := cmd.Run(); err != nil {
+				a.log.Warn("kernel：depmod 失败：%v", err)
+			}
+		} else {
+			a.log.Warn("kernel：找不到 depmod，modules.dep 可能缺失")
+		}
+	}
+	if err := writeKernelSlackDesc(stageMod, "kernel-modules", "Linux kernel loadable modules from linux-loongson", []string{
+		"Loadable kernel modules built from Chen Huacai's linux-loongson",
+		"loongarch-next branch with AOSC oldworld firmware patches.",
+		"",
+		"Installed under /lib/modules/" + release + ".",
+	}); err != nil {
+		a.log.Err("kernel：写 kernel-modules slack-desc 失败：%v", err)
 		return 1
 	}
-	if fi, err := os.Stat(out); err == nil {
-		a.log.Info("kernel：产出 %s（%d 字节）", out, fi.Size())
+	doinstMod := fmt.Sprintf(`( cd lib/modules/%s ; rm -rf build )
+( cd lib/modules/%s ; ln -sf /usr/src/linux-%s build )
+( cd lib/modules/%s ; rm -rf source )
+( cd lib/modules/%s ; ln -sf /usr/src/linux-%s source )
+`, release, release, release, release, release, release)
+	if err := os.WriteFile(filepath.Join(stageMod, "install", "doinst.sh"), []byte(doinstMod), 0o644); err != nil {
+		a.log.Err("kernel：写 kernel-modules doinst.sh 失败：%v", err)
+		return 1
 	}
-	a.st.Set("kernel-generic", "OK")
-	if removed := a.pruneOldKernelPackages(base); len(removed) > 0 {
+	baseMod := fmt.Sprintf("kernel-modules-%s-%s-%s.txz", pkgVer, arch, build)
+	outMod, err := a.packKernelPackage(stageMod, baseMod)
+	if err != nil {
+		a.log.Err("kernel：打包 kernel-modules 失败：%v", err)
+		return 1
+	}
+
+	// 3/4 kernel-source：/usr/src/linux-<release> 构建树
+	baseSrc := fmt.Sprintf("kernel-source-%s-%s-%s.txz", pkgVer, arch, build)
+	srcOut := filepath.Join(c.Out, baseSrc)
+	if err := a.buildKernelSourcePackage(src, srcOut, release); err != nil {
+		a.log.Err("kernel：打包 kernel-source 失败：%v", err)
+		return 1
+	}
+	if fi, err := os.Stat(srcOut); err == nil {
+		a.log.Info("kernel：产出 %s（%d 字节）", srcOut, fi.Size())
+	}
+
+	// 4/4 kernel-headers：userspace UAPI 头文件
+	stageHdr := filepath.Join(c.Work, "kernel", "package-kernel-headers")
+	os.RemoveAll(stageHdr)
+	mkdirp(filepath.Join(stageHdr, "usr"))
+	if err := a.runMakeInKernel(src, 0, []string{"INSTALL_HDR_PATH=" + filepath.Join(stageHdr, "usr")}, "headers_install"); err != nil {
+		a.log.Err("kernel：安装 headers_install 失败：%v", err)
+		return 1
+	}
+	if err := writeKernelSlackDesc(stageHdr, "kernel-headers", "Linux kernel userspace headers from linux-loongson", []string{
+		"Sanitized userspace (UAPI) kernel headers for linux-loongson.",
+		"",
+		"Installed under /usr/include for building userspace programs.",
+	}); err != nil {
+		a.log.Err("kernel：写 kernel-headers slack-desc 失败：%v", err)
+		return 1
+	}
+	baseHdr := fmt.Sprintf("kernel-headers-%s-%s-%s.txz", pkgVer, arch, build)
+	outHdr, err := a.packKernelPackage(stageHdr, baseHdr)
+	if err != nil {
+		a.log.Err("kernel：打包 kernel-headers 失败：%v", err)
+		return 1
+	}
+	_ = outGeneric
+	_ = outMod
+	_ = outHdr
+
+	if removed := a.pruneOldKernelPackages(baseGeneric, baseMod, baseSrc, baseHdr); len(removed) > 0 {
 		a.log.Info("kernel：清理旧内核包 %s（保留 6.6 系列）", strings.Join(removed, ", "))
 	}
-	c.saveArtifacts("kernel-generic", []string{base})
+	c.saveArtifacts("kernel-generic", []string{baseGeneric})
+	c.saveArtifacts("kernel-modules", []string{baseMod})
+	c.saveArtifacts("kernel-source", []string{baseSrc})
+	c.saveArtifacts("kernel-headers", []string{baseHdr})
 
 	a.log.Info("kernel：刷新包仓库")
 	if rc := a.runMakeRepo(); rc != 0 {
@@ -374,9 +417,15 @@ func (a *App) kernelUpstreamCommit(archiveURL string) (string, error) {
 }
 
 func kernelPkgVersion(name string) string {
-	const prefix = "kernel-generic-"
 	base := filepath.Base(name)
-	if !strings.HasPrefix(base, prefix) || !strings.HasSuffix(base, ".txz") {
+	prefix := ""
+	for _, p := range []string{"kernel-generic-", "kernel-modules-", "kernel-source-", "kernel-headers-"} {
+		if strings.HasPrefix(base, p) && strings.HasSuffix(base, ".txz") {
+			prefix = p
+			break
+		}
+	}
+	if prefix == "" {
 		return ""
 	}
 	rest := strings.TrimSuffix(strings.TrimPrefix(base, prefix), ".txz")
@@ -396,7 +445,7 @@ func keepLegacyKernelSeries(ver string) bool {
 	return ver == "6.6" || strings.HasPrefix(ver, "6.6.") || strings.HasPrefix(ver, "6.6_")
 }
 
-func (a *App) pruneOldKernelPackages(current string) []string {
+func (a *App) pruneOldKernelPackages(current ...string) []string {
 	c := a.cfg
 	repoOut := c.RepoOut
 	if repoOut == "" {
@@ -406,23 +455,29 @@ func (a *App) pruneOldKernelPackages(current string) []string {
 	if sub == "" {
 		sub = "slackware64"
 	}
+	keep := map[string]bool{}
+	for _, n := range current {
+		keep[n] = true
+	}
 	var removed []string
-	for _, dir := range []string{c.Out, filepath.Join(repoOut, sub, "a")} {
-		files, _ := filepath.Glob(filepath.Join(dir, "kernel-generic-*.txz"))
-		for _, f := range files {
-			base := filepath.Base(f)
-			if base == current {
-				continue
+	for _, dir := range []string{c.Out, filepath.Join(repoOut, sub, "a"), filepath.Join(repoOut, sub, "d"), filepath.Join(repoOut, sub, "k")} {
+		for _, prefix := range []string{"kernel-generic-", "kernel-modules-", "kernel-source-", "kernel-headers-"} {
+			files, _ := filepath.Glob(filepath.Join(dir, prefix+"*.txz"))
+			for _, f := range files {
+				base := filepath.Base(f)
+				if keep[base] {
+					continue
+				}
+				ver := kernelPkgVersion(base)
+				if ver == "" || keepLegacyKernelSeries(ver) {
+					continue
+				}
+				if err := os.Remove(f); err != nil && !os.IsNotExist(err) {
+					a.log.Warn("kernel：删除旧包失败 %s：%v", f, err)
+					continue
+				}
+				removed = append(removed, base)
 			}
-			ver := kernelPkgVersion(base)
-			if ver == "" || keepLegacyKernelSeries(ver) {
-				continue
-			}
-			if err := os.Remove(f); err != nil && !os.IsNotExist(err) {
-				a.log.Warn("kernel：删除旧包失败 %s：%v", f, err)
-				continue
-			}
-			removed = append(removed, base)
 		}
 	}
 	sort.Strings(removed)
@@ -590,6 +645,8 @@ func (a *App) runMakeInKernel(src string, jobs int, extraEnv []string, target st
 	if jobs > 0 {
 		args = append(args, fmt.Sprintf("-j%d", jobs))
 	}
+	// 以 make 命令行变量传入，避免被 Makefile 内的普通赋值覆盖（如 INSTALL_HDR_PATH）。
+	args = append(args, extraEnv...)
 	if target != "" {
 		args = append(args, target)
 	}
@@ -597,6 +654,117 @@ func (a *App) runMakeInKernel(src string, jobs int, extraEnv []string, target st
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	cmd.Env = append(os.Environ(), extraEnv...)
 	return cmd.Run()
+}
+
+func writeKernelSlackDesc(stage, name, summary string, lines []string) error {
+	header := `# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+              |-----handy-ruler------------------------------------------------------|
+`
+	var b strings.Builder
+	b.WriteString(header)
+	count := 0
+	add := func(line string) {
+		if count >= 11 {
+			return
+		}
+		b.WriteString(line)
+		b.WriteByte('\n')
+		count++
+	}
+	add(fmt.Sprintf("%s: %s (%s)", name, name, summary))
+	add(name + ":")
+	for _, l := range lines {
+		if l == "" {
+			add(name + ":")
+		} else {
+			add(name + ": " + l)
+		}
+	}
+	for count < 11 {
+		add(name + ":")
+	}
+	inst := filepath.Join(stage, "install")
+	mkdirp(inst)
+	return os.WriteFile(filepath.Join(inst, "slack-desc"), []byte(b.String()), 0o644)
+}
+
+func (a *App) packKernelPackage(stage, base string) (string, error) {
+	out := filepath.Join(a.cfg.Out, base)
+	part := out + ".part"
+	_ = os.Remove(part)
+	if err := tarKernelPkg(stage, part); err != nil {
+		_ = os.Remove(part)
+		return "", err
+	}
+	if err := os.Rename(part, out); err != nil {
+		_ = os.Remove(part)
+		return "", err
+	}
+	if fi, err := os.Stat(out); err == nil {
+		a.log.Info("kernel：产出 %s（%d 字节）", out, fi.Size())
+	}
+	return out, nil
+}
+
+func (a *App) buildKernelSourcePackage(src, out, release string) error {
+	stage := filepath.Join(a.cfg.Work, "kernel", "package-kernel-source")
+	os.RemoveAll(stage)
+	mkdirp(filepath.Join(stage, "usr", "src"))
+	if err := os.Symlink(src, filepath.Join(stage, "usr", "src", "linux-"+release)); err != nil {
+		return err
+	}
+	inst := filepath.Join(stage, "install")
+	mkdirp(inst)
+	desc := `# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+        |-----handy-ruler------------------------------------------------------|
+kernel-source: kernel-source (Linux kernel source from linux-loongson)
+kernel-source:
+kernel-source: Kernel source tree, config, Module.symvers and build scripts
+kernel-source: prepared from Chen Huacai's linux-loongson loongarch-next branch.
+kernel-source: Installed at /usr/src/linux-` + release + ` for building
+kernel-source: out-of-tree kernel modules against kernel-generic.
+kernel-source:
+kernel-source:
+kernel-source:
+kernel-source:
+kernel-source:
+`
+	if err := os.WriteFile(filepath.Join(inst, "slack-desc"), []byte(desc), 0o644); err != nil {
+		return err
+	}
+	part := out + ".part"
+	_ = os.Remove(part)
+	args := []string{
+		"--format=gnu", "--owner=0", "--group=0", "--numeric-owner",
+		"-C", stage, "-h",
+		"--exclude=*.o", "--exclude=*.a", "--exclude=*.ko", "--exclude=*.ko.*",
+		"--exclude=*.cmd", "--exclude=.tmp_*", "--exclude=vmlinux", "--exclude=vmlinux.*",
+		"--exclude=.vmlinux.*", "--exclude=.sab-oldworld-patches",
+		"-I", "xz -T0 -3", "-cf", part, ".",
+	}
+	cmd := exec.Command("tar", args...)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		_ = os.Remove(part)
+		return err
+	}
+	if err := os.Rename(part, out); err != nil {
+		_ = os.Remove(part)
+		return err
+	}
+	return nil
 }
 
 func tarKernelPkg(stage, out string) error {

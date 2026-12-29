@@ -199,7 +199,7 @@ func (a *App) runMakeRepo() int {
 // $TMP/package-$PKGNAM 这种写法会被 sbOutNames 抓成 "package"，这里滤掉。
 func (a *App) pkgOwnerIndex() map[string]string {
 	// Slackware 标准归组：kernel-generic 在 a/，kernel-source 在 k/。
-	idx := map[string]string{"kernel-generic": "a", "kernel-firmware": "a", "kernel-source": "k"}
+	idx := map[string]string{"kernel-generic": "a", "kernel-modules": "a", "kernel-firmware": "a", "kernel-headers": "d", "kernel-source": "k"}
 	for _, g := range a.cfg.PkgGroups {
 		ents, err := os.ReadDir(filepath.Join(a.cfg.Src, g))
 		if err != nil {
