@@ -1,0 +1,772 @@
+# 官方源对照表：包名 <TAB> 主页 <TAB> 下载 <TAB> 官方 git
+# 由 sb2go -fetch-sources 从 Slackware 官方 source 树的 .info 抓取，git 由主页推导
+AMF-headers	https://github.com/GPUOpen-LibrariesAndSDKs/AMF	https://github.com/GPUOpen-LibrariesAndSDKs/AMF	https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git
+Cython	https://pypi.python.org	https://pypi.python.org/pypi/Cython	
+Greybird	https://github.com/shimmerproject/Greybird	https://github.com/shimmerproject/Greybird	https://github.com/shimmerproject/Greybird.git
+Imath	https://github.com/AcademySoftwareFoundation/Imath	https://github.com/AcademySoftwareFoundation/Imath	https://github.com/AcademySoftwareFoundation/Imath.git
+LibRaw	https://www.libraw.org	https://www.libraw.org/download	
+Mako	http://www.python.org	http://www.python.org/pypi/Mako	
+ModemManager	https://gitlab.freedesktop.org/mobile-broadband/ModemManager	https://gitlab.freedesktop.org/mobile-broadband/ModemManager	https://gitlab.freedesktop.org/mobile-broadband/ModemManager.git
+NetworkManager	https://gitlab.freedesktop.org/NetworkManager/NetworkManager	https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/archive/1.58.1/NetworkManager-1.58.1.tar.gz	https://gitlab.freedesktop.org/NetworkManager/NetworkManager.git
+NetworkManager-openvpn	https://github.com/NetworkManager/NetworkManager-openvpn	https://github.com/NetworkManager/NetworkManager-openvpn	https://github.com/NetworkManager/NetworkManager-openvpn.git
+OpenCC	https://github.com/BYVoid/OpenCC	https://github.com/BYVoid/OpenCC	https://github.com/BYVoid/OpenCC.git
+PyQt-builder	https://pypi.org	https://pypi.org/project/PyQt-builder	
+PyQt5	https://pypi.org	https://pypi.org/project/PyQt5	
+PyQt5_sip	https://pypi.org	https://pypi.org/project/pyqt5-sip	
+PyQt6	https://pypi.org	https://pypi.org/project/PyQt6	
+PyQt6_sip	https://pypi.org	https://pypi.org/project/pyqt6-sip	
+SDL2	https://github.com/libsdl-org/SDL	https://github.com/libsdl-org/SDL	https://github.com/libsdl-org/SDL.git
+SDL2_gfx	https://www.ferzkopp.net	https://www.ferzkopp.net/wordpress/2016/01/02/sdl_gfx-sdl2_gfx	
+SDL2_image	https://github.com/libsdl-org/SDL_image	https://github.com/libsdl-org/SDL_image	https://github.com/libsdl-org/SDL_image.git
+SDL2_mixer	https://github.com/libsdl-org/SDL_mixer	https://github.com/libsdl-org/SDL_mixer	https://github.com/libsdl-org/SDL_mixer.git
+SDL2_net	https://github.com/libsdl-org/SDL_net	https://github.com/libsdl-org/SDL_net	https://github.com/libsdl-org/SDL_net.git
+SDL2_ttf	https://github.com/libsdl-org/SDL_ttf	https://github.com/libsdl-org/SDL_ttf	https://github.com/libsdl-org/SDL_ttf.git
+SDL3	https://github.com/libsdl-org/SDL	https://github.com/libsdl-org/SDL	https://github.com/libsdl-org/SDL.git
+a52dec	https://git.adelielinux.org	https://git.adelielinux.org/community/a52dec	
+aaa_terminfo	https://invisible-mirror.net	https://invisible-mirror.net/archives/ncurses/current	
+abseil-cpp	https://github.com/abseil/abseil-cpp	https://github.com/abseil/abseil-cpp	https://github.com/abseil/abseil-cpp.git
+accountsservice	https://gitlab.freedesktop.org/accountsservice/accountsservice	https://gitlab.freedesktop.org/accountsservice/accountsservice	https://gitlab.freedesktop.org/accountsservice/accountsservice.git
+acl	https://git.savannah.nongnu.org/git/acl	https://download.savannah.nongnu.org/releases/acl	https://git.savannah.nongnu.org/git/acl.git
+acpi	https://git.code.sf.net/p/acpiclient/code	https://sourceforge.net/projects/acpiclient/files/acpiclient	https://git.code.sf.net/p/acpiclient/code
+adwaita-fonts-ttf	https://gitlab.gnome.org/GNOME/adwaita-fonts	https://download.gnome.org/sources/adwaita-fonts	https://gitlab.gnome.org/GNOME/adwaita-fonts.git
+adwaita-icon-theme-legacy	https://gitlab.gnome.org/jimmac/adwaita-icon-theme-legacy	https://gitlab.gnome.org/jimmac/adwaita-icon-theme-legacy	https://gitlab.gnome.org/jimmac/adwaita-icon-theme-legacy.git
+aha	https://github.com/theZiz/aha	https://github.com/theZiz/aha	https://github.com/theZiz/aha.git
+alpine	https://repo.or.cz/alpine	https://repo.or.cz/alpine.git	https://repo.or.cz/alpine.git
+alsa-lib	ftp://ftp.alsa-project.org	ftp://ftp.alsa-project.org/pub	
+alsa-utils	ftp://ftp.alsa-project.org	ftp://ftp.alsa-project.org/pub	
+anthy-unicode	https://github.com/fujiwarat/anthy-unicode	https://github.com/fujiwarat/anthy-unicode/releases	https://github.com/fujiwarat/anthy-unicode.git
+appstream	https://github.com/ximion/appstream	https://github.com/ximion/appstream	https://github.com/ximion/appstream.git
+apr	https://www.apache.org	https://www.apache.org/dist/apr/apr-1.7.6.tar.bz2	
+apr-util	https://www.apache.org	https://www.apache.org/dist/apr/apr-util-1.6.6.tar.bz2	
+at	http://software.calhariz.com	http://software.calhariz.com/at	
+attr	https://git.savannah.nongnu.org/git/attr	https://download.savannah.nongnu.org/releases/attr	https://git.savannah.nongnu.org/git/attr.git
+aubio	https://aubio.org	https://aubio.org/pub/aubio-0.4.7.tar.bz2	
+autofs	https://www.kernel.org	https://www.kernel.org/pub/linux/daemons/autofs/v5	
+avahi	https://github.com/avahi/avahi	https://github.com/avahi/avahi	https://github.com/avahi/avahi.git
+babl	https://download.gimp.org	https://download.gimp.org/pub/babl	
+bcachefs-tools	https://evilpiepirate.org	https://evilpiepirate.org/bcachefs-tools	
+bdf2psf	https://deb.debian.org	https://deb.debian.org/debian/pool/main/c/console-setup/bdf2psf_1.250_all.deb	
+bind	ftp://ftp.isc.org	ftp://ftp.isc.org/isc/bind9	
+blackbox	https://github.com/bbidulock/blackboxwm	https://github.com/bbidulock/blackboxwm	https://github.com/bbidulock/blackboxwm.git
+blake3	https://github.com/BLAKE3-team/BLAKE3	https://github.com/BLAKE3-team/BLAKE3	https://github.com/BLAKE3-team/BLAKE3.git
+bluez	http://www.kernel.org	http://www.kernel.org/pub/linux/bluetooth	
+boost	https://archives.boost.io	https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2	
+bridge-utils	https://git.kernel.org/pub/scm/network/bridge/bridge-utils.git/refs/tags	https://git.kernel.org/pub/scm/network/bridge/bridge-utils.git/refs/tags	https://git.kernel.org/pub/scm/network/bridge/bridge-utils.git/refs/tags.git
+brotli	https://github.com/google/brotli	https://github.com/google/brotli	https://github.com/google/brotli.git
+bstring	https://github.com/msteinert/bstring	https://github.com/msteinert/bstring	https://github.com/msteinert/bstring.git
+btop	https://github.com/aristocratos/btop	https://github.com/aristocratos/btop	https://github.com/aristocratos/btop.git
+btrfs-progs	https://www.kernel.org	https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs	
+bzip2	ftp://sourceware.org	ftp://sourceware.org/pub/bzip2	
+cairo	https://cairographics.org	https://cairographics.org/releases	
+cargo-c	https://github.com/lu-zero/cargo-c	https://github.com/lu-zero/cargo-c	https://github.com/lu-zero/cargo-c.git
+ccache	https://ccache.dev	https://ccache.dev/download	
+ccid	https://ccid.apdu.fr	https://ccid.apdu.fr/files	
+cdrdao	https://github.com/cdrdao/cdrdao	https://github.com/cdrdao/cdrdao	https://github.com/cdrdao/cdrdao.git
+cfitsio	https://heasarc.gsfc.nasa.gov	https://heasarc.gsfc.nasa.gov/docs/software/fitsio	
+check	https://github.com/libcheck/check	https://github.com/libcheck/check/releases	https://github.com/libcheck/check.git
+chmlib	http://www.jedrea.com/chmlib/	http://www.jedrea.com/chmlib/chmlib-0.39.tar.bz2	
+cifs-utils	https://www.samba.org	https://www.samba.org/ftp/linux-cifs/cifs-utils	
+cmake	https://github.com/Kitware/CMake	https://github.com/Kitware/CMake/releases	https://github.com/Kitware/CMake.git
+cmark	https://github.com/commonmark/cmark	https://github.com/commonmark/cmark	https://github.com/commonmark/cmark.git
+cmark-gfm	https://github.com/github/cmark-gfm	https://github.com/github/cmark-gfm	https://github.com/github/cmark-gfm.git
+colord	https://www.freedesktop.org	https://www.freedesktop.org/software/colord/releases	
+conntrack-tools	https://netfilter.org	https://netfilter.org/projects/conntrack-tools/files	
+corrosion	https://github.com/corrosion-rs/corrosion	https://github.com/corrosion-rs/corrosion	https://github.com/corrosion-rs/corrosion.git
+cpufetch	https://github.com/Dr-Noob/cpufetch	https://github.com/Dr-Noob/cpufetch	https://github.com/Dr-Noob/cpufetch.git
+cracklib	https://github.com/cracklib/cracklib	https://github.com/cracklib/cracklib	https://github.com/cracklib/cracklib.git
+cryfs	https://github.com/cryfs/cryfs	https://github.com/cryfs/cryfs	https://github.com/cryfs/cryfs.git
+cryptopp	https://www.cryptopp.com	https://www.cryptopp.com/cryptopp820.zip	
+cryptsetup	https://www.kernel.org	https://www.kernel.org/pub/linux/utils/cryptsetup	
+cups	https://github.com/openprinting/cups	https://github.com/openprinting/cups	https://github.com/openprinting/cups.git
+cups-browsed	https://github.com/OpenPrinting/cups-browsed	https://github.com/OpenPrinting/cups-browsed	https://github.com/OpenPrinting/cups-browsed.git
+cups-filters	https://github.com/OpenPrinting/cups-filters	https://github.com/OpenPrinting/cups-filters	https://github.com/OpenPrinting/cups-filters.git
+curl	https://curl.haxx.se	https://curl.haxx.se/download	
+cvs	https://ftp.gnu.org	https://ftp.gnu.org/non-gnu/cvs	
+cxxopts	https://github.com/jarro2783/cxxopts	https://github.com/jarro2783/cxxopts	https://github.com/jarro2783/cxxopts.git
+cyrus-sasl	https://github.com/cyrusimap/cyrus-sasl	https://github.com/cyrusimap/cyrus-sasl/releases	https://github.com/cyrusimap/cyrus-sasl.git
+dav1d	http://downloads.videolan.org	http://downloads.videolan.org/pub/videolan/dav1d	
+dbus	http://dbus.freedesktop.org	http://dbus.freedesktop.org/releases/dbus	
+dbus-glib	https://dbus.freedesktop.org	https://dbus.freedesktop.org/releases/dbus-glib	
+dbus-python	http://dbus.freedesktop.org	http://dbus.freedesktop.org/releases/dbus-python	
+dconf	http://live.gnome.org	http://live.gnome.org/dconf	
+ddcutil	https://github.com/rockowitz/ddcutil	https://github.com/rockowitz/ddcutil	https://github.com/rockowitz/ddcutil.git
+dehydrated	https://github.com/dehydrated-io/dehydrated	https://github.com/dehydrated-io/dehydrated/releases	https://github.com/dehydrated-io/dehydrated.git
+desktop-file-utils	http://www.freedesktop.org	http://www.freedesktop.org/software/desktop-file-utils/releases	
+dhcpcd	https://github.com/NetworkConfiguration/dhcpcd	https://github.com/NetworkConfiguration/dhcpcd	https://github.com/NetworkConfiguration/dhcpcd.git
+dialog	https://invisible-island.net	https://invisible-island.net/archives/dialog	
+diffstat	https://invisible-island.net	https://invisible-island.net/archives/diffstat	
+distcc	https://github.com/distcc/distcc	https://github.com/distcc/distcc	https://github.com/distcc/distcc.git
+dkms	https://github.com/dell/dkms	https://github.com/dell/dkms	https://github.com/dell/dkms.git
+dmidecode	https://git.savannah.gnu.org/git/dmidecode	http://download.savannah.gnu.org/releases/dmidecode	https://git.savannah.gnu.org/git/dmidecode.git
+dosfstools	https://github.com/dosfstools/dosfstools	https://github.com/dosfstools/dosfstools	https://github.com/dosfstools/dosfstools.git
+dotconf	https://github.com/williamh/dotconf	https://github.com/williamh/dotconf	https://github.com/williamh/dotconf.git
+dovecot	https://dovecot.org	https://dovecot.org/releases/2.4	
+doxygen	http://www.doxygen.org	http://www.doxygen.org/download.html	
+dracut	https://github.com/dracut-ng/dracut-ng	https://github.com/dracut-ng/dracut-ng	https://github.com/dracut-ng/dracut-ng.git
+duktape		https://duktape.org	
+dvd%2Brw-tools	http://fy.chalmers.se	http://fy.chalmers.se/~appro/linux/DVD+RW/tools	
+dvdauthor	https://github.com/ldo/dvdauthor	https://github.com/ldo/dvdauthor	https://github.com/ldo/dvdauthor.git
+ebtables	ftp://ftp.netfilter.org	ftp://ftp.netfilter.org/pub/ebtables	
+editorconfig-core-c	https://github.com/editorconfig/editorconfig-core-c	https://github.com/editorconfig/editorconfig-core-c	https://github.com/editorconfig/editorconfig-core-c.git
+egl-wayland	https://github.com/NVIDIA/egl-wayland	https://github.com/NVIDIA/egl-wayland	https://github.com/NVIDIA/egl-wayland.git
+eglexternalplatform	https://github.com/NVIDIA/eglexternalplatform	https://github.com/NVIDIA/eglexternalplatform	https://github.com/NVIDIA/eglexternalplatform.git
+eigen	https://gitlab.com/libeigen/eigen	https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz	https://gitlab.com/libeigen/eigen.git
+elementary-xfce	https://github.com/shimmerproject/elementary-xfce	https://github.com/shimmerproject/elementary-xfce	https://github.com/shimmerproject/elementary-xfce.git
+elogind	https://github.com/elogind/elogind	https://github.com/elogind/elogind	https://github.com/elogind/elogind.git
+emacspeak	https://github.com/tvraman/emacspeak	https://github.com/tvraman/emacspeak	https://github.com/tvraman/emacspeak.git
+enchant	https://github.com/rrthomas/enchant	https://github.com/rrthomas/enchant	https://github.com/rrthomas/enchant.git
+epic5	http://ftp.epicsol.org	http://ftp.epicsol.org/pub/epic	
+espeak-ng	https://github.com/espeak-ng/espeak-ng	https://github.com/espeak-ng/espeak-ng	https://github.com/espeak-ng/espeak-ng.git
+ethtool	https://www.kernel.org	https://www.kernel.org/pub/software/network/ethtool	
+exfatprogs	https://github.com/exfatprogs/exfatprogs	https://github.com/exfatprogs/exfatprogs	https://github.com/exfatprogs/exfatprogs.git
+exiv2	https://github.com/Exiv2/exiv2	https://github.com/Exiv2/exiv2	https://github.com/Exiv2/exiv2.git
+exo	https://gitlab.xfce.org/xfce/exo	http://archive.xfce.org/src/xfce/exo/4.20	https://gitlab.xfce.org/xfce/exo.git
+expat	https://github.com/libexpat/libexpat	https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.lz	https://github.com/libexpat/libexpat.git
+f3	https://github.com/AltraMayor/f3	https://github.com/AltraMayor/f3	https://github.com/AltraMayor/f3.git
+farstream	http://freedesktop.org	http://freedesktop.org/software/farstream/releases/farstream	
+fast_float	https://github.com/fastfloat/fast_float	https://github.com/fastfloat/fast_float	https://github.com/fastfloat/fast_float.git
+fcitx5	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5	
+fcitx5-anthy	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-anthy	
+fcitx5-chinese-addons	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-chinese-addons	
+fcitx5-configtool	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-configtool	
+fcitx5-gtk	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-gtk	
+fcitx5-hangul	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-hangul	
+fcitx5-kkc	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-kkc	
+fcitx5-m17n	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-m17n	
+fcitx5-qt	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-qt	
+fcitx5-sayura	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-sayura	
+fcitx5-table-extra	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-table-extra	
+fcitx5-table-other	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-table-other	
+fcitx5-theme-breeze	https://github.com/scratch-er/fcitx5-breeze	https://github.com/scratch-er/fcitx5-breeze/releases	https://github.com/scratch-er/fcitx5-breeze.git
+fcitx5-unikey	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/fcitx5-unikey	
+fetchmail	https://git.code.sf.net/p/fetchmail/code	https://sourceforge.net/projects/fetchmail	https://git.code.sf.net/p/fetchmail/code
+ffmpegthumbnailer	https://github.com/dirkvdb/ffmpegthumbnailer	https://github.com/dirkvdb/ffmpegthumbnailer	https://github.com/dirkvdb/ffmpegthumbnailer.git
+flac	http://downloads.xiph.org	http://downloads.xiph.org/releases/flac	
+fluidsynth	https://github.com/FluidSynth/fluidsynth	https://www.github.com/FluidSynth/fluidsynth	https://github.com/FluidSynth/fluidsynth.git
+fmt	https://github.com/fmtlib/fmt	https://github.com/fmtlib/fmt	https://github.com/fmtlib/fmt.git
+font-adobe-source-code-pro-otf	https://github.com/adobe-fonts/source-code-pro	https://github.com/adobe-fonts/source-code-pro	https://github.com/adobe-fonts/source-code-pro.git
+fontconfig	https://gitlab.freedesktop.org/fontconfig/fontconfig	https://gitlab.freedesktop.org/fontconfig/fontconfig	https://gitlab.freedesktop.org/fontconfig/fontconfig.git
+fonts-uw-ttyp0	https://people.mpi-inf.mpg.de	https://people.mpi-inf.mpg.de/~uwe/misc/uw-ttyp0/uw-ttyp0-2.1.tar.gz	
+fprintd	https://gitlab.freedesktop.org/libfprint/fprintd	https://gitlab.freedesktop.org/libfprint/fprintd/-/archive/v1.94.5/fprintd-v1.94.5.tar.gz	https://gitlab.freedesktop.org/libfprint/fprintd.git
+freecell-solver	https://fc-solve.shlomifish.org	https://fc-solve.shlomifish.org/download.html	
+freeglut	https://github.com/freeglut/freeglut	https://github.com/freeglut/freeglut/releases/download/v3.8.0/freeglut-3.8.0.tar.gz	https://github.com/freeglut/freeglut.git
+freerdp	https://pub.freerdp.com	https://pub.freerdp.com/releases	
+freetype	https://git.code.sf.net/p/freetype/code	https://sourceforge.net/projects/freetype/files	https://git.code.sf.net/p/freetype/code
+frei0r-plugins	https://github.com/dyne/frei0r	https://github.com/dyne/frei0r	https://github.com/dyne/frei0r.git
+fribidi	https://github.com/fribidi/fribidi	https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz	https://github.com/fribidi/fribidi.git
+fuse3	https://github.com/libfuse/libfuse	https://github.com/libfuse/libfuse/releases/download/fuse-3.16.2/fuse-3.16.2.tar.gz	https://github.com/libfuse/libfuse.git
+futuresql	https://invent.kde.org/libraries/futuresql	https://invent.kde.org/libraries/futuresql.git	https://invent.kde.org/libraries/futuresql.git
+fwupd	https://github.com/fwupd/fwupd	https://github.com/fwupd/fwupd	https://github.com/fwupd/fwupd.git
+fwupd-efi	https://github.com/fwupd/fwupd-efi	https://github.com/fwupd/fwupd-efi	https://github.com/fwupd/fwupd-efi.git
+garcon	https://gitlab.xfce.org/xfce/garcon	http://archive.xfce.org/src/xfce/garcon/4.20	https://gitlab.xfce.org/xfce/garcon.git
+gc	https://github.com/ivmai/bdwgc	https://github.com/ivmai/bdwgc	https://github.com/ivmai/bdwgc.git
+gd	https://github.com/libgd/libgd	https://github.com/libgd/libgd	https://github.com/libgd/libgd.git
+geeqie	https://github.com/BestImageViewer/geeqie	https://github.com/BestImageViewer/geeqie	https://github.com/BestImageViewer/geeqie.git
+gegl	https://download.gimp.org	https://download.gimp.org/pub/gegl	
+getmail	https://github.com/getmail6/getmail6	https://github.com/getmail6/getmail6	https://github.com/getmail6/getmail6.git
+gexiv2	https://gitlab.gnome.org/GNOME/gexiv2	https://gitlab.gnome.org/GNOME/gexiv2	https://gitlab.gnome.org/GNOME/gexiv2.git
+gftp	https://github.com/masneyb/gftp	https://github.com/masneyb/gftp	https://github.com/masneyb/gftp.git
+ghostscript	https://github.com/ArtifexSoftware/ghostpdl-downloads	https://github.com/ArtifexSoftware/ghostpdl-downloads	https://github.com/ArtifexSoftware/ghostpdl-downloads.git
+gi-docgen	https://gitlab.gnome.org/GNOME/gi-docgen	https://download.gnome.org/sources/gi-docgen	https://gitlab.gnome.org/GNOME/gi-docgen.git
+giflib	https://git.code.sf.net/p/giflib/code	https://sourceforge.net/projects/giflib	https://git.code.sf.net/p/giflib/code
+git	https://www.kernel.org	https://www.kernel.org/pub/software/scm/git	
+gjs	https://ftp.gnome.org	https://ftp.gnome.org/pub/GNOME/sources/gjs	
+gkrellm	http://gkrellm.srcbox.net	http://gkrellm.srcbox.net/releases	
+glade	https://ftp.gnome.org	https://ftp.gnome.org/pub/GNOME/sources/glade/3.38/glade-3.38.1.tar.xz	
+glew		http://glew.sourceforge.net	
+glibc	https://github.com/besser82/libxcrypt	https://github.com/besser82/libxcrypt	https://github.com/besser82/libxcrypt.git
+glu	ftp://ftp.freedesktop.org	ftp://ftp.freedesktop.org/pub/mesa/glu	
+gmime	https://github.com/jstedfast/gmime	https://github.com/jstedfast/gmime	https://github.com/jstedfast/gmime.git
+gmm	http://getfem.org	http://getfem.org/gmm/index.html	
+gnu-efi	https://github.com/ncroxon/gnu-efi	https://github.com/ncroxon/gnu-efi/archive/refs/tags/4.0.4.tar.gz	https://github.com/ncroxon/gnu-efi.git
+gnuchess	https://github.com/fbergo/eboard	https://github.com/fbergo/eboard	https://github.com/fbergo/eboard.git
+gnupg2	https://gnupg.org	https://gnupg.org/ftp/gcrypt/gnupg	
+gnuplot		http://www.gnuplot.info	
+gnutls	https://www.gnupg.org	https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8	
+googletest	https://github.com/google/googletest	https://github.com/google/googletest	https://github.com/google/googletest.git
+gpa	https://gnupg.org	https://gnupg.org/ftp/gcrypt/gpa	
+gpgme	https://gnupg.org	https://gnupg.org/ftp/gcrypt/gpgme	
+gpgmepp	https://www.gnupg.org	https://www.gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-2.2.0.tar.xz	
+graphene	https://github.com/ebassi/graphene	https://github.com/ebassi/graphene	https://github.com/ebassi/graphene.git
+graphite2		http://graphite.sil.org	
+graphviz	https://gitlab.com/graphviz/graphviz	https://gitlab.com/graphviz/graphviz	https://gitlab.com/graphviz/graphviz.git
+gspell	https://gitlab.gnome.org/GNOME/gspell	https://gitlab.gnome.org/GNOME/gspell	https://gitlab.gnome.org/GNOME/gspell.git
+gst-plugins-bad-free	https://gstreamer.freedesktop.org	https://gstreamer.freedesktop.org/src	
+gst-plugins-base	https://gstreamer.freedesktop.org	https://gstreamer.freedesktop.org/src	
+gst-plugins-good	https://gstreamer.freedesktop.org	https://gstreamer.freedesktop.org/src	
+gst-plugins-libav	https://gstreamer.freedesktop.org	https://gstreamer.freedesktop.org/src	
+gstreamer	https://gstreamer.freedesktop.org	https://gstreamer.freedesktop.org/src	
+gtk%2B2	https://gitlab.gnome.org/GNOME/gtk	https://gitlab.gnome.org/GNOME/gtk/-/archive/2.24.33/gtk-2.24.33.tar.gz	https://gitlab.gnome.org/GNOME/gtk.git
+gtk-layer-shell	https://github.com/wmww/gtk-layer-shell	https://github.com/wmww/gtk-layer-shell	https://github.com/wmww/gtk-layer-shell.git
+gtk4	https://gitlab.gnome.org/GNOME/gtk	https://gitlab.gnome.org/GNOME/gtk/-/archive/4.24.2/gtk-4.24.2.tar.gz	https://gitlab.gnome.org/GNOME/gtk.git
+gucharmap	https://gitlab.gnome.org/GNOME/gucharmap	https://gitlab.gnome.org/GNOME/gucharmap	https://gitlab.gnome.org/GNOME/gucharmap.git
+hack-fonts-ttf	https://github.com/source-foundry/Hack	https://github.com/source-foundry/Hack/raw/master/CHANGELOG.md	https://github.com/source-foundry/Hack.git
+harfbuzz	https://github.com/harfbuzz/harfbuzz	https://github.com/harfbuzz/harfbuzz/tags	https://github.com/harfbuzz/harfbuzz.git
+haveged	https://github.com/jirka-h/haveged	https://github.com/jirka-h/haveged	https://github.com/jirka-h/haveged.git
+hexchat	https://github.com/hexchat/hexchat	https://github.com/hexchat/hexchat/releases/download/v2.16.2/hexchat-2.16.2.tar.xz	https://github.com/hexchat/hexchat.git
+highway	https://github.com/google/highway	https://github.com/google/highway	https://github.com/google/highway.git
+hostname	http://deb.debian.org	http://deb.debian.org/debian/pool/main/h/hostname	
+hplip	https://git.code.sf.net/p/hplip/code	https://sourceforge.net/projects/hplip/files/hplip	https://git.code.sf.net/p/hplip/code
+htop	https://github.com/htop-dev/htop	https://github.com/htop-dev/htop	https://github.com/htop-dev/htop.git
+hunspell	https://github.com/hunspell/hunspell	https://github.com/hunspell/hunspell	https://github.com/hunspell/hunspell.git
+hyphen	https://github.com/hunspell/hyphen	https://github.com/hunspell/hyphen	https://github.com/hunspell/hyphen.git
+ibus	https://github.com/ibus/ibus	https://github.com/ibus/ibus/archive/refs/tags/1.5.35.tar.gz	https://github.com/ibus/ibus.git
+ibus-libpinyin	https://github.com/libpinyin/ibus-libpinyin	https://github.com/libpinyin/ibus-libpinyin	https://github.com/libpinyin/ibus-libpinyin.git
+icu4c	https://github.com/unicode-org/icu	https://github.com/unicode-org/icu	https://github.com/unicode-org/icu.git
+imagemagick	https://github.com/ImageMagick/ImageMagick	https://github.com/ImageMagick/ImageMagick/tags	https://github.com/ImageMagick/ImageMagick.git
+immer	https://github.com/arximboldi/immer	https://github.com/arximboldi/immer	https://github.com/arximboldi/immer.git
+inih	https://github.com/benhoyt/inih	https://github.com/benhoyt/inih	https://github.com/benhoyt/inih.git
+iniparser	https://github.com/ndevilla/iniparser	https://github.com/ndevilla/iniparser	https://github.com/ndevilla/iniparser.git
+inotify-tools	https://github.com/rvoicilas/inotify-tools	https://github.com/rvoicilas/inotify-tools	https://github.com/rvoicilas/inotify-tools.git
+intel-gmmlib	https://github.com/intel/gmmlib	https://github.com/intel/gmmlib	https://github.com/intel/gmmlib.git
+intel-media-driver	https://github.com/intel/media-driver	https://github.com/intel/media-driver	https://github.com/intel/media-driver.git
+intel-microcode	https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files	https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files	https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files.git
+intel-vaapi-driver	https://github.com/irql-notlessorequal/intel-vaapi-driver	https://github.com/irql-notlessorequal/intel-vaapi-driver	https://github.com/irql-notlessorequal/intel-vaapi-driver.git
+inxi	https://codeberg.org/smxi/inxi	https://codeberg.org/smxi/inxi	https://codeberg.org/smxi/inxi.git
+iproute2	https://github.com/iproute2/iproute2	https://github.com/iproute2/iproute2	https://github.com/iproute2/iproute2.git
+iptables	https://netfilter.org	https://netfilter.org/projects/iptables/files	
+iptraf-ng	https://github.com/iptraf-ng/iptraf-ng	https://github.com/iptraf-ng/iptraf-ng	https://github.com/iptraf-ng/iptraf-ng.git
+iputils	https://github.com/iputils/iputils	https://github.com/iputils/iputils	https://github.com/iputils/iputils.git
+isapnptools	http://www.roestock.demon.co.uk	http://www.roestock.demon.co.uk/isapnptools	
+isl		https://libisl.sourceforge.io	
+iso-codes	https://salsa.debian.org	https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz	
+ispell	https://www.cs.hmc.edu	https://www.cs.hmc.edu/~geoff/ispell.html	
+iucode_tool	https://gitlab.com/iucode-tool/iucode-tool	https://gitlab.com/iucode-tool/iucode-tool	https://gitlab.com/iucode-tool/iucode-tool.git
+iw	https://www.kernel.org	https://www.kernel.org/pub/software/network/iw	
+jansson	https://github.com/akheron/jansson	https://github.com/akheron/jansson	https://github.com/akheron/jansson.git
+jasper	https://github.com/jasper-software/jasper	https://github.com/jasper-software/jasper/releases	https://github.com/jasper-software/jasper.git
+jemalloc	https://github.com/jemalloc/jemalloc	https://github.com/jemalloc/jemalloc	https://github.com/jemalloc/jemalloc.git
+jove	https://github.com/jonmacs/jove	https://github.com/jonmacs/jove	https://github.com/jonmacs/jove.git
+jq	https://github.com/jqlang/jq	https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-1.8.2.tar.gz	https://github.com/jqlang/jq.git
+json-c	https://github.com/json-c/json-c	https://github.com/json-c/json-c	https://github.com/json-c/json-c.git
+kbd	https://www.kernel.org	https://www.kernel.org/pub/linux/utils/kbd	
+kdsoap	https://github.com/KDAB/KDSoap	https://github.com/KDAB/KDSoap	https://github.com/KDAB/KDSoap.git
+kea	ftp://ftp.isc.org:	ftp://ftp.isc.org:/isc/kea	
+kexec-tools	https://www.kernel.org	https://www.kernel.org/pub/linux/utils/kernel/kexec	
+keybinder3	https://github.com/engla/keybinder	https://github.com/engla/keybinder	https://github.com/engla/keybinder.git
+keyutils	https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils	https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git	https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
+kissfft	https://github.com/mborgerding/kissfft	https://github.com/mborgerding/kissfft	https://github.com/mborgerding/kissfft.git
+kmscon	https://github.com/kmscon/kmscon	https://github.com/kmscon/kmscon	https://github.com/kmscon/kmscon.git
+krb5	https://web.mit.edu	https://web.mit.edu/kerberos/dist/krb5	
+labwc	https://github.com/labwc/labwc	https://github.com/labwc/labwc	https://github.com/labwc/labwc.git
+lager	https://github.com/arximboldi/lager	https://github.com/arximboldi/lager	https://github.com/arximboldi/lager.git
+lcms2	https://github.com/mm2/Little-CMS	http://github.com/mm2/Little-CMS	https://github.com/mm2/Little-CMS.git
+lensfun	https://github.com/lensfun/lensfun	https://github.com/lensfun/lensfun	https://github.com/lensfun/lensfun.git
+leptonica	https://github.com/danbloomberg/leptonica	https://github.com/danbloomberg/leptonica	https://github.com/danbloomberg/leptonica.git
+less	https://github.com/gwsw/less	https://github.com/gwsw/less	https://github.com/gwsw/less.git
+lftp	https://github.com/lavv17/lftp	https://github.com/lavv17/lftp	https://github.com/lavv17/lftp.git
+lhasa	https://github.com/fragglet/lhasa	https://github.com/fragglet/lhasa	https://github.com/fragglet/lhasa.git
+libQuotient	https://github.com/quotient-im/libQuotient	https://github.com/quotient-im/libQuotient/archive/0.9.6.1/libQuotient-0.9.6.1.tar.gz	https://github.com/quotient-im/libQuotient.git
+libXaw3dXft	https://github.com/DaveFlater/libXaw3dXft	https://github.com/DaveFlater/libXaw3dXft	https://github.com/DaveFlater/libXaw3dXft.git
+libXcm	https://github.com/oyranos-cms/libxcm	https://github.com/oyranos-cms/libxcm/releases	https://github.com/oyranos-cms/libxcm.git
+libadwaita	https://gitlab.gnome.org/GNOME/libadwaita	https://gitlab.gnome.org/GNOME/libadwaita/-/archive/1.10.0/libadwaita-1.10.0.tar.gz	https://gitlab.gnome.org/GNOME/libadwaita.git
+libaio	http://releases.pagure.org	http://releases.pagure.org/libaio/libaio-0.3.111.tar.gz	
+libarchive	https://github.com/libarchive/libarchive	https://github.com/libarchive/libarchive	https://github.com/libarchive/libarchive.git
+libass	https://github.com/libass/libass	https://github.com/libass/libass	https://github.com/libass/libass.git
+libblockdev	https://github.com/storaged-project/libblockdev	https://github.com/storaged-project/libblockdev	https://github.com/storaged-project/libblockdev.git
+libbluray	https://code.videolan.org	https://code.videolan.org/videolan/libbluray/-/archive/1.5.2/libbluray-1.5.2.tar.gz	
+libburn	https://dev.lovelyhq.com	https://dev.lovelyhq.com/libburnia/libburn	
+libbytesize	https://github.com/storaged-project/libbytesize	https://github.com/storaged-project/libbytesize	https://github.com/storaged-project/libbytesize.git
+libcaca	https://github.com/cacalabs/libcaca	https://github.com/cacalabs/libcaca	https://github.com/cacalabs/libcaca.git
+libcacard	https://gitlab.freedesktop.org/spice/libcacard	https://gitlab.freedesktop.org/spice/libcacard	https://gitlab.freedesktop.org/spice/libcacard.git
+libcanberra	http://0pointer.de	http://0pointer.de/lennart/projects/libcanberra	
+libcap	https://mirrors.edge.kernel.org	https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2	
+libcap-ng	https://github.com/stevegrubb/libcap-ng	https://github.com/stevegrubb/libcap-ng	https://github.com/stevegrubb/libcap-ng.git
+libcbor	https://github.com/PJK/libcbor	https://github.com/PJK/libcbor	https://github.com/PJK/libcbor.git
+libcdio	https://github.com/libcdio/libcdio	https://github.com/libcdio/libcdio	https://github.com/libcdio/libcdio.git
+libcdio-paranoia	https://git.savannah.gnu.org/git/libcdio	http://ftp.gnu.org/gnu/libcdio	https://git.savannah.gnu.org/git/libcdio.git
+libcec	https://github.com/Pulse-Eight/libcec	https://github.com/Pulse-Eight/libcec	https://github.com/Pulse-Eight/libcec.git
+libcgroup	https://github.com/libcgroup/libcgroup	https://github.com/libcgroup/libcgroup	https://github.com/libcgroup/libcgroup.git
+libclc	https://github.com/llvm/llvm-project	https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-23.1.8.tar.gz	https://github.com/llvm/llvm-project.git
+libcue	https://github.com/lipnitsk/libcue	https://github.com/lipnitsk/libcue	https://github.com/lipnitsk/libcue.git
+libcupsfilters	https://github.com/OpenPrinting/libcupsfilters	https://github.com/OpenPrinting/libcupsfilters	https://github.com/OpenPrinting/libcupsfilters.git
+libdaemon	http://0pointer.de	http://0pointer.de/lennart/projects/libdaemon	
+libdbusmenu-qt	http://archive.ubuntu.com	http://archive.ubuntu.com/ubuntu/pool/main/libd/libdbusmenu-qt	
+libdecor	https://gitlab.freedesktop.org/libdecor/libdecor	https://gitlab.freedesktop.org/libdecor/libdecor	https://gitlab.freedesktop.org/libdecor/libdecor.git
+libdeflate	https://github.com/ebiggers/libdeflate	https://github.com/ebiggers/libdeflate	https://github.com/ebiggers/libdeflate.git
+libdisplay-info	https://gitlab.freedesktop.org/emersion/libdisplay-info	https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/0.4.0/libdisplay-info-0.4.0.tar.gz	https://gitlab.freedesktop.org/emersion/libdisplay-info.git
+libdmtx	https://github.com/dmtx/libdmtx	https://github.com/dmtx/libdmtx	https://github.com/dmtx/libdmtx.git
+libdrm	https://dri.freedesktop.org	https://dri.freedesktop.org/libdrm	
+libdvdnav	https://download.videolan.org	https://download.videolan.org/pub/videolan/libdvdnav	
+libdvdread	https://download.videolan.org	https://download.videolan.org/pub/videolan/libdvdread	
+libei	https://gitlab.freedesktop.org/libinput/libei	https://gitlab.freedesktop.org/libinput/libei	https://gitlab.freedesktop.org/libinput/libei.git
+libepoxy	https://github.com/anholt/libepoxy	https://github.com/anholt/libepoxy	https://github.com/anholt/libepoxy.git
+liberation-fonts-ttf	https://github.com/liberationfonts/liberation-fonts	https://github.com/liberationfonts/liberation-fonts	https://github.com/liberationfonts/liberation-fonts.git
+libev	http://dist.schmorp.de	http://dist.schmorp.de/libev/Attic	
+libevdev	https://www.freedesktop.org	https://www.freedesktop.org/software/libevdev	
+libevent	https://github.com/libevent/libevent	https://github.com/libevent/libevent	https://github.com/libevent/libevent.git
+libexif	https://github.com/libexif/libexif	https://github.com/libexif/libexif	https://github.com/libexif/libexif.git
+libffi	https://github.com/libffi/libffi	https://github.com/libffi/libffi	https://github.com/libffi/libffi.git
+libfido2	https://github.com/Yubico/libfido2	https://github.com/Yubico/libfido2	https://github.com/Yubico/libfido2.git
+libfprint	https://gitlab.freedesktop.org/libfprint/libfprint	https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v1.94.100/libfprint-v1.94.100.tar.gz	https://gitlab.freedesktop.org/libfprint/libfprint.git
+libfyaml	https://github.com/pantoniou/libfyaml	https://github.com/pantoniou/libfyaml	https://github.com/pantoniou/libfyaml.git
+libgee	https://gitlab.gnome.org/GNOME/libgee	https://download.gnome.org/sources/libgee	https://gitlab.gnome.org/GNOME/libgee.git
+libgit2	https://github.com/libgit2/libgit2	https://github.com/libgit2/libgit2	https://github.com/libgit2/libgit2.git
+libglvnd	https://gitlab.freedesktop.org/glvnd/libglvnd	https://gitlab.freedesktop.org/glvnd/libglvnd	https://gitlab.freedesktop.org/glvnd/libglvnd.git
+libgnt	https://git.code.sf.net/p/pidgin/code	https://sourceforge.net/projects/pidgin/files/libgnt	https://git.code.sf.net/p/pidgin/code
+libgpg-error	https://gnupg.org	https://gnupg.org/ftp/gcrypt/libgpg-error	
+libgtop	https://gitlab.gnome.org/GNOME/libgtop	https://download.gnome.org/sources/libgtop	https://gitlab.gnome.org/GNOME/libgtop.git
+libgusb	https://github.com/hughsie/libgusb	https://github.com/hughsie/libgusb	https://github.com/hughsie/libgusb.git
+libid3tag	https://codeberg.org/tenacityteam/libid3tag	https://codeberg.org/tenacityteam/libid3tag	https://codeberg.org/tenacityteam/libid3tag.git
+libieee1284	https://github.com/twaugh/libieee1284	https://github.com/twaugh/libieee1284	https://github.com/twaugh/libieee1284.git
+libime	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/libime	
+libimobiledevice	https://github.com/libimobiledevice/libimobiledevice	https://github.com/libimobiledevice/libimobiledevice	https://github.com/libimobiledevice/libimobiledevice.git
+libimobiledevice-glue	https://github.com/libimobiledevice/libimobiledevice-glue	https://github.com/libimobiledevice/libimobiledevice-glue	https://github.com/libimobiledevice/libimobiledevice-glue.git
+libindi	https://github.com/indilib/indi	https://github.com/indilib/indi	https://github.com/indilib/indi.git
+libinput	https://gitlab.freedesktop.org/libinput/libinput	https://gitlab.freedesktop.org/libinput/libinput	https://gitlab.freedesktop.org/libinput/libinput.git
+libiodbc	https://github.com/openlink/iODBC	https://github.com/openlink/iODBC	https://github.com/openlink/iODBC.git
+libjpeg-turbo	https://git.code.sf.net/p/libjpeg-turbo/code	https://sourceforge.net/projects/libjpeg-turbo	https://git.code.sf.net/p/libjpeg-turbo/code
+libjxl	https://github.com/libjxl/libjxl	https://github.com/libjxl/libjxl	https://github.com/libjxl/libjxl.git
+libksba	https://gnupg.org	https://gnupg.org/ftp/gcrypt/libksba	
+libmaxminddb	https://github.com/maxmind/libmaxminddb	https://github.com/maxmind/libmaxminddb	https://github.com/maxmind/libmaxminddb.git
+libmbim	https://gitlab.freedesktop.org/mobile-broadband/libmbim	https://gitlab.freedesktop.org/mobile-broadband/libmbim	https://gitlab.freedesktop.org/mobile-broadband/libmbim.git
+libmnl	https://www.netfilter.org	https://www.netfilter.org/projects/libmnl/files	
+libmypaint	https://github.com/mypaint/libmypaint	https://github.com/mypaint/libmypaint/releases	https://github.com/mypaint/libmypaint.git
+libndp	https://github.com/jpirko/libndp	https://github.com/jpirko/libndp	https://github.com/jpirko/libndp.git
+libnetfilter_conntrack	https://www.netfilter.org	https://www.netfilter.org/projects/libnetfilter_conntrack/files	
+libnetfilter_cthelper	https://netfilter.org	https://netfilter.org/projects/libnetfilter_cthelper/files	
+libnetfilter_cttimeout	https://netfilter.org	https://netfilter.org/projects/libnetfilter_cttimeout/files	
+libnfnetlink	https://netfilter.org	https://netfilter.org/projects/libnfnetlink/files	
+libnftnl	https://www.netfilter.org	https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.3.2.tar.xz.sig	
+libnice	https://libnice.freedesktop.org	https://libnice.freedesktop.org/#download	
+libnl	https://www.infradead.org	https://www.infradead.org/~tgr/libnl	
+libnl3	https://github.com/thom311/libnl	https://github.com/thom311/libnl	https://github.com/thom311/libnl.git
+libnova	https://git.code.sf.net/p/libnova/code	http://sourceforge.net/projects/libnova/files/libnova	https://git.code.sf.net/p/libnova/code
+libnsl	https://github.com/thkukuk/libnsl	https://github.com/thkukuk/libnsl	https://github.com/thkukuk/libnsl.git
+libnss_nis	https://github.com/thkukuk/libnss_nis	https://github.com/thkukuk/libnss_nis	https://github.com/thkukuk/libnss_nis.git
+libnvme	https://github.com/linux-nvme/libnvme	https://github.com/linux-nvme/libnvme	https://github.com/linux-nvme/libnvme.git
+libopusenc	https://github.com/xiph/libopusenc	https://github.com/xiph/libopusenc	https://github.com/xiph/libopusenc.git
+libpaper	https://github.com/rrthomas/libpaper	https://github.com/rrthomas/libpaper	https://github.com/rrthomas/libpaper.git
+libplacebo	https://github.com/haasn/libplacebo	https://github.com/haasn/libplacebo	https://github.com/haasn/libplacebo.git
+libplist	https://github.com/libimobiledevice/libplist	https://github.com/libimobiledevice/libplist/releases/download/2.9.1/libplist-2.9.1.tar.bz2	https://github.com/libimobiledevice/libplist.git
+libpng		https://libpng.sourceforge.io	
+libportal	https://github.com/flatpak/libportal	https://github.com/flatpak/libportal	https://github.com/flatpak/libportal.git
+libppd	https://github.com/OpenPrinting/libppd	https://github.com/OpenPrinting/libppd	https://github.com/OpenPrinting/libppd.git
+libproxy	https://github.com/libproxy/libproxy	https://github.com/libproxy/libproxy	https://github.com/libproxy/libproxy.git
+libpsl	https://github.com/rockdaboot/libpsl	https://github.com/rockdaboot/libpsl	https://github.com/rockdaboot/libpsl.git
+libptytty	http://dist.schmorp.de	http://dist.schmorp.de/libptytty	
+libpwquality	https://github.com/libpwquality/libpwquality	https://github.com/libpwquality/libpwquality	https://github.com/libpwquality/libpwquality.git
+libqalculate	https://github.com/Qalculate/libqalculate	https://github.com/Qalculate/libqalculate	https://github.com/Qalculate/libqalculate.git
+libqmi	https://gitlab.freedesktop.org/mobile-broadband/libqmi	https://gitlab.freedesktop.org/mobile-broadband/libqmi	https://gitlab.freedesktop.org/mobile-broadband/libqmi.git
+libqrtr-glib	https://gitlab.freedesktop.org/mobile-broadband/libqrtr-glib	https://gitlab.freedesktop.org/mobile-broadband/libqrtr-glib	https://gitlab.freedesktop.org/mobile-broadband/libqrtr-glib.git
+libsamplerate	https://github.com/libsndfile/libsamplerate	https://github.com/libsndfile/libsamplerate	https://github.com/libsndfile/libsamplerate.git
+libsass	https://github.com/sass/libsass	https://github.com/sass/libsass	https://github.com/sass/libsass.git
+libseccomp	https://github.com/seccomp/libseccomp	https://github.com/seccomp/libseccomp	https://github.com/seccomp/libseccomp.git
+libsfdo	https://gitlab.freedesktop.org/vyivel/libsfdo	https://gitlab.freedesktop.org/vyivel/libsfdo	https://gitlab.freedesktop.org/vyivel/libsfdo.git
+libsigc%2B%2B	https://github.com/libsigcplusplus/libsigcplusplus	https://github.com/libsigcplusplus/libsigcplusplus	https://github.com/libsigcplusplus/libsigcplusplus.git
+libsigc%2B%2B3	https://github.com/libsigcplusplus/libsigcplusplus	https://github.com/libsigcplusplus/libsigcplusplus	https://github.com/libsigcplusplus/libsigcplusplus.git
+libslirp	https://gitlab.com/qemu-project/libslirp	https://gitlab.com/qemu-project/libslirp/-/archive/v4.9.9/libslirp-v4.9.9.tar.gz	https://gitlab.com/qemu-project/libslirp.git
+libsndfile	https://github.com/erikd/libsndfile	https://github.com/erikd/libsndfile	https://github.com/erikd/libsndfile.git
+libssh	https://www.libssh.org	https://www.libssh.org/files	
+libssh2	https://github.com/libssh2/libssh2	https://github.com/libssh2/libssh2	https://github.com/libssh2/libssh2.git
+libtatsu	https://github.com/libimobiledevice/libtatsu	https://github.com/libimobiledevice/libtatsu	https://github.com/libimobiledevice/libtatsu.git
+libtiff	https://download.osgeo.org	https://download.osgeo.org/libtiff	
+libtraceevent	https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent	https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git	https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git
+libtracefs	https://git.kernel.org/pub/scm/libs/libtrace/libtracefs	https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git	https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git
+libtsm	https://github.com/kmscon/libtsm	https://github.com/kmscon/libtsm	https://github.com/kmscon/libtsm.git
+libunibreak	https://github.com/adah1972/libunibreak	https://github.com/adah1972/libunibreak	https://github.com/adah1972/libunibreak.git
+liburing	https://github.com/axboe/liburing	https://github.com/axboe/liburing	https://github.com/axboe/liburing.git
+libusb	https://github.com/libusb/libusb	https://github.com/libusb/libusb	https://github.com/libusb/libusb.git
+libusb-compat	http://downloads.sourceforge.net	http://downloads.sourceforge.net/libusb/libusb-compat-0.1.9.tar.bz2	
+libusbmuxd	https://github.com/libimobiledevice/libusbmuxd	https://github.com/libimobiledevice/libusbmuxd	https://github.com/libimobiledevice/libusbmuxd.git
+libuv	https://dist.libuv.org	https://dist.libuv.org/dist	
+libva	https://github.com/intel/libva	https://github.com/intel/libva	https://github.com/intel/libva.git
+libva-utils	https://github.com/intel/libva-utils	https://github.com/intel/libva-utils	https://github.com/intel/libva-utils.git
+libvdpau	https://gitlab.freedesktop.org/vdpau/libvdpau	https://gitlab.freedesktop.org/vdpau/libvdpau/tags	https://gitlab.freedesktop.org/vdpau/libvdpau.git
+libvips	https://github.com/libvips/libvips	https://github.com/libvips/libvips	https://github.com/libvips/libvips.git
+libvisio	https://dev-www.libreoffice.org	https://dev-www.libreoffice.org/src/libvisio	
+libvisual	https://github.com/Libvisual/libvisual	https://github.com/Libvisual/libvisual	https://github.com/Libvisual/libvisual.git
+libvisual-plugins	https://github.com/Libvisual/libvisual	https://github.com/Libvisual/libvisual	https://github.com/Libvisual/libvisual.git
+libvorbis	http://downloads.xiph.org	http://downloads.xiph.org/releases/vorbis	
+libvpx	https://github.com/webmproject/libvpx	https://github.com/webmproject/libvpx	https://github.com/webmproject/libvpx.git
+libwacom	https://github.com/linuxwacom/libwacom	https://github.com/linuxwacom/libwacom	https://github.com/linuxwacom/libwacom.git
+libwebp	https://downloads.webmproject.org	https://downloads.webmproject.org/releases/webp	
+libwmf	https://github.com/caolanm/libwmf	https://github.com/caolanm/libwmf	https://github.com/caolanm/libwmf.git
+libwnck3	https://ftp.gnome.org	https://ftp.gnome.org/pub/gnome/sources/libwnck	
+libx86	https://gitlab.archlinux.org/grawlinson/libx86	https://gitlab.archlinux.org/grawlinson/libx86	https://gitlab.archlinux.org/grawlinson/libx86.git
+libxfce4ui	https://gitlab.xfce.org/xfce/libxfce4ui	https://archive.xfce.org/src/xfce/libxfce4ui/4.20	https://gitlab.xfce.org/xfce/libxfce4ui.git
+libxfce4util	https://gitlab.xfce.org/xfce/libxfce4util	https://archive.xfce.org/src/xfce/libxfce4util/4.20	https://gitlab.xfce.org/xfce/libxfce4util.git
+libxfce4windowing	https://gitlab.xfce.org/xfce/libxfce4windowing	https://archive.xfce.org/src/xfce/libxfce4windowing/4.20	https://gitlab.xfce.org/xfce/libxfce4windowing.git
+libxkbcommon	https://github.com/xkbcommon/libxkbcommon	https://github.com/xkbcommon/libxkbcommon	https://github.com/xkbcommon/libxkbcommon.git
+libxml2	https://gitlab.gnome.org/GNOME/libxml2	https://download.gnome.org/sources/libxml2	https://gitlab.gnome.org/GNOME/libxml2.git
+libxmlb	https://github.com/hughsie/libxmlb	https://github.com/hughsie/libxmlb	https://github.com/hughsie/libxmlb.git
+libxslt	https://gitlab.gnome.org/GNOME/libxslt	https://download.gnome.org/sources/libxslt	https://gitlab.gnome.org/GNOME/libxslt.git
+libyaml	https://github.com/yaml/libyaml	https://github.com/yaml/libyaml	https://github.com/yaml/libyaml.git
+libzip	https://github.com/nih-at/libzip	https://github.com/nih-at/libzip	https://github.com/nih-at/libzip.git
+links	http://links.twibright.com	http://links.twibright.com/download	
+llvm	https://github.com/llvm/llvm-project	https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-23.1.8.tar.gz	https://github.com/llvm/llvm-project.git
+lm_sensors	https://github.com/hramrach/lm-sensors	https://github.com/hramrach/lm-sensors	https://github.com/hramrach/lm-sensors.git
+lmdb	https://git.openldap.org	https://git.openldap.org/openldap/openldap/-/archive/LMDB_1.0.3/openldap-LMDB_1.0.3.tar.gz	
+localed	https://forge.slackware.nl	https://forge.slackware.nl/n4t3r/localed	
+log4cplus	https://github.com/log4cplus/log4cplus	https://github.com/log4cplus/log4cplus/releases/download/REL_2_2_1/log4cplus-2.2.1.tar.xz	https://github.com/log4cplus/log4cplus.git
+logrotate	https://github.com/logrotate/logrotate	https://github.com/logrotate/logrotate	https://github.com/logrotate/logrotate.git
+lrzip	https://github.com/ckolivas/lrzip	https://github.com/ckolivas/lrzip	https://github.com/ckolivas/lrzip.git
+lsof	https://github.com/lsof-org/lsof	https://github.com/lsof-org/lsof	https://github.com/lsof-org/lsof.git
+lsscsi	https://github.com/doug-gilbert/lsscsi	https://github.com/doug-gilbert/lsscsi	https://github.com/doug-gilbert/lsscsi.git
+lua	http://www.lua.org	http://www.lua.org/ftp	
+luajit-lgi	https://github.com/pavouk/lgi	https://github.com/pavouk/lgi	https://github.com/pavouk/lgi.git
+lvm2	ftp://sourceware.org	ftp://sourceware.org/pub/lvm2	
+lxc	https://linuxcontainers.org	https://linuxcontainers.org/lxc/downloads	
+lynx	https://invisible-island.net	https://invisible-island.net/archives/lynx/tarballs	
+lz4	https://github.com/lz4/lz4	https://github.com/lz4/lz4	https://github.com/lz4/lz4.git
+man-db	https://git.savannah.nongnu.org/git/man-db	http://download.savannah.nongnu.org/releases/man-db	https://git.savannah.nongnu.org/git/man-db.git
+man-pages	http://www.kernel.org	http://www.kernel.org/pub/linux/docs/man-pages	
+mariadb	https://ftp.osuosl.org	https://ftp.osuosl.org/pub/mariadb	
+marisa	https://github.com/s-yata/marisa-trie	https://github.com/s-yata/marisa-trie	https://github.com/s-yata/marisa-trie.git
+mc		https://midnight-commander.org	
+mdadm	https://git.kernel.org/pub/scm/utils/mdadm/mdadm	https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git	https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git
+media-player-info	https://gitlab.freedesktop.org/media-player-info/media-player-info	https://gitlab.freedesktop.org/media-player-info/media-player-info	https://gitlab.freedesktop.org/media-player-info/media-player-info.git
+mercurial	https://www.mercurial-scm.org	https://www.mercurial-scm.org/release	
+mesa	ftp://ftp.freedesktop.org	ftp://ftp.freedesktop.org/pub/mesa	
+meson	https://github.com/mesonbuild/meson	https://github.com/mesonbuild/meson	https://github.com/mesonbuild/meson.git
+meson-python	https://github.com/mesonbuild/meson-python	https://github.com/mesonbuild/meson-python	https://github.com/mesonbuild/meson-python.git
+minicom	https://salsa.debian.org	https://salsa.debian.org/minicom-team/minicom	
+mlt	https://github.com/mltframework/mlt	https://github.com/mltframework/mlt/releases/download/v7.42.0/mlt-7.42.0.tar.gz	https://github.com/mltframework/mlt.git
+mold	https://github.com/rui314/mold	https://github.com/rui314/mold	https://github.com/rui314/mold.git
+moon-buggy	https://www.seehuhn.de	https://www.seehuhn.de/pages/moon-buggy	
+moreutils	https://joeyh.name	https://joeyh.name/code/moreutils	
+mosh		https://mosh.org	
+most	https://www.jedsoft.org	https://www.jedsoft.org/releases/most	
+motif	https://github.com/thentenaar/motif	https://github.com/thentenaar/motif	https://github.com/thentenaar/motif.git
+mousepad	https://gitlab.xfce.org/apps/mousepad	https://archive.xfce.org/src/apps/mousepad/0.7	https://gitlab.xfce.org/apps/mousepad.git
+movit		https://movit.sesse.net	
+mpfr		https://www.mpfr.org	
+mpg123	https://mpg123.org	https://mpg123.org/download	
+mpv	https://github.com/mpv-player/mpv	https://github.com/mpv-player/mpv	https://github.com/mpv-player/mpv.git
+mpv-mpris	https://github.com/hoyon/mpv-mpris	https://github.com/hoyon/mpv-mpris	https://github.com/hoyon/mpv-mpris.git
+mtdev	http://bitmath.org	http://bitmath.org/code/mtdev	
+mtr	https://github.com/traviscross/mtr	https://github.com/traviscross/mtr	https://github.com/traviscross/mtr.git
+mujs	https://mujs.com	https://mujs.com/downloads	
+mutt	http://ftp.mutt.org	http://ftp.mutt.org/pub/mutt	
+mypaint-brushes	https://github.com/mypaint/mypaint-brushes	https://github.com/mypaint/mypaint-brushes	https://github.com/mypaint/mypaint-brushes.git
+ncompress	https://github.com/vapier/ncompress	https://github.com/vapier/ncompress	https://github.com/vapier/ncompress.git
+ncurses	https://invisible-mirror.net	https://invisible-mirror.net/archives/ncurses/current	
+ndctl	https://github.com/pmem/ndctl	https://github.com/pmem/ndctl	https://github.com/pmem/ndctl.git
+neon	https://notroj.github.io	https://notroj.github.io/neon	
+net-snmp	https://git.code.sf.net/p/net-snmp/code	https://sourceforge.net/projects/net-snmp	https://git.code.sf.net/p/net-snmp/code
+netatalk		https://netatalk.sourceforge.io	
+nethack	https://www.nethack.org	https://www.nethack.org/download/5.0.1/nethack-501-src.tgz	
+newt	https://releases.pagure.org	https://releases.pagure.org/newt	
+nfs-utils	https://www.kernel.org	https://www.kernel.org/pub/linux/utils/nfs-utils	
+nftables	https://www.netfilter.org	https://www.netfilter.org/projects/nftables/files/nftables-1.1.7.tar.xz.sig	
+nghttp2	https://github.com/nghttp2/nghttp2	https://github.com/nghttp2/nghttp2	https://github.com/nghttp2/nghttp2.git
+nghttp3	https://github.com/ngtcp2/nghttp3	https://github.com/ngtcp2/nghttp3	https://github.com/ngtcp2/nghttp3.git
+ngtcp2	https://github.com/ngtcp2/ngtcp2	https://github.com/ngtcp2/ngtcp2	https://github.com/ngtcp2/ngtcp2.git
+ninja	https://github.com/ninja-build/ninja	https://github.com/ninja-build/ninja	https://github.com/ninja-build/ninja.git
+nlohmann-json	https://github.com/nlohmann/json	https://github.com/nlohmann/json	https://github.com/nlohmann/json.git
+nmap	https://nmap.org	https://nmap.org/download.html	
+nn	https://www.nndev.org	https://www.nndev.org/pub/nn-6.7/nn-6.7.5.tar.gz	
+nodejs	https://nodejs.org	https://nodejs.org/dist	
+noto-cjk-fonts-ttf	https://github.com/googlefonts/noto-cjk	https://github.com/googlefonts/noto-cjk	https://github.com/googlefonts/noto-cjk.git
+noto-emoji	https://github.com/googlei18n/noto-emoji	https://github.com/googlei18n/noto-emoji	https://github.com/googlei18n/noto-emoji.git
+noto-fonts-ttf	https://github.com/notofonts/notofonts.github.io	https://github.com/notofonts/notofonts.github.io	https://github.com/notofonts/notofonts.github.io.git
+nss-mdns	https://github.com/avahi/nss-mdns	https://github.com/avahi/nss-mdns	https://github.com/avahi/nss-mdns.git
+nss-pam-ldapd	https://arthurdejong.org	https://arthurdejong.org/nss-pam-ldapd	
+ntfs-3g	https://github.com/tuxera/ntfs-3g	https://github.com/tuxera/ntfs-3g	https://github.com/tuxera/ntfs-3g.git
+ntp	https://www.ntp.org	https://www.ntp.org/downloads	
+nvme-cli	https://github.com/linux-nvme/nvme-cli	https://github.com/linux-nvme/nvme-cli	https://github.com/linux-nvme/nvme-cli.git
+ocl-icd	https://github.com/OCL-dev/ocl-icd	https://github.com/OCL-dev/ocl-icd	https://github.com/OCL-dev/ocl-icd.git
+olm	https://gitlab.matrix.org	https://gitlab.matrix.org/matrix-org/olm/-/archive/3.2.16/olm-3.2.16.tar.gz	
+oniguruma	https://github.com/kkos/oniguruma	https://github.com/kkos/oniguruma	https://github.com/kkos/oniguruma.git
+openal-soft	https://openal-soft.org	https://openal-soft.org/openal-releases	
+openblas	https://github.com/xianyi/OpenBLAS	https://github.com/xianyi/OpenBLAS	https://github.com/xianyi/OpenBLAS.git
+opencl-headers	https://github.com/KhronosGroup/OpenCL-Headers	https://github.com/KhronosGroup/OpenCL-Headers/releases	https://github.com/KhronosGroup/OpenCL-Headers.git
+opencv	https://github.com/opencv/opencv	https://github.com/opencv/opencv	https://github.com/opencv/opencv.git
+openexr	https://github.com/AcademySoftwareFoundation/openexr	https://github.com/AcademySoftwareFoundation/openexr	https://github.com/AcademySoftwareFoundation/openexr.git
+openjpeg	https://github.com/uclouvain/openjpeg	https://github.com/uclouvain/openjpeg	https://github.com/uclouvain/openjpeg.git
+openjph	https://github.com/aous72/OpenJPH	https://github.com/aous72/OpenJPH	https://github.com/aous72/OpenJPH.git
+openldap	ftp://ftp.OpenLDAP.org	ftp://ftp.OpenLDAP.org/pub/OpenLDAP/openldap-release	
+openresolv	https://github.com/NetworkConfiguration/openresolv	https://github.com/NetworkConfiguration/openresolv	https://github.com/NetworkConfiguration/openresolv.git
+openrsync	https://github.com/kristapsdz/openrsync	https://github.com/kristapsdz/openrsync	https://github.com/kristapsdz/openrsync.git
+opensc	https://github.com/OpenSC/OpenSC	https://github.com/OpenSC/OpenSC	https://github.com/OpenSC/OpenSC.git
+openssh	https://ftp.openbsd.org	https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable	
+openssl	https://github.com/openssl/openssl	https://github.com/openssl/openssl/releases	https://github.com/openssl/openssl.git
+opentimelineio	https://github.com/AcademySoftwareFoundation/OpenTimelineIO	https://github.com/AcademySoftwareFoundation/OpenTimelineIO	https://github.com/AcademySoftwareFoundation/OpenTimelineIO.git
+openvpn	https://github.com/OpenVPN/openvpn	https://github.com/OpenVPN/openvpn	https://github.com/OpenVPN/openvpn.git
+opus	https://downloads.xiph.org	https://downloads.xiph.org/releases/opus	
+p11-kit	https://github.com/p11-glue/p11-kit	https://github.com/p11-glue/p11-kit/releases	https://github.com/p11-glue/p11-kit.git
+p2c	https://alum.mit.edu	https://alum.mit.edu/www/toms/p2c	
+p8-platform	https://github.com/Pulse-Eight/platform	https://github.com/Pulse-Eight/platform	https://github.com/Pulse-Eight/platform.git
+pahole	https://git.kernel.org	https://git.kernel.org/cgit/devel/pahole/pahole.git	
+pam	https://github.com/linux-pam/linux-pam	https://github.com/linux-pam/linux-pam/releases	https://github.com/linux-pam/linux-pam.git
+pam-krb5	https://archives.eyrie.org	https://archives.eyrie.org/software/kerberos	
+pan	https://gitlab.gnome.org/GNOME/pan	https://gitlab.gnome.org/GNOME/pan	https://gitlab.gnome.org/GNOME/pan.git
+pango	https://github.com/GNOME/pango	https://github.com/GNOME/pango	https://github.com/GNOME/pango.git
+pcaudiolib	https://github.com/espeak-ng/pcaudiolib	https://github.com/espeak-ng/pcaudiolib	https://github.com/espeak-ng/pcaudiolib.git
+pciutils	ftp://atrey.karlin.mff.cuni.cz	ftp://atrey.karlin.mff.cuni.cz/pub/linux/pci	
+pcre	ftp://ftp.pcre.org	ftp://ftp.pcre.org/pub/pcre	
+pcre2	https://github.com/PCRE2Project/pcre2	https://github.com/PCRE2Project/pcre2	https://github.com/PCRE2Project/pcre2.git
+pcsc-lite	https://pcsclite.apdu.fr	https://pcsclite.apdu.fr/files	
+pdfio	https://github.com/michaelrsweet/pdfio	https://github.com/michaelrsweet/pdfio	https://github.com/michaelrsweet/pdfio.git
+phonon	https://download.kde.org	https://download.kde.org/stable/phonon	
+phonon-backend-gstreamer	https://invent.kde.org/frameworks/phonon-backend-gstreamer	http://download.kde.org/stable/phonon/phonon-backend-gstreamer	https://invent.kde.org/frameworks/phonon-backend-gstreamer.git
+phonon-backend-mpv	https://github.com/OpenProgger/phonon-mpv	https://github.com/OpenProgger/phonon-mpv	https://github.com/OpenProgger/phonon-mpv.git
+php	https://github.com/php/pie	https://github.com/php/pie	https://github.com/php/pie.git
+pipewire	https://gitlab.freedesktop.org/pipewire/pipewire	https://gitlab.freedesktop.org/pipewire/pipewire	https://gitlab.freedesktop.org/pipewire/pipewire.git
+pkgconf	https://distfiles.ariadne.space	https://distfiles.ariadne.space/pkgconf	
+poke	https://git.savannah.gnu.org/git/gnu	ftp://ftp.gnu.org/pub/gnu/poke	https://git.savannah.gnu.org/git/gnu.git
+polkit-qt-1	https://download.kde.org	https://download.kde.org/stable/polkit-qt-1	
+popt	ftp://ftp.rpm.org	ftp://ftp.rpm.org/pub/rpm/popt/releases	
+postfix	ftp://ftp.porcupine.org	ftp://ftp.porcupine.org/mirrors/postfix-release/official	
+potrace		https://potrace.sourceforge.net	
+powertop	https://github.com/fenrus75/powertop	https://github.com/fenrus75/powertop	https://github.com/fenrus75/powertop.git
+ppp	https://github.com/paulusmack/ppp	https://github.com/paulusmack/ppp	https://github.com/paulusmack/ppp.git
+procmail	https://github.com/BuGlessRB/procmail	https://github.com/BuGlessRB/procmail	https://github.com/BuGlessRB/procmail.git
+procps-ng	https://gitlab.com/procps-ng/procps	https://gitlab.com/procps-ng/procps/-/archive/v4.0.8/procps-v4.0.8.tar.gz	https://gitlab.com/procps-ng/procps.git
+protobuf	https://github.com/google/protobuf	https://github.com/google/protobuf	https://github.com/google/protobuf.git
+pssh	https://github.com/lilydjwg/pssh	https://github.com/lilydjwg/pssh/releases	https://github.com/lilydjwg/pssh.git
+pulseaudio	http://freedesktop.org	http://freedesktop.org/software/pulseaudio/releases	
+pycairo	https://github.com/pygobject/pycairo	https://github.com/pygobject/pycairo/releases/download/v1.29.2/pycairo-1.29.2.tar.gz	https://github.com/pygobject/pycairo.git
+pycups	http://pypi.python.org	http://pypi.python.org/pypi/pycups	
+pycurl	https://pypi.python.org	https://pypi.python.org/pypi/pycurl	
+pygobject3	http://ftp.gnome.org	http://ftp.gnome.org/pub/GNOME/sources/pygobject	
+pyparsing	http://pypi.python.org	http://pypi.python.org/pypi/pyparsing	
+python-Jinja2	https://pypi.org	https://pypi.org/project/Jinja2	
+python-MarkupSafe	https://pypi.org	https://pypi.org/project/Markupsafe	
+python-PyYAML	https://pypi.org	https://pypi.org/project/pyyaml	
+python-accessible-pygments	https://pypi.python.org	https://pypi.python.org/pypi/accessible-pygments	
+python-alabaster	https://pypi.org	https://pypi.org/project/alabaster	
+python-attrs	https://pypi.org	https://pypi.org/project/attrs	
+python-babel	https://pypi.org	https://pypi.org/project/babel	
+python-build	https://pypi.org	https://pypi.org/project/build	
+python-calver	https://pypi.org	https://pypi.org/project/calver	
+python-certifi	https://pypi.python.org	https://pypi.python.org/pypi/certifi	
+python-cffi	https://pypi.python.org	https://pypi.python.org/pypi/cffi	
+python-chardet	https://github.com/chardet/chardet	https://github.com/chardet/chardet	https://github.com/chardet/chardet.git
+python-charset-normalizer	https://pypi.org	https://pypi.org/project/charset_normalizer	
+python-distro	https://github.com/nir0s/distro	https://github.com/nir0s/distro	https://github.com/nir0s/distro.git
+python-dnspython	https://pypi.org	https://pypi.org/project/dnspython	
+python-docutils	https://pypi.org	https://pypi.org/project/docutils	
+python-doxypypy	https://pypi.org	https://pypi.org/project/doxypypy	
+python-doxyqml	https://pypi.org	https://pypi.org/project/doxyqml	
+python-editables	https://pypi.org	https://pypi.org/project/editables	
+python-flit-core	https://pypi.org	https://pypi.org/project/flit_core	
+python-future	https://pypi.org	https://pypi.org/project/future	
+python-glad2	https://pypi.org	https://pypi.org/project/glad2	
+python-hatch-fancy-pypi-readme	https://pypi.python.org	https://pypi.python.org/pypi/hatch-fancy-pypi-readme	
+python-hatch-vcs	https://github.com/ofek/hatch-vcs	https://github.com/ofek/hatch-vcs	https://github.com/ofek/hatch-vcs.git
+python-hatchling	https://pypi.org	https://pypi.org/project/hatchling	
+python-html5lib	https://github.com/html5lib/html5lib-python	https://github.com/html5lib/html5lib-python/archive/1.1.tar.gz	https://github.com/html5lib/html5lib-python.git
+python-idna	https://github.com/kjd/idna	https://github.com/kjd/idna	https://github.com/kjd/idna.git
+python-imagesize	https://pypi.org	https://pypi.org/project/imagesize	
+python-importlib_metadata	https://pypi.org	https://pypi.org/project/importlib-metadata	
+python-installer	https://pypi.org	https://pypi.org/project/installer	
+python-lxml	https://pypi.org	https://pypi.org/project/lxml	
+python-markdown	https://pypi.org	https://pypi.org/project/markdown	
+python-notify2	https://pypi.python.org	https://pypi.python.org/pypi/notify2	
+python-numpy	https://pypi.org	https://pypi.org/project/numpy	
+python-packaging	https://pypi.org	https://pypi.org/project/packaging	
+python-pathspec	https://pypi.org	https://pypi.org/project/pathspec	
+python-pbr	https://pypi.org	https://pypi.org/project/pbr	
+python-pillow	https://github.com/python-pillow/Pillow	https://github.com/python-pillow/Pillow	https://github.com/python-pillow/Pillow.git
+python-pip	https://pypi.python.org	https://pypi.python.org/pypi/pip	
+python-pluggy	https://pypi.org	https://pypi.org/project/pluggy	
+python-ply	https://pypi.python.org	https://pypi.python.org/pypi/ply	
+python-poetry-core	https://pypi.org	https://pypi.org/project/poetry_core	
+python-psutil	https://pypi.org	https://pypi.org/project/psutil	
+python-pybind11	https://pypi.python.org	https://pypi.python.org/pypi/pybind11	
+python-pycparser	https://pypi.python.org	https://pypi.python.org/pypi/pycparser	
+python-pygments	https://pypi.org	https://pypi.org/project/pygments	
+python-pyproject-hooks	https://pypi.org	https://pypi.org/project/pyproject_hooks	
+python-pyproject_metadata	https://pypi.org	https://pypi.org/project/pyproject-metadata	
+python-pysol_cards	https://pypi.org	https://pypi.org/project/pysol_cards	
+python-random2	https://pypi.python.org	https://pypi.python.org/pypi/random2	
+python-requests	https://github.com/requests/requests	https://github.com/requests/requests	https://github.com/requests/requests.git
+python-roman-numerals	https://pypi.org	https://pypi.org/project/roman-numerals	
+python-scikit-build-core	https://pypi.python.org	https://pypi.python.org/pypi/scikit_build_core	
+python-setuptools	https://pypi.python.org	https://pypi.python.org/pypi/setuptools	
+python-setuptools-gettext	https://pypi.org	https://pypi.org/project/setuptools-gettext	
+python-setuptools_scm	https://pypi.org	https://pypi.org/project/setuptools_scm	
+python-six	http://pypi.python.org	http://pypi.python.org/pypi/six	
+python-smartypants	https://github.com/leohemsted/smartypants.py	https://github.com/leohemsted/smartypants.py/tags	https://github.com/leohemsted/smartypants.py.git
+python-snowballstemmer	https://pypi.org	https://pypi.org/project/snowballstemmer	
+python-sphinx	https://pypi.org	https://pypi.org/project/sphinx	
+python-sphinx_rtd_theme	https://pypi.python.org	https://pypi.python.org/pypi/sphinx_rtd_theme	
+python-tomli-w	https://pypi.org	https://pypi.org/project/tomli-w	
+python-tomlkit	https://pypi.org	https://pypi.org/project/tomlkit	
+python-trove-classifiers	https://pypi.org	https://pypi.org/project/trove-classifiers	
+python-typogrify	https://pypi.org	https://pypi.org/project/typogrify	
+python-urllib3	https://pypi.org	https://pypi.org/project/urllib3	
+python-uv_build	https://pypi.org	https://pypi.org/project/uv-build	
+python-vcs_versioning	https://pypi.org	https://pypi.org/project/vcs_versioning	
+python-versioneer	https://pypi.org	https://pypi.org/project/versioneer	
+python-webencodings	https://pypi.org	https://pypi.org/project/webencodings	
+python-wheel	https://pypi.org	https://pypi.org/project/wheel	
+python-zipp	https://pypi.org	https://pypi.org/project/zipp	
+python2	http://www.python.org	http://www.python.org/ftp/python	
+python3	https://www.python.org	https://www.python.org/ftp/python	
+pyxdg	https://pypi.org	https://pypi.org/project/pyxdg	
+qalculate-gtk	https://github.com/Qalculate/qalculate-gtk	https://github.com/Qalculate/qalculate-gtk	https://github.com/Qalculate/qalculate-gtk.git
+qalculate-qt	https://github.com/Qalculate/qalculate-qt	https://github.com/Qalculate/qalculate-qt	https://github.com/Qalculate/qalculate-qt.git
+qca	https://download.kde.org	https://download.kde.org/stable/qca	
+qcoro	https://github.com/danvratil/qcoro	https://github.com/danvratil/qcoro	https://github.com/danvratil/qcoro.git
+qgpgme	https://www.gnupg.org	https://www.gnupg.org/ftp/gcrypt/qgpgme/qgpgme-2.2.0.tar.xz	
+qpdf	https://git.code.sf.net/p/qpdf/code	https://sourceforge.net/projects/qpdf/files/qpdf	https://git.code.sf.net/p/qpdf/code
+qrencode	http://fukuchi.org	http://fukuchi.org/works/qrencode	
+qt6-webengine	https://download.qt.io	https://download.qt.io/official_releases/qtwebengine/6.140/6.140.1/src/qtwebengine-everywhere-src-6.140.1.tar.xz	
+qtkeychain	https://github.com/frankosterfeld/qtkeychain	https://github.com/frankosterfeld/qtkeychain	https://github.com/frankosterfeld/qtkeychain.git
+quazip	https://github.com/stachenov/quazip	https://github.com/stachenov/quazip	https://github.com/stachenov/quazip.git
+range-v3	https://github.com/ericniebler/range-v3	https://github.com/ericniebler/range-v3	https://github.com/ericniebler/range-v3.git
+rdesktop	https://github.com/marcofortina/rdesktop	https://github.com/marcofortina/rdesktop	https://github.com/marcofortina/rdesktop.git
+rdfind	https://github.com/pauldreik/rdfind	https://github.com/pauldreik/rdfind	https://github.com/pauldreik/rdfind.git
+re2c	https://github.com/skvadrik/re2c	https://github.com/skvadrik/re2c	https://github.com/skvadrik/re2c.git
+readstat	https://github.com/WizardMac/ReadStat	https://github.com/WizardMac/ReadStat	https://github.com/WizardMac/ReadStat.git
+rinutils	https://github.com/shlomif/rinutils	https://github.com/shlomif/rinutils	https://github.com/shlomif/rinutils.git
+ristretto	https://gitlab.xfce.org/apps/ristretto	https://archive.xfce.org/src/apps/ristretto/0.14	https://gitlab.xfce.org/apps/ristretto.git
+rnnoise	https://gitlab.xiph.org	https://gitlab.xiph.org/xiph/rnnoise	
+rpcsvc-proto	https://github.com/thkukuk/rpcsvc-proto	https://github.com/thkukuk/rpcsvc-proto	https://github.com/thkukuk/rpcsvc-proto.git
+rpm	http://ftp.rpm.org	http://ftp.rpm.org/releases	
+rpm2tgz	https://gitweb.gentoo.org	https://gitweb.gentoo.org/proj/rpm2targz.git/plain/rpmoffset.c?id=9abf939441a6d38c512f8723d1c4e62a1f2af611	
+rttr	https://www.rttr.org	https://www.rttr.org/download	
+rubygem-asciidoctor	https://rubygems.org	https://rubygems.org/gems/asciidoctor	
+rxvt-unicode	https://dist.schmorp.de	https://dist.schmorp.de/rxvt-unicode	
+s-nail	http://ftp.sdaoden.eu	http://ftp.sdaoden.eu/s-nail-14.9.25.tar.xz	
+samba	https://download.samba.org	https://download.samba.org/pub/samba/stable/samba-4.25.4.tar.gz	
+sane	http://www.sane-project.org	http://www.sane-project.org/source.html	
+sassc	https://github.com/sass/sassc	https://github.com/sass/sassc	https://github.com/sass/sassc.git
+sc-im	https://github.com/andmarti1424/sc-im	https://github.com/andmarti1424/sc-im	https://github.com/andmarti1424/sc-im.git
+scdoc	https://git.sr.ht/~sircmpwn/scdoc	https://git.sr.ht/~sircmpwn/scdoc	https://git.sr.ht/~sircmpwn/scdoc.git
+scons	https://git.code.sf.net/p/scons/code	https://sourceforge.net/projects/scons/files	https://git.code.sf.net/p/scons/code
+sddm	https://github.com/sddm/sddm	https://github.com/sddm/sddm	https://github.com/sddm/sddm.git
+sdparm	https://sg.danny.cz	https://sg.danny.cz/sg/p	
+seamonkey	https://archive.seamonkey-project.org	https://archive.seamonkey-project.org/releases/2.53.25/source/seamonkey-2.53.25.source.tar.xz	
+seatd	https://git.sr.ht/~kennylevinsen/seatd	https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.3.tar.gz	https://git.sr.ht/~kennylevinsen/seatd.git
+sg3_utils	https://sg.danny.cz	https://sg.danny.cz/sg/p	
+shadow	https://github.com/shadow-maint/shadow	https://github.com/shadow-maint/shadow	https://github.com/shadow-maint/shadow.git
+shared-mime-info	https://gitlab.freedesktop.org/xdg/shared-mime-info	https://gitlab.freedesktop.org/xdg/shared-mime-info	https://gitlab.freedesktop.org/xdg/shared-mime-info.git
+simdutf	https://github.com/simdutf/simdutf	https://github.com/simdutf/simdutf	https://github.com/simdutf/simdutf.git
+sip	https://pypi.org	https://pypi.org/project/SIP	
+skkdic	http://pkgs.fedoraproject.org	http://pkgs.fedoraproject.org/repo/pkgs/skkdic	
+slang	https://www.jedsoft.org	https://www.jedsoft.org/releases/slang	
+slrn	http://jedsoft.org	http://jedsoft.org/releases/slrn	
+smartmontools	https://git.code.sf.net/p/smartmontools/code	https://sourceforge.net/projects/smartmontools/files/smartmontools	https://git.code.sf.net/p/smartmontools/code
+snownews	https://git.code.sf.net/p/snownews/code	https://sourceforge.net/projects/snownews	https://git.code.sf.net/p/snownews/code
+socat	http://www.dest-unreach.org	http://www.dest-unreach.org/socat/download	
+sof-firmware	https://github.com/thesofproject/sof-bin	https://github.com/thesofproject/sof-bin	https://github.com/thesofproject/sof-bin.git
+soma	http://tty1.uk/slackbuilds/noversion/soma/	http://git.tty1.uk/cgit.cgi/soma/snapshot/soma-3.3.7.tar.gz	
+sound-theme-freedesktop	http://freedesktop.org	http://freedesktop.org/wiki/Specifications/sound-theme-spec	
+sox	https://codeberg.org/sox_ng/sox_ng	https://codeberg.org/sox_ng/sox_ng	https://codeberg.org/sox_ng/sox_ng.git
+spdlog	https://github.com/gabime/spdlog	https://github.com/gabime/spdlog	https://github.com/gabime/spdlog.git
+speech-dispatcher	https://github.com/brailcom/speechd	https://github.com/brailcom/speechd	https://github.com/brailcom/speechd.git
+speex	https://github.com/xiph/speex	https://github.com/xiph/speex	https://github.com/xiph/speex.git
+speexdsp	https://github.com/xiph/speexdsp	https://github.com/xiph/speexdsp	https://github.com/xiph/speexdsp.git
+spice	https://www.spice-space.org	https://www.spice-space.org/download/releases/spice-server/spice-0.16.0.tar.xz	
+spice-protocol	https://www.spice-space.org	https://www.spice-space.org/download/releases/spice-protocol-0.14.5.tar.xz	
+spirv-llvm-translator	https://github.com/KhronosGroup/SPIRV-LLVM-Translator	https://github.com/KhronosGroup/SPIRV-LLVM-Translator	https://github.com/KhronosGroup/SPIRV-LLVM-Translator.git
+spleen	https://github.com/fcambus/spleen	https://github.com/fcambus/spleen	https://github.com/fcambus/spleen.git
+sqlite	https://www.sqlite.org	https://www.sqlite.org/download.html	
+sshfs	https://github.com/libfuse/sshfs	https://github.com/libfuse/sshfs	https://github.com/libfuse/sshfs.git
+ssr	https://github.com/MaartenBaert/ssr	https://github.com/MaartenBaert/ssr	https://github.com/MaartenBaert/ssr.git
+stb	https://github.com/nothings/stb	https://github.com/nothings/stb	https://github.com/nothings/stb.git
+stellarsolver	https://github.com/rlancaste/stellarsolver	https://github.com/rlancaste/stellarsolver	https://github.com/rlancaste/stellarsolver.git
+strace	https://github.com/strace/strace	https://github.com/strace/strace	https://github.com/strace/strace.git
+stunnel	https://www.stunnel.org	https://www.stunnel.org/downloads.html	
+sudo	https://www.sudo.ws	https://www.sudo.ws/dist	
+suitesparse	https://github.com/DrTimothyAldenDavis/SuiteSparse	https://github.com/DrTimothyAldenDavis/SuiteSparse	https://github.com/DrTimothyAldenDavis/SuiteSparse.git
+swig	https://git.code.sf.net/p/swig/code	https://sourceforge.net/projects/swig/files/swig	https://git.code.sf.net/p/swig/code
+sysfsutils	https://github.com/linux-ras/sysfsutils	https://github.com/linux-ras/sysfsutils	https://github.com/linux-ras/sysfsutils.git
+sysklogd	https://github.com/troglobit/sysklogd	https://github.com/troglobit/sysklogd	https://github.com/troglobit/sysklogd.git
+sysstat	https://github.com/sysstat/sysstat	https://github.com/sysstat/sysstat	https://github.com/sysstat/sysstat.git
+sysvinit	https://codeberg.org/thejessesmith/sysvinit	https://codeberg.org/thejessesmith/sysvinit/releases/download/3.18/sysvinit-3.18.tar.xz	https://codeberg.org/thejessesmith/sysvinit.git
+taglib		https://taglib.org	
+tcl	https://www.tcl.tk	https://www.tcl.tk/software/tcltk/download.html	
+tclx	https://github.com/flightaware/tclx	https://github.com/flightaware/tclx	https://github.com/flightaware/tclx.git
+tcsh	ftp://ftp.astron.com	ftp://ftp.astron.com/pub/tcsh	
+tesseract	https://github.com/tesseract-ocr/tesseract	https://github.com/tesseract-ocr/tesseract	https://github.com/tesseract-ocr/tesseract.git
+texlive	https://ftp.math.utah.edu	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2024/texlive-20240312-source.tar.xz	
+tftp-hpa	https://git.kernel.org/pub/scm/network/tftp/tftp-hpa	https://git.kernel.org/pub/scm/network/tftp/tftp-hpa.git	https://git.kernel.org/pub/scm/network/tftp/tftp-hpa.git
+thunar	https://gitlab.xfce.org/xfce/thunar	https://archive.xfce.org/src/xfce/thunar/4.20	https://gitlab.xfce.org/xfce/thunar.git
+thunar-volman	https://gitlab.xfce.org/xfce/thunar-volman	https://archive.xfce.org/src/xfce/thunar-volman/4.20	https://gitlab.xfce.org/xfce/thunar-volman.git
+tidy-html5	https://github.com/htacg/tidy-html5	https://github.com/htacg/tidy-html5	https://github.com/htacg/tidy-html5.git
+timedated	https://forge.slackware.nl	https://forge.slackware.nl/rizitis/timedated	
+tin	ftp://ftp.tin.org:	ftp://ftp.tin.org:/pub/news/clients/tin	
+tinyxml2	https://github.com/leethomason/tinyxml2	https://github.com/leethomason/tinyxml2	https://github.com/leethomason/tinyxml2.git
+tk	https://www.tcl.tk	https://www.tcl.tk/software/tcltk/download.html	
+tmux	https://github.com/tmux/tmux	https://github.com/tmux/tmux	https://github.com/tmux/tmux.git
+traceroute	https://git.code.sf.net/p/traceroute/code	https://sourceforge.net/projects/traceroute/files	https://git.code.sf.net/p/traceroute/code
+tree	https://gitlab.com/OldManProgrammer/unix-tree	https://gitlab.com/OldManProgrammer/unix-tree	https://gitlab.com/OldManProgrammer/unix-tree.git
+tree-sitter	https://github.com/tree-sitter/tree-sitter	https://github.com/tree-sitter/tree-sitter	https://github.com/tree-sitter/tree-sitter.git
+ttf-tlwg	https://linux.thai.net	https://linux.thai.net/pub/thailinux/software/fonts-tlwg/fonts	
+tumbler	https://gitlab.xfce.org/xfce/tumbler	http://archive.xfce.org/src/xfce/tumbler/4.20	https://gitlab.xfce.org/xfce/tumbler.git
+udisks2	https://github.com/storaged-project/udisks	https://github.com/storaged-project/udisks	https://github.com/storaged-project/udisks.git
+undervolt	https://github.com/georgewhewell/undervolt	https://github.com/georgewhewell/undervolt	https://github.com/georgewhewell/undervolt.git
+universal-ctags	https://github.com/universal-ctags/ctags	https://github.com/universal-ctags/ctags	https://github.com/universal-ctags/ctags.git
+upower	https://gitlab.freedesktop.org/upower/upower	https://gitlab.freedesktop.org/upower/upower/-/releases	https://gitlab.freedesktop.org/upower/upower.git
+usb_modeswitch	https://www.draisberghof.de	https://www.draisberghof.de/usb_modeswitch/usb-modeswitch-2.6.3.tar.bz2	
+usbmuxd	https://github.com/libimobiledevice/usbmuxd	https://github.com/libimobiledevice/usbmuxd	https://github.com/libimobiledevice/usbmuxd.git
+usbredir	https://www.spice-space.org	https://www.spice-space.org/download/usbredir/usbredir-0.15.0.tar.xz	
+usbutils	https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/usbutils	https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/usbutils.git	https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/usbutils.git
+userspace-rcu		https://liburcu.org	
+utempter	https://github.com/altlinux/libutempter	https://github.com/altlinux/libutempter	https://github.com/altlinux/libutempter.git
+utf8proc	https://github.com/JuliaStrings/utf8proc	https://github.com/JuliaStrings/utf8proc	https://github.com/JuliaStrings/utf8proc.git
+v4l-utils	https://linuxtv.org	https://linuxtv.org/downloads/v4l-utils	
+valgrind	http://sourceware.org	http://sourceware.org/pub/valgrind	
+vbetool	http://www.codon.org.uk/~mjg59/vbetool/	http://www.codon.org.uk/~mjg59/vbetool/download/vbetool-1.1.tar.gz	
+vde2	https://github.com/virtualsquare/vde-2	https://github.com/virtualsquare/vde-2	https://github.com/virtualsquare/vde-2.git
+vid.stab	https://github.com/georgmartius/vid.stab	https://github.com/georgmartius/vid.stab	https://github.com/georgmartius/vid.stab.git
+vim	https://github.com/vim/vim	https://github.com/vim/vim	https://github.com/vim/vim.git
+vim-gvim	https://github.com/vim/vim	https://github.com/vim/vim	https://github.com/vim/vim.git
+virglrenderer	https://gitlab.freedesktop.org/virgl/virglrenderer	https://gitlab.freedesktop.org/virgl/virglrenderer	https://gitlab.freedesktop.org/virgl/virglrenderer.git
+volume_key	https://pagure.io	https://pagure.io/volume_key/releases	
+vorbis-tools	https://xiph.org	https://xiph.org/downloads	
+vte	https://gitlab.gnome.org/GNOME/vte	https://gitlab.gnome.org/GNOME/vte	https://gitlab.gnome.org/GNOME/vte.git
+wasm-component-ld	https://github.com/bytecodealliance/wasm-component-ld	https://github.com/bytecodealliance/wasm-component-ld	https://github.com/bytecodealliance/wasm-component-ld.git
+wavpack	https://github.com/dbry/WavPack	https://github.com/dbry/WavPack	https://github.com/dbry/WavPack.git
+wayland	https://gitlab.freedesktop.org/wayland/wayland	https://wayland.freedesktop.org/releases.html	https://gitlab.freedesktop.org/wayland/wayland.git
+wayland-protocols	https://gitlab.freedesktop.org/wayland/wayland	https://wayland.freedesktop.org/releases.html	https://gitlab.freedesktop.org/wayland/wayland.git
+wayland-utils	https://gitlab.freedesktop.org/wayland/wayland-utils	https://gitlab.freedesktop.org/wayland/wayland-utils/-/archive/1.3.0/wayland-utils-1.3.0.tar.gz	https://gitlab.freedesktop.org/wayland/wayland-utils.git
+wcslib	ftp://ftp.atnf.csiro.au	ftp://ftp.atnf.csiro.au/pub/software/wcslib	
+whois	https://github.com/rfc1036/whois	https://github.com/rfc1036/whois	https://github.com/rfc1036/whois.git
+windowmaker	https://github.com/window-maker/wmaker	https://github.com/window-maker/wmaker	https://github.com/window-maker/wmaker.git
+wireguard-tools	https://git.zx2c4.com/wireguard-tools	https://git.zx2c4.com/wireguard-tools	https://git.zx2c4.com/wireguard-tools.git
+wireless-regdb	https://kernel.org	https://kernel.org/pub/software/network/wireless-regdb	
+wireless_tools	https://hewlettpackard.github.io	https://hewlettpackard.github.io/wireless-tools/Tools.html	
+wireplumber	https://gitlab.freedesktop.org/pipewire/wireplumber	https://gitlab.freedesktop.org/pipewire/wireplumber	https://gitlab.freedesktop.org/pipewire/wireplumber.git
+wlroots	https://gitlab.freedesktop.org/wlroots/wlroots	https://gitlab.freedesktop.org/wlroots/wlroots	https://gitlab.freedesktop.org/wlroots/wlroots.git
+wpa_supplicant	https://w1.fi	https://w1.fi/wpa_supplicant	
+wsdd2	https://github.com/Netgear/wsdd2	https://github.com/Netgear/wsdd2	https://github.com/Netgear/wsdd2.git
+x11-ssh-askpass	http://www.jmknoble.net/software/x11-ssh-askpass/	http://www.jmknoble.net/software/x11-ssh-askpass/x11-ssh-askpass-1.2.4.1.tar.gz	
+x3270	https://github.com/pmattes/x3270	https://github.com/pmattes/x3270	https://github.com/pmattes/x3270.git
+xcb-imdkit	https://download.fcitx-im.org	https://download.fcitx-im.org/fcitx5/xcb-imdkit	
+xcm	https://github.com/oyranos-cms/xcm	https://github.com/oyranos-cms/xcm/releases	https://github.com/oyranos-cms/xcm.git
+xdg-desktop-portal	https://github.com/flatpak/xdg-desktop-portal	https://github.com/flatpak/xdg-desktop-portal	https://github.com/flatpak/xdg-desktop-portal.git
+xdg-desktop-portal-gtk	https://github.com/flatpak/xdg-desktop-portal-gtk	https://github.com/flatpak/xdg-desktop-portal-gtk	https://github.com/flatpak/xdg-desktop-portal-gtk.git
+xdg-utils	https://gitlab.freedesktop.org/xdg/xdg-utils	https://gitlab.freedesktop.org/xdg/xdg-utils	https://gitlab.freedesktop.org/xdg/xdg-utils.git
+xfce4-appfinder	https://gitlab.xfce.org/xfce/xfce4-appfinder	http://archive.xfce.org/src/xfce/xfce4-appfinder/4.20	https://gitlab.xfce.org/xfce/xfce4-appfinder.git
+xfce4-clipman-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-clipman-plugin	http://archive.xfce.org/src/panel-plugins/xfce4-clipman-plugin/1.7	https://gitlab.xfce.org/panel-plugins/xfce4-clipman-plugin.git
+xfce4-dev-tools	https://gitlab.xfce.org/xfce/xfce4-dev-tools	http://archive.xfce.org/src/xfce/xfce4-dev-tools/4.20	https://gitlab.xfce.org/xfce/xfce4-dev-tools.git
+xfce4-notifyd	https://gitlab.xfce.org/apps/xfce4-notifyd	http://archive.xfce.org/src/apps/xfce4-notifyd/0.9	https://gitlab.xfce.org/apps/xfce4-notifyd.git
+xfce4-panel	https://gitlab.xfce.org/xfce/xfce4-panel	https://archive.xfce.org/src/xfce/xfce4-panel/4.20	https://gitlab.xfce.org/xfce/xfce4-panel.git
+xfce4-panel-profiles	https://github.com/xfce-mirror/xfce4-panel-profiles	https://github.com/xfce-mirror/xfce4-panel-profiles	https://github.com/xfce-mirror/xfce4-panel-profiles.git
+xfce4-power-manager	https://gitlab.xfce.org/xfce/xfce4-power-manager	https://archive.xfce.org/src/xfce/xfce4-power-manager/4.20	https://gitlab.xfce.org/xfce/xfce4-power-manager.git
+xfce4-pulseaudio-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-pulseaudio-plugin	http://archive.xfce.org/src/panel-plugins/xfce4-pulseaudio-plugin/0.5	https://gitlab.xfce.org/panel-plugins/xfce4-pulseaudio-plugin.git
+xfce4-screensaver	https://gitlab.xfce.org/apps/xfce4-screensaver	http://archive.xfce.org/src/apps/xfce4-screensaver	https://gitlab.xfce.org/apps/xfce4-screensaver.git
+xfce4-screenshooter	https://gitlab.xfce.org/apps/xfce4-screenshooter	http://archive.xfce.org/src/apps/xfce4-screenshooter/1.11	https://gitlab.xfce.org/apps/xfce4-screenshooter.git
+xfce4-session	https://gitlab.xfce.org/xfce/xfce4-session	http://archive.xfce.org/src/xfce/xfce4-session/4.20	https://gitlab.xfce.org/xfce/xfce4-session.git
+xfce4-settings	https://gitlab.xfce.org/xfce/xfce4-settings	http://archive.xfce.org/src/xfce/xfce4-settings/4.20	https://gitlab.xfce.org/xfce/xfce4-settings.git
+xfce4-systemload-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-systemload-plugin	http://archive.xfce.org/src/panel-plugins/xfce4-systemload-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-systemload-plugin.git
+xfce4-taskmanager	https://gitlab.xfce.org/apps/xfce4-taskmanager	http://archive.xfce.org/src/apps/xfce4-taskmanager	https://gitlab.xfce.org/apps/xfce4-taskmanager.git
+xfce4-terminal	https://gitlab.xfce.org/apps/xfce4-terminal	http://archive.xfce.org/src/apps/xfce4-terminal/1.2	https://gitlab.xfce.org/apps/xfce4-terminal.git
+xfce4-weather-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-weather-plugin	https://archive.xfce.org/src/panel-plugins/xfce4-weather-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-weather-plugin.git
+xfce4-whiskermenu-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-whiskermenu-plugin	https://archive.xfce.org/src/panel-plugins/xfce4-whiskermenu-plugin/2.10	https://gitlab.xfce.org/panel-plugins/xfce4-whiskermenu-plugin.git
+xfce4-xkb-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-xkb-plugin	https://archive.xfce.org/src/panel-plugins/xfce4-xkb-plugin	https://gitlab.xfce.org/panel-plugins/xfce4-xkb-plugin.git
+xfconf	https://gitlab.xfce.org/xfce/xfconf	http://archive.xfce.org/src/xfce/xfconf/4.20	https://gitlab.xfce.org/xfce/xfconf.git
+xfdesktop	https://gitlab.xfce.org/xfce/xfdesktop	https://archive.xfce.org/src/xfce/xfdesktop/4.20	https://gitlab.xfce.org/xfce/xfdesktop.git
+xfsdump	https://kernel.org	https://kernel.org/pub/linux/utils/fs/xfs	
+xfsprogs	https://www.kernel.org	https://www.kernel.org/pub/linux/utils/fs/xfs	
+xfwm4	https://gitlab.xfce.org/xfce/xfwm4	http://archive.xfce.org/src/xfce/xfwm4/4.20	https://gitlab.xfce.org/xfce/xfwm4.git
+xine-ui	https://git.code.sf.net/p/xine/code	https://sourceforge.net/projects/xine/files/xine-ui	https://git.code.sf.net/p/xine/code
+xmltoman	https://github.com/atsb/xmltoman	https://github.com/atsb/xmltoman	https://github.com/atsb/xmltoman.git
+xpaint	https://git.code.sf.net/p/sf-xpaint/code	https://sourceforge.net/projects/sf-xpaint	https://git.code.sf.net/p/sf-xpaint/code
+xpdf		https://www.xpdfreader.com	
+xsimd	https://github.com/xtensor-stack/xsimd	https://github.com/xtensor-stack/xsimd	https://github.com/xtensor-stack/xsimd.git
+xsnow	https://www.ratrabbit.nl	https://www.ratrabbit.nl/ratrabbit/xsnow/downloads/index.html	
+xterm	https://invisible-island.net	https://invisible-island.net/archives/xterm	
+xxHash	https://github.com/Cyan4973/xxHash	https://github.com/Cyan4973/xxHash	https://github.com/Cyan4973/xxHash.git
+xz	https://github.com/tukaani-project/xz	https://github.com/tukaani-project/xz	https://github.com/tukaani-project/xz.git
+zint	https://git.code.sf.net/p/zint/code	https://sourceforge.net/projects/zint/files	https://git.code.sf.net/p/zint/code
+zlib	https://www.zlib.net	https://www.zlib.net/zlib-1.4.tar.xz	
+zsh	ftp://ftp.zsh.org	ftp://ftp.zsh.org/zsh	
+zstd	https://github.com/facebook/zstd	https://github.com/facebook/zstd	https://github.com/facebook/zstd.git
+zug	https://github.com/arximboldi/zug	https://github.com/arximboldi/zug	https://github.com/arximboldi/zug.git
+zxing-cpp	https://github.com/zxing-cpp/zxing-cpp	https://github.com/zxing-cpp/zxing-cpp	https://github.com/zxing-cpp/zxing-cpp.git
