@@ -26,6 +26,8 @@ type SBRecipe struct {
 	Lines int
 }
 
+// 不含 rust 与 kernel 相关配方：rust 由 ./sab --rustpkg 出包，内核由 ./sab --kernel 出包，
+// 这两条路径是专用实现（带官方工具链与内核四包结构），配方表里重复会互相打架。
 var SBRecipes = map[string]SBRecipe{
 	"AMF-headers": {
 		Name: "AMF-headers",
@@ -21830,29 +21832,6 @@ var SBRecipes = map[string]SBRecipe{
 		HasDoinst: false,
 		Complex: true,
 		Lines: 122,
-	},
-	"rust": {
-		Name: "rust",
-		Dir: "rust",
-		PKGNAM: "rust",
-		VersionExpr: "${VERSION:-1.100.1}",
-		Build: "2",
-		SourceHint: "$SRCNAM-$VERSION-src.tar.?z",
-		Tool: "custom",
-		Home: "",
-		Download: "",
-		Git: "",
-		ConfigureArgs: nil,
-		CMakeArgs: nil,
-		MesonArgs: nil,
-		QMakeArgs: nil,
-		MakeCmds: nil,
-		Patches: []string{"link_libffi.diff.gz", "compile.rs.lib.diff", "0004-compiler-Use-wasm-ld-for-wasm-targets.patch"},
-		SlackBuildPatches: []string{"rust-nozstd.patch(已包含)"},
-		HasSlackDesc: true,
-		HasDoinst: true,
-		Complex: true,
-		Lines: 373,
 	},
 	"rust-bindgen": {
 		Name: "rust-bindgen",

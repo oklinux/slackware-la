@@ -1440,3 +1440,11 @@
 2026-12-31 16:03:18 [build ] xorg 整组 353/353：xorg-docs
 2026-12-31 16:03:18 [ERR   ] xorg 整组：失败 1 个：compiz
 2026-12-31 16:03:18 [RESULT] xorg               FAIL rc=1
+2026-12-31 16:19:40 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:19:40 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:19:40 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:19:40 [ERR   ] rust / cargo 由专用路径出包，不用配方：./sab --rustpkg（官方工具链，含 rustc + cargo）
+2026-12-31 16:19:40 [RESULT] buildllvm          FAIL rc=2
+2026-12-31 16:19:40 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:19:40 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:19:40 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错

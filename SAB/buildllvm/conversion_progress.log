@@ -92,29 +92,29 @@
 [ 920/1151] 本10个: python-versioneer,python-webencodings,python-wheel,python-zipp,python2,python3,pyxdg,qalculate-gtk,qalculate-qt,qemu | 已套用SlackBuild补丁的包累计 45
 [ 930/1151] 本10个: qpdf,qrencode,qt5,qt6,qt6-webengine,qtkeychain,quazip,quota,radeontool,range-v3 | 已套用SlackBuild补丁的包累计 49
 [ 940/1151] 本10个: rcs,rdesktop,rdfind,rdist,re2c,readline,readstat,rinutils,rnnoise,rp-pppoe | 已套用SlackBuild补丁的包累计 51
-[ 950/1151] 本10个: rpcbind,rpcsvc-proto,rpm,rpm2tgz,rsync,rttr,ruby,rubygem-asciidoctor,rust,rust-bindgen | 已套用SlackBuild补丁的包累计 52
-[ 960/1151] 本10个: rxvt-unicode,rzip,s-nail,samba,sane,sassc,sazanami-fonts-ttf,sbc,sc,sc-im | 已套用SlackBuild补丁的包累计 52
-[ 970/1151] 本10个: scdoc,scons,screen,sddm,sdl,sdparm,seamonkey,seatd,sed,seejpeg | 已套用SlackBuild补丁的包累计 53
-[ 980/1151] 本10个: serf,seyon,sg3_utils,shadow,shared-mime-info,sharutils,simdutf,sinhala_lklug-font-ttf,sip,skkdic | 已套用SlackBuild补丁的包累计 54
-[ 990/1151] 本10个: slackpkg,slacktrack,slang,slang1,slrn,smartmontools,snownews,socat,sof-firmware,soma | 已套用SlackBuild补丁的包累计 54
-[1000/1151] 本10个: sound-theme-freedesktop,sox,spdlog,speech-dispatcher,speex,speexdsp,spice,spice-protocol,spirv-llvm-translator,spleen | 已套用SlackBuild补丁的包累计 55
-[1010/1151] 本10个: splitvt,sqlite,squashfs-tools,sshfs,ssr,startup-notification,stb,stow,strace,stunnel | 已套用SlackBuild补丁的包累计 55
-[1020/1151] 本10个: subversion,sudo,suitesparse,svgalib,swig,sysfsutils,sysklogd,syslinux,sysstat,system-config-printer | 已套用SlackBuild补丁的包累计 56
-[1030/1151] 本10个: sysvinit,sysvinit-functions,sysvinit-scripts,t1lib,taglib,talloc,tango-icon-theme,tango-icon-theme-extras,tar,tcl | 已套用SlackBuild补丁的包累计 56
-[1040/1151] 本10个: tclx,tcp_wrappers,tcpdump,tcsh,tdb,telnet,terminus-font,tesseract,tevent,texinfo | 已套用SlackBuild补丁的包累计 57
-[1050/1151] 本10个: texlive,tftp-hpa,thin-provisioning-tools,tibmachuni-font-ttf,tidy-html5,time,timedated,tin,tix,tk | 已套用SlackBuild补丁的包累计 57
-[1060/1151] 本10个: tmux,traceroute,tree,tree-sitter,ttf-indic-fonts,ttf-tlwg,udisks2,ulogd,unarj,undervolt | 已套用SlackBuild补丁的包累计 58
-[1070/1151] 本10个: unicode-ucd,universal-ctags,upower,urw-core35-fonts-otf,usb_modeswitch,usbmuxd,usbredir,usbutils,userspace-rcu,utempter | 已套用SlackBuild补丁的包累计 59
-[1080/1151] 本10个: utf8proc,util-linux,uucp,v4l-utils,vala,valgrind,vbetool,vde2,vid.stab,vim | 已套用SlackBuild补丁的包累计 60
-[1090/1151] 本10个: vim-gvim,virglrenderer,vlan,volume_key,vorbis-tools,vsftpd,vte,vulkan-sdk,wasm-component-ld,wavpack | 已套用SlackBuild补丁的包累计 61
-[1100/1151] 本10个: wayland,wayland-protocols,wayland-utils,wget,wget2,which,whois,windowmaker,wireguard-tools,wireless-regdb | 已套用SlackBuild补丁的包累计 61
-[1110/1151] 本10个: wireless_tools,wireplumber,wlroots,woff2,wpa_supplicant,wqy-zenhei-font-ttf,wsdd2,x11,x11-skel,x11-ssh-askpass | 已套用SlackBuild补丁的包累计 61
-[1120/1151] 本10个: x3270,xaos,xapian-core,xcb-imdkit,xcm,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-user-dirs,xdg-utils,xfig | 已套用SlackBuild补丁的包累计 63
-[1130/1151] 本10个: xfsdump,xfsprogs,xgames,xine-lib,xine-ui,xlockmore,xmltoman,xmms,xorg-server-xwayland,xorriso | 已套用SlackBuild补丁的包累计 64
-[1140/1151] 本10个: xpaint,xpdf,xsane,xscreensaver,xsnow,xterm,xxHash,xz,yasm,yptools | 已套用SlackBuild补丁的包累计 64
-[1150/1151] 本10个: ytalk,zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug | 已套用SlackBuild补丁的包累计 65
-[1151/1151] 本10个: zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug,zxing-cpp | 已套用SlackBuild补丁的包累计 65
+[ 950/1151] 本10个: rpcbind,rpcsvc-proto,rpm,rpm2tgz,rsync,rttr,ruby,rubygem-asciidoctor,rust-bindgen, | 已套用SlackBuild补丁的包累计 51
+[ 960/1151] 本10个: rzip,s-nail,samba,sane,sassc,sazanami-fonts-ttf,sbc,sc,sc-im, | 已套用SlackBuild补丁的包累计 51
+[ 970/1151] 本10个: scons,screen,sddm,sdl,sdparm,seamonkey,seatd,sed,seejpeg, | 已套用SlackBuild补丁的包累计 52
+[ 980/1151] 本10个: seyon,sg3_utils,shadow,shared-mime-info,sharutils,simdutf,sinhala_lklug-font-ttf,sip,skkdic, | 已套用SlackBuild补丁的包累计 53
+[ 990/1151] 本10个: slacktrack,slang,slang1,slrn,smartmontools,snownews,socat,sof-firmware,soma, | 已套用SlackBuild补丁的包累计 53
+[1000/1151] 本10个: sox,spdlog,speech-dispatcher,speex,speexdsp,spice,spice-protocol,spirv-llvm-translator,spleen, | 已套用SlackBuild补丁的包累计 54
+[1010/1151] 本10个: sqlite,squashfs-tools,sshfs,ssr,startup-notification,stb,stow,strace,stunnel, | 已套用SlackBuild补丁的包累计 54
+[1020/1151] 本10个: sudo,suitesparse,svgalib,swig,sysfsutils,sysklogd,syslinux,sysstat,system-config-printer, | 已套用SlackBuild补丁的包累计 55
+[1030/1151] 本10个: sysvinit-functions,sysvinit-scripts,t1lib,taglib,talloc,tango-icon-theme,tango-icon-theme-extras,tar,tcl, | 已套用SlackBuild补丁的包累计 55
+[1040/1151] 本10个: tcp_wrappers,tcpdump,tcsh,tdb,telnet,terminus-font,tesseract,tevent,texinfo, | 已套用SlackBuild补丁的包累计 56
+[1050/1151] 本10个: tftp-hpa,thin-provisioning-tools,tibmachuni-font-ttf,tidy-html5,time,timedated,tin,tix,tk, | 已套用SlackBuild补丁的包累计 56
+[1060/1151] 本10个: traceroute,tree,tree-sitter,ttf-indic-fonts,ttf-tlwg,udisks2,ulogd,unarj,undervolt, | 已套用SlackBuild补丁的包累计 57
+[1070/1151] 本10个: universal-ctags,upower,urw-core35-fonts-otf,usb_modeswitch,usbmuxd,usbredir,usbutils,userspace-rcu,utempter, | 已套用SlackBuild补丁的包累计 58
+[1080/1151] 本10个: util-linux,uucp,v4l-utils,vala,valgrind,vbetool,vde2,vid.stab,vim, | 已套用SlackBuild补丁的包累计 59
+[1090/1151] 本10个: virglrenderer,vlan,volume_key,vorbis-tools,vsftpd,vte,vulkan-sdk,wasm-component-ld,wavpack, | 已套用SlackBuild补丁的包累计 60
+[1100/1151] 本10个: wayland-protocols,wayland-utils,wget,wget2,which,whois,windowmaker,wireguard-tools,wireless-regdb, | 已套用SlackBuild补丁的包累计 60
+[1110/1151] 本10个: wireplumber,wlroots,woff2,wpa_supplicant,wqy-zenhei-font-ttf,wsdd2,x11,x11-skel,x11-ssh-askpass, | 已套用SlackBuild补丁的包累计 60
+[1120/1151] 本10个: xaos,xapian-core,xcb-imdkit,xcm,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-user-dirs,xdg-utils,xfig, | 已套用SlackBuild补丁的包累计 62
+[1130/1151] 本10个: xfsprogs,xgames,xine-lib,xine-ui,xlockmore,xmltoman,xmms,xorg-server-xwayland,xorriso, | 已套用SlackBuild补丁的包累计 63
+[1140/1151] 本10个: xpdf,xsane,xscreensaver,xsnow,xterm,xxHash,xz,yasm,yptools, | 已套用SlackBuild补丁的包累计 63
+[1150/1151] 本10个: zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug, | 已套用SlackBuild补丁的包累计 64
+[1151/1151] 本10个: zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug,zxing-cpp, | 已套用SlackBuild补丁的包累计 64
 
-总计: 文件 1155 个 SlackBuild，去重后唯一包 1151 个，套用补丁的包 65 个
-工具分布: autoconf=577, cmake=130, custom=148, make=127, meson=169
-Complex 标记: 296
+总计: 文件 1155 个 SlackBuild，去重后唯一包 1150 个，套用补丁的包 64 个
+工具分布: autoconf=577, cmake=130, custom=147, make=127, meson=169
+Complex 标记: 295

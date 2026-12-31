@@ -744,6 +744,17 @@ func (a *App) runBuildLLVM() int {
 		a.log.Result("buildllvm", "OK", 0)
 		return 0
 	}
+	// rust 与内核不走配方：各自有专用实现，避免两套逻辑抢同一批产物
+	switch {
+	case c.LLVMPkg == "rust" || c.LLVMPkg == "cargo":
+		a.log.Err("rust / cargo 由专用路径出包，不用配方：./sab --rustpkg（官方工具链，含 rustc + cargo）")
+		a.log.Result("buildllvm", "FAIL", 2)
+		return 2
+	case c.LLVMPkg == "kernel" || strings.HasPrefix(c.LLVMPkg, "kernel-") || c.LLVMPkg == "linux":
+		a.log.Err("内核包由专用路径出包，不用配方：./sab --kernel（kernel-generic / kernel-modules / kernel-source / kernel-headers）")
+		a.log.Result("buildllvm", "FAIL", 2)
+		return 2
+	}
 	a.syncBuildEnvFor(c.LLVMPkg)
 	if c.LLVMPkg == "qt6" {
 		return a.runBuildQt6()
