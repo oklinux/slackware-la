@@ -13,7 +13,7 @@ Slackware loongarch64 的构建与安装工具集，各块内容彼此独立、�
 
 两套东西放在一起：
 
-- `build.sh` 系列（`build.conf`、`targets.list`、`files/`、`tools/`）——拉上游 source 树，与 `manifest/upstream.sha256` 比对，解包官方 initrd、打补丁、覆盖文件、重打包，可选用 xorriso 塞回 ISO。入口是 `./build.sh`，`--check` 只比对不构建，`--iso` 顺带出 ISO，`--only initrd` 单目标调试。
+- `sab --mkinitrd` 系列（`build.conf`、`targets.list`、`files/`）——拉上游 source 树，与 `manifest/upstream.sha256` 比对，解包官方 initrd、打补丁、覆盖文件、重打包，可选用 xorriso 塞回 ISO。入口是 `./sab --mkinitrd`，`--check` 只比对不构建，`--iso` 顺带出 ISO，`--only initrd` 单目标调试。
 - `go/` 下的 `sab`（当前 0.5.40）——Go 实现的全量编译器：按依赖树对 `PKG_GROUPS` 排序多轮编译，用 `--bootstrap` 在容器内重编工具链并固化初始化镜像，`--docker` 走容器沙箱，`--deps` 建依赖库。
 
 编译：

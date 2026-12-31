@@ -57,6 +57,8 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
   ./sab --no-stage-build    x11 不分阶段
   ./sab --no-priv           容器不用 --privileged
   ./sab --no-tc             不修补工具链
+  ./sab --mkinitrd [--iso] [--strict] [--check]  追随上游重建 initrd（含打补丁、回读校验、可选 ISO）
+  ./sab --saitest {prepare|run|check|clean}  用 loop 镜像验证 SAI 装机流程（不进真盘）
   ./sab --selftest          自检
   ./sab --version           版本
   ./sab --root DIR          指定编译根目录
@@ -70,6 +72,18 @@ func main() {
 	}
 	if len(os.Args) > 1 && os.Args[1] == "--run-call" {
 		os.Exit(runCall(os.Args[2:]))
+	}
+	// initrd 追随流水线入口（原 build.sh 的 Go 版）
+	if len(os.Args) > 1 && os.Args[1] == "--mkinitrd" {
+		os.Exit(mkinitrdMain(os.Args[2:]))
+	}
+	// 装机流程自检入口（原 docker/sai-test.sh 的 Go 版）
+	if len(os.Args) > 1 && os.Args[1] == "--saitest" {
+		os.Exit(saiTestMain(os.Args[2:]))
+	}
+	// 容器内工具自检：--which 读 SAB_PROBE，逐条报缺
+	if len(os.Args) > 1 && os.Args[1] == "--which" {
+		os.Exit(whichMode())
 	}
 	// 包操作入口：SAB 自己装/升级包时直接调这里，不经过 Slackware 的 shell 脚本
 	if len(os.Args) > 1 {

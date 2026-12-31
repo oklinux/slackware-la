@@ -15,28 +15,27 @@
 
 ```sh
 cd /opt/sai-build
-./build.sh --check          # 只比对上游，不构建
-./build.sh                  # 完整构建
-./build.sh --iso            # 顺便出 ISO（需在 build.conf 设 ISO_BASE）
+./sab --mkinitrd --check    # 只比对上游，不构建
+./sab --mkinitrd            # 完整构建
+./sab --mkinitrd --iso      # 顺便出 ISO（需在 build.conf 设 ISO_BASE）
 ```
 
 单目标调试：
 
 ```sh
-./build.sh --only initrd            # 只处理 initrd
-./build.sh --only initrd --no-refresh   # 用缓存，不重新下载
+./sab --mkinitrd --only initrd          # 只处理 initrd
+./sab --mkinitrd --only initrd --no-refresh   # 用缓存，不重新下载
 ```
 
 ## 目录
 
 ```
-build.sh              主脚本
+sab                   主程序（Go 单二进制，--mkinitrd/--saitest/--add/--mkiso…）
 build.conf            源地址、STRICT、ISO_BASE 等
 targets.list          要跟随的上游文件清单
 manifest/upstream.sha256   基线，只在人工确认后刷新
 ../patches/initrd/*.patch  按文件名排序应用，先 dry-run 预检
 files/initrd/              整文件投放，patch 之后覆盖
-tools/cpiotool.py          没有 cpio 时的打包/解包替代
 upstream/                  上游缓存
 stage/                     解包组装区，失败时保留
 out/                       产物与 REPORT.txt
@@ -47,10 +46,10 @@ deploy/                    systemd unit 与 timer
 
 ## 加一个补丁
 
-1. 从 `upstream/initrd/initrd.img` 解包：`xz -dc upstream/initrd/initrd.img | python3 tools/cpiotool.py extract /tmp/x`
+1. 从 `upstream/initrd/initrd.img` 解包：`sab --mkinitrd --only initrd --no-refresh` 跑一遍后看 `stage/initrd`（程序内置 cpio 解包）
 2. 在 `/tmp/x` 里改，`diff -U2` 生成补丁，路径前保留 `a/` `b/`
 3. 存为 `../patches/initrd/00N-说明.patch`
-4. `./build.sh --only initrd --no-refresh` 验证
+4. `./sab --mkinitrd --only initrd --no-refresh` 验证
 
 补丁预检失败会整体 FAIL 并保留 stage，不会自动跳过或模糊匹配。上游变了以后补丁错位，这里是最早暴露的地方。
 
@@ -92,8 +91,8 @@ systemctl list-timers sai-build.timer
 
 ## 前提
 
-- `curl`、`xz`、`tar`、`patch`、`sha256sum`、`flock`、`python3`
-- 可选：`cpio`（没有就用 `tools/cpiotool.py`）、`xorriso`（要出 ISO 才需要）
+- `curl`、`xz`、`patch`（cpio 打包/解包、sha256、单实例锁都在 `sab` 里，不再依赖 `cpio`/`sha256sum`/`flock`/`python3`）
+- 可选：`xorriso`（要出 ISO 才需要）
 - 目标机需能访问 `mirrors.nju.edu.cn`
 
 ## 已知边界
@@ -104,19 +103,19 @@ systemctl list-timers sai-build.timer
 
 ---
 
-# compile.sh —— 全量编译源码树
+# 全量编译源码树
 
-`build.sh` 管定制 initrd，`compile.sh` 管把 Slackware 源码树整棵编出来。
+`--mkinitrd` 管定制 initrd，主程序本体管把 Slackware 源码树整棵编出来。
 
 ## 用法
 
 ```sh
-./compile.sh --sync              # 先同步源码树（rsync，按组）
-./compile.sh --list              # 看会编哪些包
-./compile.sh --group a --only attr   # 单包验证
-./compile.sh                     # 全量，多轮迭代
-./compile.sh --install           # 编完立刻装进 SYSROOT
-./compile.sh --reset             # 清状态和产物重来
+./sab --sync                     # 先同步源码树（rsync，按组）
+./sab --list                     # 看会编哪些包
+./sab --group a --add attr       # 单包验证
+./sab                            # 全量，多轮迭代
+./sab --install                  # 编完立刻装进 SYSROOT
+./sab --reset                    # 清状态和产物重来
 ```
 
 ## 它是怎么编的
@@ -145,7 +144,7 @@ BUILD=1  TAG=""  PKGTYPE=txz  MAKEFLAGS=-j<nproc>
 全量编译默认**只编不装**：产物落在 out/packages，根里保持干净。后序包真正缺某个库或工具、重试时，才把这个依赖装进根里（`ensureInstalled`），装完再试一次。要回到编完即装，加 `--install`，这样后序包直接拿前序装好的库：
 
 ```sh
-SYSROOT=/srv/sysroot ./compile.sh --install
+SYSROOT=/srv/sysroot ./sab --install
 ```
 
 `SYSROOT` 需先有一个可用的种子系统（现有 Slackware 或官方 loong 包的解包结果），否则 glibc、gcc 这类基础包没有编译环境。
@@ -169,18 +168,18 @@ SYSROOT=/srv/sysroot ./compile.sh --install
 `--chroot` 把每个 SlackBuild 关进一个独立根里跑，宿主机只多一个目录，删掉就干净。
 
 ```sh
-sudo ./setup-sysroot.sh                      # 造沙箱根 /srv/sysroot
-sudo SYSROOT=/srv/sysroot ./compile.sh --chroot --group a
+sudo ./sab --mkimage --full                  # 造沙箱根 /srv/sysroot（rsync 官方包 + installpkg 解包）
+sudo SYSROOT=/srv/sysroot ./sab --chroot --group a
 ```
 
-`setup-sysroot.sh` 从官方 loong 二进制树 rsync 下 a / d / l / ap / tcl 五组包，用 `installpkg --root` 解成一个可用的种子系统，再补 `/bin/sh`、跑 `ldconfig`、自检 gcc/make/makepkg/lzip。
+`--mkimage` 从官方 loong 二进制树 rsync 下 a / d / l / ap / tcl 五组包，用 Go 版 installpkg 解成一个可用的种子系统，再补 `/bin/sh`、跑 `ldconfig`、自检 gcc/make/makepkg/lzip。
 
 `--chroot` 做的事：
 
 1. `mount --bind $PWD /srv/sysroot/__sai`，源码、work、out 在沙箱里照常可见
 2. bind `/proc /sys /dev /dev/pts`
-3. 每个包用 `env -i ... chroot $SYSROOT bash -c 'cd ... && bash xxx.SlackBuild'` 执行
-4. 编完 `chroot $SYSROOT installpkg` 装进沙箱本身，下一包的依赖直接从沙箱拿
+3. 每个包用 `env -i ... chroot $SYSROOT /bin/sab --run-script xxx.SlackBuild` 执行（Go 解释器直接读脚本，不经 bash）
+4. 编完 `chroot $SYSROOT /bin/sab --upgradepkg` 装进沙箱本身，下一包的依赖直接从沙箱拿
 5. 退出时 `trap` 逆序 umount
 
 宿主只被读：源码树、日志目录。所有写入都发生在 `$SYSROOT` 里。
@@ -197,5 +196,5 @@ sudo SYSROOT=/srv/sysroot ./compile.sh --chroot --group a
 
 ## 注意
 
-- `setup-sysroot.sh` 用 `--no-scripts` 解包。doinst.sh 需要 chroot 里已有 `/bin/sh`，种子阶段不满足；脚本装完补 `/bin/sh` 和 `ldconfig` 覆盖大部分需求。个别包缺符号链接时按自检输出补装。
+- 种子阶段先跳过 doinst.sh（那时根里还没有 `/bin/sh`），装完再补 `/bin/sh` 和 `ldconfig`；之后装包都由 `sab --upgradepkg` 按 FILE LIST 做文件级替换，doinst.sh 交给同一个 Go 解释器执行。个别包缺符号链接时按自检输出补装。
 - `fix_triplets()` 优先用 `$SYSROOT/usr/share/automake-*/config.sub`，保证修补和编译环境同源。
