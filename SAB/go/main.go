@@ -64,6 +64,13 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
 退出码：0 全绿；20 仍有失败（看 out/FAILED.txt）`
 
 func main() {
+	// 构建根里的执行入口：Go 解释执行 SlackBuild，不依赖 /bin/bash
+	if len(os.Args) > 1 && os.Args[1] == "--run-script" {
+		os.Exit(runSlackBuild(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "--run-call" {
+		os.Exit(runCall(os.Args[2:]))
+	}
 	root := ""
 	args := os.Args[1:]
 	// 先抓 --root，其余照常解析

@@ -326,18 +326,16 @@ func (a *App) installGlibcRaw(one, logf string) error {
 	}
 	// 新 loader 是否真的能跑，跑一下才知道，别留个坏根继续往下走
 	cmd = exec.Command("docker", "exec", cid, "/lib64/ld-linux-loongarch-lp64d.so.1",
-		"--library-path", "/lib64:/usr/lib64", "/bin/sh", "-c", "echo LOADER_OK")
+		"--library-path", "/lib64:/usr/lib64", "/bin/true")
 	if err := runToLog(cmd, logf); err != nil {
-		return fmt.Errorf("新 loader 无法执行 /bin/sh：%v", err)
+		return fmt.Errorf("新 loader 无法执行 /bin/true：%v", err)
 	}
 	// 收尾 ldconfig，用新 loader 显式带起
 	exec.Command("docker", "exec", cid, "/lib64/ld-linux-loongarch-lp64d.so.1",
 		"--library-path", "/lib64:/usr/lib64", "/sbin/ldconfig").Run()
 	// raw 解包不写包记录，这里补一条，否则回读容器状态永远看不到这台 glibc
 	base := strings.TrimSuffix(filepath.Base(one), ".txz")
-	cmd = exec.Command("docker", "exec", cid, "sh", "-c",
-		"mkdir -p /var/log/packages && echo 'PACKAGE NAME:  "+base+"' > /var/log/packages/"+base)
-	if err := runToLog(cmd, logf); err != nil {
+	if err := a.writePkgRecordDocker(cid, base, logf); err != nil {
 		return fmt.Errorf("写包记录 %s 失败：%v", base, err)
 	}
 	return nil
@@ -353,9 +351,9 @@ func (a *App) installGlibcRawChroot(one, logf string) error {
 		return fmt.Errorf("解包 %s 到 %s 失败：%v", one, root, err)
 	}
 	full := exec.Command("chroot", root, chrootLoader,
-		"--library-path", "/lib64:/usr/lib64", "/bin/sh", "-c", "echo LOADER_OK")
+		"--library-path", "/lib64:/usr/lib64", "/bin/true")
 	if err := runToLog(full, logf); err != nil {
-		return fmt.Errorf("新 loader 无法执行 /bin/sh：%v", err)
+		return fmt.Errorf("新 loader 无法执行 /bin/true：%v", err)
 	}
 	exec.Command("chroot", root, chrootLoader,
 		"--library-path", "/lib64:/usr/lib64", "/sbin/ldconfig").Run()
@@ -669,6 +667,10 @@ func withoutTmpEnv(env []string) []string {
 // 单次构建（docker）
 func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
 	c := a.cfg
+	if err := installRunner(c.Root); err != nil {
+		a.log.Err("%s：把执行入口放进容器挂载目录失败：%v", p.Name, err)
+		return 1
+	}
 	args := []string{"exec"}
 	args = append(args, a.sbx.proxyArgs()...)
 	args = append(args,
@@ -680,8 +682,8 @@ func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
 		"-e", "OUTPUT=/__sai/out/packages",
 		"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
 		"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs), "-e", fmt.Sprintf("NUMJOBS=-j%d", c.Jobs),
-		a.sbx.cid, "/bin/bash", "-c",
-		fmt.Sprintf("cd '/__sai/work/pkg/%s' && exec bash '%s'", p.Name, sbName))
+		a.sbx.cid, "/__sai/bin/sab", "--run-script",
+		fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName))
 	cmd := exec.Command("docker", args...)
 	return a.runBuildCmd(cmd, logf, sbName)
 }
@@ -689,7 +691,11 @@ func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
 // 单次构建（chroot）
 func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
 	c := a.cfg
-	inner := fmt.Sprintf("cd '/__sai/work/pkg/%s' && exec bash '%s'", p.Name, sbName)
+	// 构建根里的执行入口是 Go 解释器本身：先把它放进根，后面不 exec 任何 shell
+	if err := installRunner(c.Sysroot); err != nil {
+		a.log.Err("%s：放进构建根的执行入口失败：%v", p.Name, err)
+		return 1
+	}
 	env := []string{
 		"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 		"HOME=/root", "TERM=dumb", "LANG=C",
@@ -710,7 +716,8 @@ func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
 		env = append(env, "MAKEINFO=true")
 	}
 	args := append([]string{"env", "-i"}, env...)
-	args = append(args, "chroot", c.Sysroot, "/bin/bash", "-c", inner)
+	args = append(args, "chroot", c.Sysroot, "/bin/sab", "--run-script",
+		fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName))
 	cmd := exec.Command(args[0], args[1:]...)
 	return a.runBuildCmd(cmd, logf, sbName)
 }
@@ -727,7 +734,12 @@ func noMakeinfo(name string) bool {
 // 单次构建（宿主，仅流程验证）
 func (a *App) buildOnceHost(p Pkg, w, sbName, logf string) int {
 	c := a.cfg
-	cmd := exec.Command("bash", sbName)
+	exe, err := os.Executable()
+	if err != nil {
+		a.log.Err("%s：取不到自身路径：%v", p.Name, err)
+		return 1
+	}
+	cmd := exec.Command(exe, "--run-script", sbName)
 	cmd.Dir = w
 	cmd.Env = append(withoutTmpEnv(os.Environ()), buildTmpEnv(filepath.Join(c.Work, "tmp", p.Name))...)
 	cmd.Env = append(cmd.Env,
@@ -768,8 +780,8 @@ func (a *App) buildStaged(p Pkg, w, sbName, logf string, stages []string) int {
 			"-e", "OUTPUT=/__sai/out/packages",
 			"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
 			"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs),
-			a.sbx.cid, "/bin/bash", "-c",
-			fmt.Sprintf("cd '/__sai/work/pkg/%s' && bash '%s' '%s'", p.Name, sbName, st))
+			a.sbx.cid, "/__sai/bin/sab", "--run-script",
+			fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName), st)
 		cmd := exec.Command("docker", args...)
 		f, err := os.OpenFile(logf, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 		if err != nil {

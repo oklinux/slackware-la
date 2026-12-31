@@ -100,8 +100,12 @@ func (p *x11Plan) sourceScript(dir, script string, env []string, extra ...string
 		fmt.Printf("(cd %s && . %s) %s\n", dir, script, strings.Join(extra, " "))
 		return nil
 	}
-	args := append([]string{"-c", `. "$1"`, "_", script}, extra...)
-	cmd := exec.Command("bash", args...)
+	exe, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("取不到自身路径：%w", err)
+	}
+	args := append([]string{"--run-call", script}, extra...)
+	cmd := exec.Command(exe, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
 	cmd.Stdout = os.Stdout

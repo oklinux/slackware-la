@@ -144,9 +144,8 @@ func (a *App) ensureChrootRoot() error {
 		if err := os.WriteFile(lf, []byte(b.String()), 0o644); err != nil {
 			return err
 		}
-		sh := fmt.Sprintf("tar -cf - -C / --exclude=usr/bin/ccache --files-from %q 2>/dev/null | tar -xf - -C %q", lf, root)
-		if out, err := exec.Command("bash", "-c", sh).CombinedOutput(); err != nil {
-			return fmt.Errorf("灌 rootfs 失败：%v %s", err, strings.TrimSpace(string(out)))
+		if err := tarInto(lf, root); err != nil {
+			return fmt.Errorf("灌 rootfs 失败：%v", err)
 		}
 		a.log.Info("rootfs 就绪：%s", root)
 	} else {
@@ -274,12 +273,45 @@ func bindMount(src, dst string) error {
 func (a *App) chrootRevalidate() error {
 	root := a.cfg.Sysroot
 	cmd := exec.Command("chroot", root, chrootLoader,
-		"--library-path", "/lib64:/usr/lib64", "/bin/sh", "-c", "echo CHROOT_OK")
+		"--library-path", "/lib64:/usr/lib64", "/bin/true")
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("chroot 内 /bin/sh 起不来：%v %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("chroot 内 /bin/true 起不来：%v %s", err, strings.TrimSpace(string(out)))
 	}
 	exec.Command("chroot", root, chrootLoader,
 		"--library-path", "/lib64:/usr/lib64", "/sbin/ldconfig").Run()
 	a.log.Info("换根校验通过：%s 的 loader 可用", root)
 	return nil
+}
+
+// tarInto：把 / 下的清单文件列出的内容灌进 root，全程 Go 直连管道，不经 shell。
+func tarInto(listFile, root string) error {
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		return err
+	}
+	pack := exec.Command("tar", "-cf", "-", "-C", "/", "--exclude=usr/bin/ccache", "--files-from", listFile)
+	pack.Stdout = pw
+	pack.Stderr = nil
+	unpack := exec.Command("tar", "-xf", "-", "-C", root)
+	unpack.Stdin = pr
+	unpack.Stdout = os.Stdout
+	unpack.Stderr = os.Stderr
+	if err := pack.Start(); err != nil {
+		pr.Close()
+		pw.Close()
+		return err
+	}
+	pw.Close()
+	if err := unpack.Start(); err != nil {
+		pr.Close()
+		pack.Wait()
+		return err
+	}
+	pr.Close()
+	uerr := unpack.Wait()
+	perr := pack.Wait()
+	if uerr != nil {
+		return uerr
+	}
+	return perr
 }
