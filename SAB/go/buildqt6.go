@@ -557,6 +557,13 @@ func (p *qt6Plan) buildPlan() error {
 
 func (a *App) runBuildQt6() int {
 	c := a.cfg
+	if c.LLVMSrcDir == "" {
+		if err := a.updateBeforeBuild("qt6"); err != nil {
+			a.log.Err("%v", err)
+			a.log.Result("llvm", "FAIL", 1)
+			return 1
+		}
+	}
 	srcInput := c.LLVMSrcDir
 	if srcInput == "" {
 		srcInput = filepath.Join(c.Root, "work", "pkg", "qt6")

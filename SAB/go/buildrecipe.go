@@ -50,7 +50,18 @@ func (a *App) runBuildRecipe() int {
 		return 1
 	}
 	var tarball string
-	if srcHint != "" && !strings.ContainsAny(srcHint, "*?") {
+	updated := ""
+	// --update：先从官方 git / 官方下载地址拉最新源码，再按配方编译
+	if c.Update {
+		got, err := a.updateRecipeSource(&r)
+		if err != nil {
+			a.log.Err("--update 取源失败：%v", err)
+			a.log.Result("llvm", "FAIL", 1)
+			return 1
+		}
+		tarball, updated = got, got
+	}
+	if tarball == "" && srcHint != "" && !strings.ContainsAny(srcHint, "*?") {
 		tarball = filepath.Join(pkgDir, srcHint)
 	}
 	if tarball == "" {
@@ -136,25 +147,41 @@ func (a *App) runBuildRecipe() int {
 		_ = copyRecipeFile(doinst, filepath.Join(pkgRoot, "install", "doinst.sh"))
 	}
 	version := expandRecipeVars(r.VersionExpr, env)
+	// --update 换了源码，版本以新 tarball 名为准，免得包名还挂着旧版本
+	if updated != "" {
+		if v := versionFromTarball(updated, r.PKGNAM); v != "" {
+			if v != version {
+				a.log.Build("--update：%s 版本 %s -> %s（按新源码）", name, version, v)
+			}
+			version = v
+		}
+	}
 	build := expandRecipeVars(r.Build, env)
 	out := fmt.Sprintf("%s-%s-%s-%s.txz", r.PKGNAM, version, c.PkgArch, build)
 	outPath := filepath.Join(c.Out, out)
 	if err := os.MkdirAll(c.Out, 0755); err != nil {
 		return 1
 	}
-	tmp := outPath + ".part"
-	_ = os.Remove(tmp)
-	if err := a.execIn("", env, "tar", "-C", pkgRoot, "--transform=s,^\\./,,", "-cJf", tmp, "."); err != nil {
-		_ = os.Remove(tmp)
-		a.log.Err("打包失败：%v", err)
-		return 1
-	}
-	if err := os.Rename(tmp, outPath); err != nil {
-		a.log.Err("写入产物失败：%v", err)
+	// 打包走 Go 版 makepkg（-l y 处理符号链接、doinst.sh 合并），不再用外部 tar 手搓
+	if rc := goMakepkgIn(pkgRoot, []string{"-l", "y", "-c", "n", outPath}); rc != 0 {
+		a.log.Err("打包失败（makepkg 退出码 %d）", rc)
 		return 1
 	}
 	a.log.Build("配方产物：%s", outPath)
 	return 0
+}
+
+// versionFromTarball：从 <包名>-<版本>.tar.* 里取版本
+func versionFromTarball(p, pkgname string) string {
+	base := filepath.Base(p)
+	base = strings.TrimPrefix(base, pkgname+"-")
+	if i := strings.Index(base, ".tar"); i > 0 {
+		base = base[:i]
+	}
+	if strings.Contains(base, "$") || base == "" || base == filepath.Base(p) {
+		return ""
+	}
+	return base
 }
 
 func printRecipeArgs(tool string, groups [][]string) {

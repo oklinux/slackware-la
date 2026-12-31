@@ -132,6 +132,7 @@ type Config struct {
 	LLVMOut       string   // 可选输出 txz 路径
 	LLVMKeep      bool     // 保留构建目录
 	LLVMDry       bool     // 只打印构建步骤，不执行
+	Update        bool     // --update：构建前先从官方 git/官方下载地址拉该包最新源码
 	LLVMNoPackage bool     // 只编译安装，不打成 txz
 	LLVMClean     bool     // 清理 work/buildllvm 后退出
 	LLVMPkg       string   // 组内单包：llvm|qt6|...（默认 llvm）

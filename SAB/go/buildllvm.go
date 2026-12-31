@@ -775,6 +775,17 @@ func (a *App) runBuildLLVM() int {
 		a.log.Info("已清理 %s", base)
 		return 0
 	}
+	// --update：llvm 自己的源码也从官方源拉最新（写进 work/pkg/llvm，正是默认源码目录）
+	if c.Update && c.LLVMSrcDir == "" {
+		if r, ok := SBRecipes["llvm"]; ok {
+			if got, err := a.updateRecipeSource(&r); err != nil {
+				a.log.Err("--update 取 llvm 源码失败：%v", err)
+				return 1
+			} else if got != "" {
+				a.log.Info("--update：llvm 源码就绪 %s", got)
+			}
+		}
+	}
 	srcInput := c.LLVMSrcDir
 	if srcInput == "" {
 		srcInput = filepath.Join(c.Root, "work", "pkg", "llvm")

@@ -40,6 +40,16 @@ var (
 
 func quote(s string) string { return strconv.Quote(s) }
 
+// sourceOverrides：官方 source 树里没带 .url 的关键工具链包，按各自官网补上
+// （格式同 sources.map：主页 <TAB> 下载 <TAB> git）
+var sourceOverrides = map[string][3]string{
+	"gcc":     {"https://gcc.gnu.org", "https://gcc.gnu.org/pub/gcc/releases", "https://gcc.gnu.org/git/gcc.git"},
+	"glibc":   {"https://www.gnu.org/software/libc", "https://ftp.gnu.org/gnu/glibc", "https://sourceware.org/git/glibc.git"},
+	"binutils": {"https://sourceware.org/binutils", "https://ftp.gnu.org/gnu/binutils", "https://sourceware.org/git/binutils-gdb.git"},
+	"gdb":     {"https://www.gnu.org/software/gdb", "https://ftp.gnu.org/gnu/gdb", "https://sourceware.org/git/binutils-gdb.git"},
+	"linux":   {"https://www.kernel.org", "https://cdn.kernel.org/pub/linux/kernel/v6.x", "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"},
+}
+
 // srcTable：官方源对照表（sources.map），生成配方时优先用它的主页/下载/git
 var srcTable = map[string][3]string{}
 
@@ -261,6 +271,10 @@ func convertOne(path string, patches []string) recipe {
 		if m[2] != "" {
 			r.Git = m[2]
 		}
+	}
+	// 官方 source 树里没有 .url 的关键工具链包，用官网地址覆盖（优先级最高）
+	if m, ok := sourceOverrides[name]; ok {
+		r.Home, r.Download, r.Git = m[0], m[1], m[2]
 	}
 	var conf, cmake, meson, qmake [][]string
 	for _, logical := range logicalLines(text) {
