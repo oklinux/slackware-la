@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -55,6 +56,7 @@ func runSlackBuild(argv []string) int {
 		interp.Dir(dir),
 		interp.StdIO(os.Stdin, os.Stdout, os.Stderr),
 		interp.Params(params...),
+		interp.ExecHandlers(pkgExecHandler),
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "sab: 初始化解释器失败：%v\n", err)
@@ -69,6 +71,35 @@ func runSlackBuild(argv []string) int {
 		return 1
 	}
 	return 0
+}
+
+// pkgExecHandler：脚本里调 makepkg/installpkg/upgradepkg/removepkg 时，
+// 直接走本文件的 Go 实现，不再落到 Slackware 的 shell 脚本上。
+func pkgExecHandler(next interp.ExecHandlerFunc) interp.ExecHandlerFunc {
+	return func(ctx context.Context, args []string) error {
+		if len(args) > 0 {
+			switch path.Base(args[0]) {
+			case "makepkg", "installpkg", "upgradepkg", "removepkg":
+				hc := interp.HandlerCtx(ctx)
+				var code int
+				switch path.Base(args[0]) {
+				case "makepkg":
+					code = goMakepkgIn(hc.Dir, args[1:])
+				case "installpkg":
+					code = goInstallpkg("/", absArgs(hc.Dir, args[1:]))
+				case "upgradepkg":
+					code = goUpgradepkg("/", absArgs(hc.Dir, args[1:]))
+				case "removepkg":
+					code = goRemovepkg("/", absArgs(hc.Dir, args[1:]))
+				}
+				if code != 0 {
+					return interp.NewExitStatus(uint8(code))
+				}
+				return nil
+			}
+		}
+		return next(ctx, args)
+	}
 }
 
 // runCall 是 `sab --run-call <脚本> <函数> [参数...]`：
@@ -103,6 +134,7 @@ func runCall(argv []string) int {
 		interp.Env(expand.ListEnviron(os.Environ()...)),
 		interp.Dir(dir),
 		interp.StdIO(os.Stdin, os.Stdout, os.Stderr),
+		interp.ExecHandlers(pkgExecHandler),
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "sab: 初始化解释器失败：%v\n", err)
@@ -121,6 +153,18 @@ func runCall(argv []string) int {
 		return 1
 	}
 	return 0
+}
+
+// absArgs：把非选项的相对路径按解释器当前目录补成绝对路径
+func absArgs(dir string, args []string) []string {
+	out := make([]string, 0, len(args))
+	for _, a := range args {
+		if !strings.HasPrefix(a, "-") && a != "" && !path.IsAbs(a) && dir != "" {
+			a = path.Join(dir, a)
+		}
+		out = append(out, a)
+	}
+	return out
 }
 
 func shellQuote(s string) string {

@@ -283,16 +283,26 @@ func (a *App) pkgInstallCmd(one string) *exec.Cmd {
 	c := a.cfg
 	switch {
 	case a.sbx.cid != "":
-		return exec.Command("docker", "exec", a.sbx.cid, "/sbin/upgradepkg",
-			"--install-new", "--reinstall", "--terse", "/__sai/out/packages/"+one)
+		if err := installRunner(c.Root); err != nil {
+			a.log.Warn("%s：装包前把执行入口放进容器失败：%v", one, err)
+			return nil
+		}
+		return exec.Command("docker", "exec", a.sbx.cid, "/__sai/bin/sab",
+			"--upgradepkg", "/__sai/out/packages/"+one)
 	case c.DoChroot:
-		return exec.Command("chroot", c.Sysroot, "/sbin/upgradepkg",
-			"--install-new", "--reinstall", "--terse", "/__sai/out/packages/"+one)
+		if err := installRunner(c.Sysroot); err != nil {
+			a.log.Warn("%s：装包前把执行入口放进根失败：%v", one, err)
+			return nil
+		}
+		return exec.Command("chroot", c.Sysroot, "/bin/sab",
+			"--upgradepkg", "/__sai/out/packages/"+one)
 	case c.Sysroot != "":
-		cmd := exec.Command("upgradepkg", "--install-new", "--reinstall", "--terse",
+		exe, err := os.Executable()
+		if err != nil {
+			return nil
+		}
+		return exec.Command(exe, "--upgradepkg", "--root", c.Sysroot,
 			filepath.Join(c.Out, one))
-		cmd.Env = append(os.Environ(), "ROOT="+c.Sysroot)
-		return cmd
 	}
 	return nil
 }

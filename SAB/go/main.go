@@ -71,6 +71,23 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--run-call" {
 		os.Exit(runCall(os.Args[2:]))
 	}
+	// 包操作入口：SAB 自己装/升级包时直接调这里，不经过 Slackware 的 shell 脚本
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "--makepkg":
+			os.Exit(goMakepkg(os.Args[2:]))
+		case "--installpkg", "--upgradepkg", "--removepkg":
+			root, rest := pkgRootArg(os.Args[2:])
+			switch os.Args[1] {
+			case "--installpkg":
+				os.Exit(goInstallpkg(root, rest))
+			case "--upgradepkg":
+				os.Exit(goUpgradepkg(root, rest))
+			default:
+				os.Exit(goRemovepkg(root, rest))
+			}
+		}
+	}
 	root := ""
 	args := os.Args[1:]
 	// 先抓 --root，其余照常解析
