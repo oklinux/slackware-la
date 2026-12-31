@@ -44,33 +44,65 @@ go:
 	registerLocalRecipe(SBRecipe{
 		Name:        "ok-de",
 		Dir:         "ok-de",
-		PKGNAM:      "ok-de-html",
-		VersionExpr: "${VERSION:-0.2.0}",
+		PKGNAM:      "ok-de",
+		VersionExpr: "0.2.0",
 		Build:       "1",
-		SourceHint:  "ok-de-html-*.tar.?z",
+		SourceHint:  "ok-de-*.tar.?z",
 		Tool:        "meson",
-		Home:        "https://github.com/oklinux/okuikit",
-		SlackDesc: `ok-de-html: ok-de-html (ok-de desktop HTML shell)
-ok-de-html:
-ok-de-html: ok-de desktop environment: backendd (session/backend service),
-ok-de-html: wmhelper (window manager helper), shell (HTML shell host) and
-ok-de-html: the ui/ pages + common tokens (okde.css/okde.js).
-ok-de-html:
-ok-de-html: Homepage: https://github.com/oklinux/okuikit
-ok-de-html:
+		Home:        "https://github.com/oklinux/linuxren-ok-de",
+		Git:         "https://github.com/oklinux/linuxren-ok-de.git",
+		SlackDesc: `ok-de: ok-de (ok-de desktop environment)
+ok-de:
+ok-de: ok-de desktop environment: C host and backend (ok-de-wm, ok-de-settingsd,
+ok-de: ok-de-wmhelper, ok-de-backendd, ok-de-shell, ok-de-session,
+ok-de: ok-de-screenshot) plus 24 HTML/CSS/JS apps and the ui/ pages.
+ok-de: The Web engine is bound at install time (/usr/lib/ok-de/etc/ok-de/
+ok-de: webengine.conf); this package binds qtwebengine6 and ships the
+ok-de: QtWebEngine 6 engine plugin.
+ok-de:
+ok-de: Homepage: https://github.com/oklinux/linuxren-ok-de
 `,
+		// 全部装进 /usr/lib/ok-de 前缀：脚本按自身位置推 PREFIX，
+		// doinst.sh 再在 /usr/bin 补链接（仓库自带的 Slackware 打包口径）
 		MesonArgs: [][]string{
-			{"setup", "build", "--prefix=/usr", "--libdir=/usr/lib64",
+			{"setup", "build",
+				"--prefix=/usr/lib/ok-de",
+				"--bindir=/usr/lib/ok-de/bin",
+				"--datadir=/usr/lib/ok-de/share",
+				"--libdir=/usr/lib/ok-de/lib",
 				"--buildtype=release", "--strip"},
 			{"configure", "build", "-Dwerror=false"},
 		},
 		MakeCmds: [][]string{
 			{"ninja", "-C", "build"},
 			{"ninja", "-C", "build", "install"},
+			// Web 引擎适配器是 CMake 工程（Qt 构建体系），装进引擎目录
+			{"cmake", "-S", "engines/qtwebengine", "-B", "build-engine",
+				"-DCMAKE_BUILD_TYPE=Release", "-DQT_MAJOR=6",
+				"-DCMAKE_INSTALL_PREFIX=/usr/lib/ok-de"},
+			{"cmake", "--build", "build-engine", "-j", "$JOBS"},
+			{"install", "-d", "$PKG/usr/lib/ok-de/lib/ok-de/shell/engines"},
+			{"install", "-m", "0755", "build-engine/libok-de-engine-qtwebengine6.so",
+				"$PKG/usr/lib/ok-de/lib/ok-de/shell/engines/"},
 		},
 		Files: map[string]string{
-			"install/doinst.sh": `( cd usr/bin ; rm -rf ok-de-shell )
-( cd usr/bin ; ln -sf ok-de-shell ok-de )
+			// 引擎绑定：安装期选定一个，运行期不探测/不回退
+			"usr/lib/ok-de/etc/ok-de/webengine.conf": "# ok-de Web 引擎绑定（安装时选定一个，运行期不自动探测/回退）\n" +
+				"# 可选值：webkitgtk / qtwebkit / qtwebengine5 / qtwebengine6\nengine = qtwebengine6\n",
+			// 仓库自带的 Slackware 安装后脚本：/usr/bin 补链接 + 开 runlevel 4 自启
+			"install/doinst.sh": `#!/bin/sh
+# Slackware post-install script for ok-de (runs with cwd at the target root).
+( cd usr/bin ; rm -rf ok-de-session )
+( cd usr/bin ; ln -sf /usr/lib/ok-de/bin/ok-de-session ok-de-session )
+( cd usr/bin ; rm -rf ok-de-start )
+( cd usr/bin ; ln -sf /usr/lib/ok-de/bin/ok-de-start ok-de-start )
+( cd usr/bin ; rm -rf ok-de-autostart )
+( cd usr/bin ; ln -sf /usr/lib/ok-de/bin/ok-de-autostart ok-de-autostart )
+
+# Enable runlevel 4 graphical autostart by default on installed systems.
+if [ -x usr/lib/ok-de/bin/ok-de-autostart ] && [ -f etc/inittab ]; then
+  OKDE_ROOT="$(pwd)" sh usr/lib/ok-de/bin/ok-de-autostart enable || true
+fi
 `,
 		},
 	})
