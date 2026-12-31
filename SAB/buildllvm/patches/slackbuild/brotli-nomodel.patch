@@ -1,0 +1,13 @@
+--- a/brotli.SlackBuild
++++ b/brotli.SlackBuild
+@@ -69,6 +69,10 @@
+ rm -rf $PKGNAM-$VERSION
+ tar xvf $CWD/$PKGNAM-$VERSION.tar.?z || exit 1
+ cd $PKGNAM-$VERSION || exit 1
++# LoongArch 的 GCC 只接受 model("normal|medium|extreme|local")，不接受 small，
++# 该宏仅用于把大表放进小数据模型段，去掉不影响功能
++sed -i 's|#define BROTLI_MODEL(M) __attribute__((model(M)))|#define BROTLI_MODEL(M) /* M */|' \
++  c/common/platform.h
+ 
+ chown -R root:root .
+ find . \

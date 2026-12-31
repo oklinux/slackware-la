@@ -1,0 +1,30 @@
+--- a/opensc.SlackBuild
++++ b/opensc.SlackBuild
+@@ -36,7 +36,7 @@
+   *)    RDRSUBSYS="--disable-pcsc --enable-openct" ;;
+ esac
+ 
+-XSL_STYLESHEETS_VER=$(/bin/ls -d /usr/share/xml/docbook/xsl-stylesheets-* | rev | cut -f 1 -d - | rev)
++XSL_STYLESHEETS_VER=$(/bin/ls -d /usr/share/xml/docbook/xsl-stylesheets-* 2>/dev/null | rev | cut -f 1 -d - | rev || true)
+ 
+ # Automatically determine the architecture we're building on:
+ if [ -z "$ARCH" ]; then
+@@ -71,7 +71,7 @@
+ fi
+ 
+ # GCC15 workaround:
+-SLKCFLAGS+=" -std=gnu17 -Wno-error=unterminated-string-initialization"
++SLKCFLAGS+=" -std=gnu17"
+ 
+ TMP=${TMP:-/tmp}
+ PKG=$TMP/package-$PKGNAM
+@@ -109,8 +109,7 @@
+   --datarootdir=/usr/share \
+   --docdir=/usr/doc/$PKGNAM-$VERSION \
+   --mandir=/usr/man \
+-  --enable-doc \
+-  --with-xsl-stylesheetsdir=/usr/share/xml/docbook/xsl-stylesheets-${XSL_STYLESHEETS_VER} \
++  --disable-doc \
+   $RDRSUBSYS \
+   --enable-sm \
+   --enable-static=no \

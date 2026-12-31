@@ -1,0 +1,627 @@
+#!/bin/bash
+
+# Copyright 2013, 2016, 2017, 2018, 2019, 2023, 2024, 2025, 2026  Patrick J. Volkerding, Sebeka, Minnesota, USA
+# All rights reserved.
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# Modified 2016 by Eric Hameleers <alien@slackware.com> for Slackware Live Edition.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PKGNAM=grub
+VERSION=${VERSION:-$(echo $PKGNAM-*.tar.xz | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
+# Better to use _ than ~ in the package filenames version:
+PKGVER=$(echo $VERSION | tr '~' '_')
+BUILD=${BUILD:-5}
+
+# If you use stack-protector, then grub will not work with legacy BIOS:
+STACKPROTECT=${STACKPROTECT:---enable-stack-protector=no}
+
+# Automatically determine the architecture we're building on:
+if [ -z "$ARCH" ]; then
+  case "$(uname -m)" in
+    i?86) ARCH=i686 ;;
+    arm*) readelf /usr/bin/file -A | grep -E -q "Tag_CPU.*[4,5]" && ARCH=arm || ARCH=armv7hl ;;
+    # Unless $ARCH is already set, use uname -m for all other archs:
+    *) ARCH=$(uname -m) ;;
+  esac
+  export ARCH
+fi
+
+# If the variable PRINT_PACKAGE_NAME is set, then this script will report what
+# the name of the created package would be, and then exit. This information
+# could be useful to other scripts.
+if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
+  echo "$PKGNAM-$PKGVER-$ARCH-$BUILD.txz"
+  exit 0
+fi
+
+NUMJOBS=${NUMJOBS:-" -j$(expr $(nproc) + 1) "}
+
+if [ "$ARCH" = "i686" ]; then
+  SLKCFLAGS="-mtune=generic"
+  EFI32_FLAGS=" --with-platform=efi --target=i386 --program-prefix= "
+  LIBDIRSUFFIX=""
+elif [ "$ARCH" = "x86_64" ]; then
+  SLKCFLAGS="-mtune=generic"
+  EFI32_FLAGS=" --with-platform=efi --target=i386 --program-prefix= "
+  EFI_FLAGS=" --with-platform=efi --target=x86_64 --program-prefix= "
+  LIBDIRSUFFIX="64"
+else
+  SLKCFLAGS=""
+  LIBDIRSUFFIX=""
+fi
+
+# Don't use icecream:
+PATH=$(echo $PATH | sed "s|/usr/libexec/icecc/bin||g" | tr -s : | sed "s/^://g" | sed "s/:$//g")
+
+TMP=${TMP:-/tmp}
+PKG=$TMP/package-$PKGNAM
+
+rm -rf $PKG
+mkdir -p $TMP $PKG
+
+if [ "$ARCH" = "i686" ]; then
+  # Also include the x86_64-efi target on 32-bit.
+  # With this, one can boot a 32-bit kernel from UEFI.
+  # The efivars won't mount, so GRUB cannot add itself to the UEFI boot menu,
+  # but that can be worked around.
+  # To install EFI GRUB from 32-bit, you'll need to make sure that /boot/efi
+  # is mounted, and then issue this command:
+  # grub-install --target=x86_64-efi --efi-directory=/boot/efi --recheck --no-nvram
+  if [ -z "$PACKAGE64" ]; then
+    # Search for a likely candidate:
+    if [ -r $CWD/../../../../slackware64-current/slackware64/a/grub-${VERSION}-x86_64-${BUILD}.txz ]; then
+      PACKAGE64=$CWD/../../../../slackware64-current/slackware64/a/grub-${VERSION}-x86_64-${BUILD}.txz
+    elif [ -r $CWD/grub-${VERSION}-x86_64-${BUILD}.txz ]; then
+      PACKAGE64=$CWD/grub-${VERSION}-x86_64-${BUILD}.txz
+    else
+      echo "Unable to find an x86_64 package to fetch x86_64-efi from."
+      echo "Not including the x86_64-efi target."
+      sleep 10
+    fi
+  fi
+  if [ -r $PACKAGE64 ]; then
+    mkdir $PKG/incoming
+    ( cd $PKG/incoming
+      explodepkg $PACKAGE64
+      mkdir -p $PKG/usr/lib/grub
+      mv $PKG/incoming/usr/lib64/grub/x86_64-efi $PKG/usr/lib/grub/x86_64-efi
+      cd ..
+      rm -r incoming
+    )
+  fi
+fi
+
+cd $TMP
+rm -rf $PKGNAM-$VERSION
+tar xvf $CWD/$PKGNAM-$VERSION.tar.xz || exit 1
+cd $PKGNAM-$VERSION || exit 1
+
+chown -R root:root .
+find . \
+  \( -perm 777 -o -perm 775 -o -perm 711 -o -perm 555 -o -perm 511 \) \
+  -exec chmod 755 {} \+ -o \
+  \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
+  -exec chmod 644 {} \+
+
+# Set default gfxterm font:
+cat $CWD/grub.gfxterm.font.diff | patch -p1 --verbose || exit 1
+
+# Fix alignment error with gcc8:
+cat $CWD/0198-align-struct-efi_variable-better.patch | patch -p1 --verbose || exit 1
+
+# Skip processing any files in /etc/grub.d/ that end in .new or .orig:
+cat $CWD/0001-skip-new-and-orig-files-in-etc-grub.d.patch | patch -p1 --verbose || exit 1
+
+# From Arch, add a couple more GRUB_COLOR options:
+cat $CWD/0001-00_header-add-GRUB_COLOR_-variables.patch | patch -p1 --verbose || exit 1
+
+# Also from Arch, support drop-in config bits in /etc/default/grub.d/:
+cat $CWD/0003-support-dropins-for-default-configuration.patch | patch -p1 --verbose || exit 1
+
+# Fix 2.12 release with upstream commit (won't compile otherwise):
+cat $CWD/b835601c7639ed1890f2d3db91900a8506011a8e.patch | patch -p1 --verbose || exit 1
+
+# For Slackware, opt-out of having our operating system renamed:
+cat $CWD/10_linux.osname.patch | patch -p1 --verbose || exit 1
+
+# Allow defining an initrd fallback name with the
+# GRUB_INITRD_FALLBACK_NAME variable in /etc/default/grub.
+# Commented out by default.
+cat $CWD/0004-initrd_fallback_name.patch | patch -p1 --verbose || exit 1
+
+# Support displaying only kernels that are files, only kernels that are
+# symlinks, or both. This is set with the GRUB_DISPLAY_KERNEL_FILETYPES
+# variable in /etc/default/grub:
+cat $CWD/0005-GRUB_DISPLAY_KERNEL_FILETYPES.patch | patch -p1 --verbose || exit 1
+
+# Add a warning to the README in /etc/grub.d/ so that users know that the
+# standard files in here will be overwritten with every upgrade:
+cat $CWD/0006-warn-grub.d-overwrites-docs.patch | patch -p1 --verbose || exit 1
+
+# This double space at the top of the menu just looks bad.
+cat $CWD/0333-dont-double-space-header.patch | patch -p1 --verbose || exit 1
+
+# AOSC old-world firmware support, backported from grub-2.12-ow to 2.16:
+cat > $TMP/grub-ow-0001.patch <<'SAB_GRUB_OW1'
+--- a/include/grub/loongarch64/efi/memory.h
++++ b/include/grub/loongarch64/efi/memory.h
+@@ -19,6 +19,26 @@
+ #ifndef GRUB_MEMORY_CPU_HEADER
+ #include <grub/efi/memory.h>
+ 
+-#define GRUB_EFI_MAX_USABLE_ADDRESS 0xfffffffffffULL
++static inline grub_uint64_t
++grub_efi_max_usable_address (void)
++{
++  static grub_uint64_t addr;
++  static int addr_valid;
++
++  if (!addr_valid)
++    {
++      /* DMW is enabled on legacy firmware, addresses are virtual. */
++      asm volatile ("csrrd %0, 0x181" : "=r" (addr));
++      if (addr & 0x1)
++	addr |= 0xfffffffffffUL;
++      else
++	addr = 0xfffffffffffUL;
++      addr_valid = 1;
++    }
++
++  return addr;
++}
++
++#define GRUB_EFI_MAX_USABLE_ADDRESS (grub_efi_max_usable_address ())
+ 
+ #endif /* ! GRUB_MEMORY_CPU_HEADER */
+SAB_GRUB_OW1
+cat $TMP/grub-ow-0001.patch | patch -p1 --verbose || exit 1
+
+cat > $TMP/grub-ow-0002.patch <<'SAB_GRUB_OW2'
+--- a/util/grub-install.c
++++ b/util/grub-install.c
+@@ -55,6 +55,7 @@
+ 
+ static char *target;
+ static int removable = 0;
++static int force_extra_removable = 0;
+ static int recheck = 0;
+ static int update_nvram = 1;
+ static char *install_device = NULL;
+@@ -109,7 +110,8 @@ enum
+     OPTION_LABEL_FONT,
+     OPTION_LABEL_COLOR,
+     OPTION_LABEL_BGCOLOR,
+-    OPTION_PRODUCT_VERSION
++    OPTION_PRODUCT_VERSION,
++    OPTION_FORCE_EXTRA_REMOVABLE,
+   };
+ 
+ static int fs_probe = 1;
+@@ -212,6 +214,10 @@ argp_parser (int key, char *arg, struct argp_state *state)
+       removable = 1;
+       return 0;
+ 
++    case OPTION_FORCE_EXTRA_REMOVABLE:
++      force_extra_removable = 1;
++      return 0;
++
+     case OPTION_ALLOW_FLOPPY:
+       allow_floppy = 1;
+       return 0;
+@@ -302,6 +308,9 @@ static struct argp_option options[] = {
+   {"label-color", OPTION_LABEL_COLOR, N_("COLOR"), 0, N_("use COLOR for label"), 2},
+   {"label-bgcolor", OPTION_LABEL_BGCOLOR, N_("COLOR"), 0, N_("use COLOR for label background"), 2},
+   {"product-version", OPTION_PRODUCT_VERSION, N_("STRING"), 0, N_("use STRING as product version"), 2},
++  {"force-extra-removable", OPTION_FORCE_EXTRA_REMOVABLE, 0, 0,
++   N_("force installation to the removable media path also. "
++      "This option is only available on EFI."), 2},
+   {0, 0, 0, 0, 0, 0}
+ };
+ 
+@@ -843,12 +852,92 @@ try_open (const char *path)
+ }
+ #endif
+ 
++/* Helper routine for also_install_removable() below. Walk through the
++   specified dir, looking to see if there is a file/dir that matches
++   the search string exactly, but in a case-insensitive manner. If so,
++   return a copy of the exact file/dir that *does* exist. If not,
++   return NULL */
++static char *
++check_component_exists(const char *dir,
++		       const char *search)
++{
++  grub_util_fd_dir_t d;
++  grub_util_fd_dirent_t de;
++  char *found = NULL;
++
++  d = grub_util_fd_opendir (dir);
++  if (!d)
++    grub_util_error (_("cannot open directory `%s': %s"),
++		     dir, grub_util_fd_strerror ());
++
++  while ((de = grub_util_fd_readdir (d)))
++    {
++      if (strcasecmp (de->d_name, search) == 0)
++	{
++	  found = xstrdup (de->d_name);
++	  break;
++	}
++    }
++  grub_util_fd_closedir (d);
++  return found;
++}
++
++/* Some complex directory-handling stuff in here, to cope with
++ * case-insensitive FAT/VFAT filesystem semantics. Ugh. */
++static void
++also_install_removable(const char *src,
++		       const char *base_efidir,
++		       const char *efi_file)
++{
++  char *dst = NULL;
++  char *cur = NULL;
++  char *found = NULL;
++
++  /* We need to install in $base_efidir/EFI/BOOT/$efi_file, but we
++   * need to cope with case-insensitive stuff here. Build the path one
++   * component at a time, checking for existing matches each time. */
++
++  /* Look for "EFI" in base_efidir. Make it if it does not exist in
++   * some form. */
++  found = check_component_exists(base_efidir, "EFI");
++  if (found == NULL)
++    found = xstrdup("EFI");
++  dst = grub_util_path_concat (2, base_efidir, found);
++  cur = xstrdup (dst);
++  free (dst);
++  free (found);
++  grub_install_mkdir_p (cur);
++
++  /* Now BOOT */
++  found = check_component_exists(cur, "BOOT");
++  if (found == NULL)
++    found = xstrdup("BOOT");
++  dst = grub_util_path_concat (2, cur, found);
++  cur = xstrdup (dst);
++  free (dst);
++  free (found);
++  grub_install_mkdir_p (cur);
++
++  /* Now $efi_file */
++  found = check_component_exists(cur, efi_file);
++  if (found == NULL)
++    found = xstrdup(efi_file);
++  dst = grub_util_path_concat (2, cur, found);
++  cur = xstrdup (dst);
++  free (dst);
++  free (found);
++  grub_install_copy_file (src, cur, 1);
++
++  free (cur);
++}
++
+ int
+ main (int argc, char *argv[])
+ {
+   int is_efi = 0;
+   const char *efi_distributor = NULL;
+   const char *efi_file = NULL;
++  const char *removeable_efi_file = NULL;
+   char **grub_devices;
+   grub_fs_t grub_fs;
+   grub_device_t grub_dev = NULL;
+@@ -859,6 +948,7 @@ main (int argc, char *argv[])
+   char *relative_grubdir;
+   char **efidir_device_names = NULL;
+   grub_device_t efidir_grub_dev = NULL;
++  char *base_efidir = NULL;
+   char *efidir_grub_devname;
+   int efidir_is_mac = 0;
+   int is_prep = 0;
+@@ -886,6 +976,9 @@ main (int argc, char *argv[])
+       bootloader_id = xstrdup ("grub");
+     }
+ 
++  if (removable && force_extra_removable)
++    grub_util_error (_("Invalid to use both --removable and --force_extra_removable"));
++
+   if (!grub_install_source_directory)
+     {
+       if (!target)
+@@ -1127,6 +1220,8 @@ main (int argc, char *argv[])
+ 	    grub_util_error (_("%s doesn't look like an EFI partition"), efidir);
+ 	}
+ 
++      base_efidir = xstrdup(efidir);
++
+       /* The EFI specification requires that an EFI System Partition must
+ 	 contain an "EFI" subdirectory, and that OS loaders are stored in
+ 	 subdirectories below EFI.  Vendors are expected to pick names that do
+@@ -1135,14 +1230,17 @@ main (int argc, char *argv[])
+       */
+       char *t;
+       efi_distributor = bootloader_id;
+-      if (removable)
++      if (removable || force_extra_removable)
+ 	{
+ 	  /* The specification makes stricter requirements of removable
+ 	     devices, in order that only one image can be automatically loaded
+ 	     from them.  The image must always reside under /EFI/BOOT, and it
+ 	     must have a specific file name depending on the architecture.
+ 	  */
+-	  efi_distributor = "BOOT";
++	  if (removable)
++	    {
++	      efi_distributor = "BOOT";
++	    }
+ 	  switch (platform)
+ 	    {
+ 	    case GRUB_INSTALL_PLATFORM_I386_EFI:
+@@ -1173,8 +1271,12 @@ main (int argc, char *argv[])
+ 	      grub_util_error ("%s", _("You've found a bug"));
+ 	      break;
+ 	    }
++	  if (force_extra_removable)
++	    {
++	      removeable_efi_file = efi_file;
++	    }
+ 	}
+-      else
++      if (!removable)
+ 	{
+ 	  /* It is convenient for each architecture to have a different
+ 	     efi_file, so that different versions can be installed in parallel.
+@@ -1988,6 +2090,9 @@ main (int argc, char *argv[])
+ 	char *dst = grub_util_path_concat (2, efidir, efi_file);
+ 	grub_install_copy_file (imgfile, dst, 1);
+ 
++	if (force_extra_removable)
++	    also_install_removable(imgfile, base_efidir, removeable_efi_file);
++
+ 	grub_set_install_backup_ponr ();
+ 
+ 	free (dst);
+SAB_GRUB_OW2
+cat $TMP/grub-ow-0002.patch | patch -p1 --verbose || exit 1
+
+cat > $TMP/grub-ow-0003.patch <<'SAB_GRUB_OW3'
+--- a/util/grub-install.c
++++ b/util/grub-install.c
+@@ -938,6 +938,8 @@ main (int argc, char *argv[])
+   const char *efi_distributor = NULL;
+   const char *efi_file = NULL;
+   const char *removeable_efi_file = NULL;
++  const char *efi_file_ow = NULL;
++  const char *removeable_efi_file_ow = NULL;
+   char **grub_devices;
+   grub_fs_t grub_fs;
+   grub_device_t grub_dev = NULL;
+@@ -1260,6 +1262,7 @@ main (int argc, char *argv[])
+ 	      break;
+ 	    case GRUB_INSTALL_PLATFORM_LOONGARCH64_EFI:
+ 	      efi_file = "BOOTLOONGARCH64.EFI";
++	      efi_file_ow = "BOOTLOONGARCH.EFI";
+ 	      break;
+ 	    case GRUB_INSTALL_PLATFORM_RISCV32_EFI:
+ 	      efi_file = "BOOTRISCV32.EFI";
+@@ -1274,6 +1277,7 @@ main (int argc, char *argv[])
+ 	  if (force_extra_removable)
+ 	    {
+ 	      removeable_efi_file = efi_file;
++	      removeable_efi_file_ow = efi_file_ow;
+ 	    }
+ 	}
+       if (!removable)
+@@ -1300,6 +1304,7 @@ main (int argc, char *argv[])
+ 	      break;
+ 	    case GRUB_INSTALL_PLATFORM_LOONGARCH64_EFI:
+ 	      efi_file = "grubloongarch64.efi";
++	      efi_file_ow = NULL;
+ 	      break;
+ 	    case GRUB_INSTALL_PLATFORM_RISCV32_EFI:
+ 	      efi_file = "grubriscv32.efi";
+@@ -2090,8 +2095,19 @@ main (int argc, char *argv[])
+ 	char *dst = grub_util_path_concat (2, efidir, efi_file);
+ 	grub_install_copy_file (imgfile, dst, 1);
+ 
++	if (platform == GRUB_INSTALL_PLATFORM_LOONGARCH64_EFI && efi_file_ow)
++	  {
++	    char *dst_ow = grub_util_path_concat (2, efidir, efi_file_ow);
++	    grub_install_copy_file (imgfile, dst_ow, 1);
++	    free (dst_ow);
++	  }
++
+ 	if (force_extra_removable)
++	  {
+ 	    also_install_removable(imgfile, base_efidir, removeable_efi_file);
++	    if (platform == GRUB_INSTALL_PLATFORM_LOONGARCH64_EFI && removeable_efi_file_ow)
++	      also_install_removable(imgfile, base_efidir, removeable_efi_file_ow);
++	  }
+ 
+ 	grub_set_install_backup_ponr ();
+ 
+SAB_GRUB_OW3
+cat $TMP/grub-ow-0003.patch | patch -p1 --verbose || exit 1
+
+# Regenerate build system to fix dependency on outdated automake:
+autoreconf -vif
+
+build_grub() {
+  EFI_DO="$*"
+  # Configure:
+  CFLAGS="$SLKCFLAGS" \
+  ./configure \
+    --prefix=/usr \
+    --libdir=/usr/lib${LIBDIRSUFFIX} \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --infodir=/usr/info \
+    --mandir=/usr/man \
+    --disable-werror \
+    --with-dejavufont=/usr/share/fonts/TTF/DejaVuSans.ttf \
+    $STACKPROTECT \
+    $EFI_DO || exit 1
+
+  # Build and install:
+  make clean || exit 1
+  make $NUMJOBS || exit 1
+  make install DESTDIR=$PKG || exit 1
+
+  # Clear $EFI_DO :
+  unset EFI_DO
+}
+
+# Build 32bit and 64bit efi targets if requested:
+if [ -n "$EFI32_FLAGS" ]; then
+  build_grub $EFI32_FLAGS || exit 1
+fi
+if [ -n "$EFI_FLAGS" ]; then
+  build_grub $EFI_FLAGS || exit 1
+fi
+# Always end with regular build:
+build_grub || exit 1
+
+# Add support for osdetect.cfg:
+mkdir -p $PKG/boot/grub
+cp -a $CWD/osdetect.cfg $PKG/boot/grub
+chown root:root $PKG/boot/grub/osdetect.cfg
+chmod 644 $PKG/boot/grub/osdetect.cfg
+cp -a $CWD/42_osdetect $PKG/etc/grub.d
+chmod 755 $PKG/etc/grub.d/42_osdetect
+chown root:root $PKG/etc/grub.d/42_osdetect
+
+# Preserve files in /etc/grub.d/:
+for file in $PKG/etc/grub.d/*_* ; do
+  mv ${file} ${file}.new
+done
+
+# Add an update-grub script ala Ubuntu:
+cp -a $CWD/update-grub $PKG/usr/sbin/update-grub
+chown root:root $PKG/usr/sbin/update-grub
+chmod 755 $PKG/usr/sbin/update-grub
+
+# Since every other grub command is of the form "grub-{command}", add a symlink
+# so that "grub-update" also works:
+ln -sf update-grub $PKG/usr/sbin/grub-update
+
+# Strip binaries:
+( cd $PKG
+  find . | xargs file | grep "executable" | grep ELF | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null
+  find . | xargs file | grep "shared object" | grep ELF | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null
+)
+
+# Put bash-completion file in system directory:
+mkdir -p $PKG/usr/share/bash-completion/completions/
+mv $PKG/etc/bash_completion.d/grub \
+   $PKG/usr/share/bash-completion/completions/grub
+rmdir --parents $PKG/etc/bash_completion.d 2>/dev/null
+
+# Install default options file:
+mkdir -p $PKG/etc/default/grub.d
+cat $CWD/etc.default.grub > $PKG/etc/default/grub.new
+# Add a hint:
+echo "Files in this directory must end in .cfg to be processed." > $PKG/etc/default/grub.d/README
+
+# Add fonts, if found on the system:
+FONT_SIZE=${FONT_SIZE:-20}
+mkdir -p $PKG/boot/grub/fonts
+# DejaVu fonts:
+if [ -r /usr/share/fonts/TTF/DejaVuSansMono.ttf ]; then
+  $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/dejavusansmono.pf2 -av \
+  -s $FONT_SIZE /usr/share/fonts/TTF/DejaVuSansMono.ttf
+  $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/dejavusansmonobold.pf2 -abv \
+  -s $FONT_SIZE /usr/share/fonts/TTF/DejaVuSansMono.ttf
+fi
+# Hack fonts:
+if [ -r /usr/share/fonts/TTF/Hack-Regular.ttf ]; then
+  $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/hack.pf2 -av \
+  -s $FONT_SIZE /usr/share/fonts/TTF/Hack-Regular.ttf
+  $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/hackbold.pf2 -abv \
+  -s $FONT_SIZE /usr/share/fonts/TTF/Hack-Regular.ttf
+fi
+# Spleen fonts:
+for font in spleen-12x24.pcf.gz spleen-16x32.pcf.gz spleen-32x64.pcf.gz spleen-5x8.pcf.gz spleen-6x12.pcf.gz spleen-8x16.pcf.gz ; do
+  if [ -r /usr/share/fonts/misc/$font ]; then
+    $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/$(basename $font .pcf.gz).pf2 -av /usr/share/fonts/misc/$font
+  fi
+done
+# Make the 16x32 Spleen font the default version:
+if [ -r $PKG/boot/grub/fonts/spleen-16x32.pf2 ]; then
+  ln $PKG/boot/grub/fonts/spleen-16x32.pf2 $PKG/boot/grub/fonts/spleen.pf2
+fi
+# UW ttyp0 fonts:
+for font in UW-Ttyp0-11-Regular.otb UW-Ttyp0-12-Regular.otb UW-Ttyp0-13-Regular.otb UW-Ttyp0-14-Regular.otb UW-Ttyp0-15-Regular.otb UW-Ttyp0-16-Regular.otb UW-Ttyp0-17-Regular.otb UW-Ttyp0-18-Regular.otb UW-Ttyp0-22-Regular.otb UW-Ttyp0-30-Regular.otb UW-Ttyp0-40-Regular.otb ; do
+  if [ -r /usr/share/fonts/misc/$font ]; then
+    $PKG/usr/bin/grub-mkfont -o $PKG/boot/grub/fonts/$(basename $font .otb).pf2 -av /usr/share/fonts/misc/$font
+  fi
+done
+
+# We put the fonts in /boot/grub but make symlinks in /usr/share/grub:
+( cd $PKG/boot/grub/fonts
+  for font in *.pf2 ; do
+    ln -sf /boot/grub/fonts/$font $PKG/usr/share/grub/$font
+  done
+)
+
+# Add a documentation directory:
+mkdir -p $PKG/usr/doc/${PKGNAM}-$VERSION
+cp -a \
+  AUTHORS BUGS COPYING* INSTALL NEWS README* THANKS TODO \
+  $PKG/usr/doc/${PKGNAM}-$VERSION
+
+# Compress and if needed symlink the man pages:
+if [ -d $PKG/usr/man ]; then
+  ( cd $PKG/usr/man
+    for manpagedir in $(find . -type d -name "man*") ; do
+      ( cd $manpagedir
+        for eachpage in $( find . -type l -maxdepth 1) ; do
+          ln -s $( readlink $eachpage ).gz $eachpage.gz
+          rm $eachpage
+        done
+        gzip -9 *.?
+      )
+    done
+  )
+fi
+
+# Compress info files, if any:
+if [ -d $PKG/usr/info ]; then
+  ( cd $PKG/usr/info
+    rm -f dir
+    gzip -9 *
+  )
+fi
+
+# If there's a ChangeLog, installing at least part of the recent history
+# is useful, but don't let it get totally out of control:
+if [ -r ChangeLog ]; then
+  DOCSDIR=$(echo $PKG/usr/doc/${PKGNAM}-$VERSION)
+  cat ChangeLog | head -n 1000 > $DOCSDIR/ChangeLog
+  touch -r ChangeLog $DOCSDIR/ChangeLog
+fi
+
+mkdir -p $PKG/install
+cat $CWD/doinst.sh > $PKG/install/doinst.sh
+cat $CWD/slack-desc > $PKG/install/slack-desc
+
+cd $PKG
+/sbin/makepkg -l y -c n --prepend $TMP/$PKGNAM-$PKGVER-$ARCH-$BUILD.txz

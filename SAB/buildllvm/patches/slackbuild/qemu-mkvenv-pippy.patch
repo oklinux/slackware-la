@@ -1,0 +1,22 @@
+--- a/qemu.SlackBuild
++++ b/qemu.SlackBuild
+@@ -34,7 +34,7 @@
+ USE_SPICE_PROTOCOL=${USE_SPICE_PROTOCOL:---enable-spice-protocol}
+ 
+ # Build with SPICE support by default:
+-USE_SPICE=${USE_SPICE:---enable-spice}
++USE_SPICE=${USE_SPICE:---disable-spice}
+ 
+ # Build with libslirp support by default:
+ USE_SLIRP=${USE_SLIRP:---enable-slirp}
+@@ -140,6 +140,10 @@
+ fi
+ CFLAGS="$SLKCFLAGS" \
+ CXXFLAGS="$SLKCFLAGS" \
++sed -i 's|^    generate_console_scripts.*|    try:
++        generate_console_scripts(["pip"])
++    except Exception:
++        pass|' python/scripts/mkvenv.py
+ ./configure \
+   --prefix=/usr \
+   --libdir=/usr/lib${LIBDIRSUFFIX} \

@@ -1,0 +1,24 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -214,5 +214,20 @@
+ # Don't try again non-parallel... it just makes you wait a long time to see
+ # what the error was.
+-cmake --build build-${PKGNAM} --parallel $NINJAJOBS || exit 1
++# skia's gn/core.gni puts the LASX .cpp files into skia_core_sources, but only the
++# separate skia_opts_lasx target carries -mlasx, so GCC rejects the intrinsics.
++perl -0pi -e 's/skia_source_set\("skia_core_and_effects"\) \{\n  defines = \[\]\n/skia_source_set("skia_core_and_effects") {\n  defines = []\n  if (current_cpu == "loong64") { cflags = [ "-mlasx", "-flax-vector-conversions" ] }\n/' src/3rdparty/chromium/skia/BUILD.gn
++# Qt invokes the inner ninja without -j, so it used every core and starved the
++# wasm rollup that builds the DevTools bundles (random 'memory access out of
++# bounds'). /usr/bin/ninja now defaults to -j 8; keep -k 0 so one flake does
++# not discard the whole pass, and retry until a clean pass happens.
++export NINJAJOBS=8
++for _try in $(seq 1 30); do
++  cmake --build build-${PKGNAM} --parallel 8 -- -k 0 && break
++  echo "build attempt $_try failed, resuming..."
++  [ $_try = 30 ] && exit 1
++  sleep 5
++done
++# Final strict pass: nothing may be missing here.
++cmake --build build-${PKGNAM} --parallel 8 || exit 1
+ DESTDIR=$PKG cmake --install build-${PKGNAM} || exit 1
+ 

@@ -1,0 +1,11 @@
+--- a/seamonkey.SlackBuild
++++ b/seamonkey.SlackBuild
+@@ -108,7 +108,7 @@
+ # Build or unpack build-time dependencies:
+ . ./build-deps.sh
+ PATH=$TMP/seamonkey-build-deps/usr/bin:$PATH
+-export LD_LIBRARY_PATH=/tmp/seamonkey-build-deps/usr/lib${LIBDIRSUFFIX}
++export LD_LIBRARY_PATH=$TMP/seamonkey-build-deps/usr/lib${LIBDIRSUFFIX}:$TMP/seamonkey-build-deps/usr/lib
+ 
+ cd $TMP
+ rm -rf seamonkey-${TARBALLVER}

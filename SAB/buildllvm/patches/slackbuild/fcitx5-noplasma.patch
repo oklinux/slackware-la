@@ -1,0 +1,10 @@
+--- a/fcitx5.SlackBuild
++++ b/fcitx5.SlackBuild
+@@ -88,6 +88,7 @@
+     -DCMAKE_INSTALL_DOCDIR=doc/$PKGNAM-$VERSION \
+     -DCMAKE_INSTALL_SYSCONFDIR=etc \
+     -DENABLE_DOC="On" \
++    -DUSE_SYSTEM_PLASMA_WAYLAND_PROTOCOLS=Off \
+     ..
+   make $NUMJOBS || exit 1
+   make install/strip DESTDIR=$PKG || exit 1

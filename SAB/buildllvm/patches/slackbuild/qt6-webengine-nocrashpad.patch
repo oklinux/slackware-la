@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -124,4 +124,6 @@
+ # Patch header issue that causes the compile to fail with "x11 not defined"
+ cat $CWD/patches/qtwebengine-6.7.0-displaykey-header.patch | patch -p1 --verbose || exit 1
++# crashpad has no loongarch port; keep it out of the default target (both guard sites in BUILD.gn):
++perl -0pi -e 's/\(is_mac \|\| is_win \|\| is_android \|\| is_linux \|\| is_chromeos\) && !is_qtwebengine/(is_mac || is_win || is_android || is_linux || is_chromeos) && false/g' src/3rdparty/chromium/BUILD.gn
+ 
+ # CVE-2026-107080:

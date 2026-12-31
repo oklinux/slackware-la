@@ -1,0 +1,104 @@
+--- a/gcc.SlackBuild
++++ b/gcc.SlackBuild
+@@ -69,7 +69,7 @@
+ 
+ # Which compilers do we want to build?
+ if [ -z $LANGS ]; then
+-  LANGS="ada,c,c++,d,fortran,go,lto,m2,objc,obj-c++,rust"
++  LANGS="ada,c,c++,fortran,lto,m2,objc,obj-c++,rust"
+   # Add COBOL on supported $ARCH:
+   if [ "$(uname -m)" = "x86_64" -o "$(uname -m)" = "aarch64" ]; then
+     LANGS="${LANGS},cobol"
+@@ -117,8 +117,6 @@
+   echo "gcc-gfortran-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+   echo "gcc-gnat-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+   echo "gcc-objc-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+-  echo "gcc-go-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+-  echo "gcc-gdc-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+   echo "gcc-gm2-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+   echo "gcc-rust-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz"
+   exit 0
+@@ -648,70 +646,9 @@
+   fi
+ )
+ 
+-# gcc-go:
+-( cd $PKG8
+-  mkdir -p usr/bin
+-  mv $PKG1/usr/bin/*gccgo* usr/bin
+-  mv $PKG1/usr/bin/go{,fmt} usr/bin
+-  mkdir -p usr/libexec/gcc/$TARGET/$VERSION
+-  mv $PKG1/usr/libexec/gcc/$TARGET/$VERSION/{cgo,go1} usr/libexec/gcc/$TARGET/$VERSION
+-  mkdir -p usr/info
+-  mv $PKG1/usr/info/gccgo.info.gz usr/info
+-  mkdir -p usr/man/man1
+-  mv $PKG1/usr/man/man1/gccgo.1.gz usr/man/man1
+-  mv $PKG1/usr/man/man1/go.1.gz usr/man/man1
+-  mv $PKG1/usr/man/man1/gofmt.1.gz usr/man/man1
+-  # Libraries:
+-  mkdir -p usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/go usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/{libgo.so*,libgobegin.a,libgolibbegin.a} usr/lib${LIBDIRSUFFIX} || exit 1
+-  # Don't package the (bloated) libgo.a. As a rule, we don't package static libraries.
+-  rm -f $PKG1/usr/lib${LIBDIRSUFFIX}/libgo.a
+-  if [ "$INSTALL_MULTILIB" = "YES" ]; then
+-    mkdir -p usr/lib
+-    mv $PKG1/usr/lib/go usr/lib
+-    mv $PKG1/usr/lib/{libgo.so*,libgobegin.a,libgolibbegin.a} usr/lib || exit 1
+-    # Don't package the (bloated) libgo.a. As a rule, we don't package static libraries.
+-    rm -f $PKG1/usr/lib/libgo.a
+-  fi
+-) || exit 1
++# 无 gccgo 引导编译器，Go 前端不分包
+ 
+-# gcc-gdc:
+-( cd $PKG10
+-  mkdir -p usr/bin
+-  mv $PKG1/usr/bin/gdc $PKG1/usr/bin/*-gdc usr/bin
+-  mkdir -p usr/libexec/gcc/$TARGET/$VERSION
+-  mv $PKG1/usr/libexec/gcc/$TARGET/$VERSION/d21 usr/libexec/gcc/$TARGET/$VERSION
+-  mkdir -p usr/info
+-  mv $PKG1/usr/info/gdc.info.gz usr/info
+-  mkdir -p usr/man/man1
+-  mv $PKG1/usr/man/man1/gdc.1.gz usr/man/man1
+-  # Libraries:
+-  mkdir -p usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/libgdruntime* usr/lib${LIBDIRSUFFIX}
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/libgphobos* usr/lib${LIBDIRSUFFIX}
+-  mkdir -p usr/lib${LIBDIRSUFFIX}/gcc/$TARGET/$VERSION/include
+-  mv $PKG1/usr/lib${LIBDIRSUFFIX}/gcc/$TARGET/$VERSION/include/d usr/lib${LIBDIRSUFFIX}/gcc/$TARGET/$VERSION/include
+-  ## COMMENTED OUT: defaults to static linking and that default does not
+-  ## seem to be easlity changed...
+-  ## Don't package the (bloated) libgphobos.a or libgdruntime.a.
+-  ## As a rule, we don't package static libraries.
+-  #rm -f usr/lib${LIBDIRSUFFIX}/libgphobos.a
+-  #rm -f usr/lib${LIBDIRSUFFIX}/libgdruntime.a
+-  if [ "$INSTALL_MULTILIB" = "YES" ]; then
+-    mkdir -p usr/lib
+-    mv $PKG1/usr/lib/libgdruntime* usr/lib
+-    mv $PKG1/usr/lib/libgphobos* usr/lib
+-    mkdir -p usr/lib/gcc/$TARGET/$VERSION/include
+-    mv $PKG1/usr/lib/gcc/$TARGET/$VERSION/include/d usr/lib/gcc/$TARGET/$VERSION/include
+-    ## COMMENTED OUT: defaults to static linking and that default does not
+-    ## seem to be easlity changed...
+-    ## Don't package the (bloated) libgphobos.a or libgdruntime.a.
+-    ## As a rule, we don't package static libraries.
+-    #rm -f usr/lib/libgphobos.a
+-    #rm -f usr/lib/libgdruntime.a
+-  fi
+-)
++# 宿主 gdc 与 gcc16 的 D 前端 ABI 不匹配，D 前端不分包（引导编译器是二进制种子，换不来源码）
+ 
+ # gcc-gm2:
+ ( cd $PKG11
+@@ -783,10 +720,6 @@
+   /sbin/makepkg -l y -c n $TMP/gcc-gnat-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz )
+ ( cd $PKG6
+   /sbin/makepkg -l y -c n $TMP/gcc-objc-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz )
+-( cd $PKG8
+-  /sbin/makepkg -l y -c n $TMP/gcc-go-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz )
+-( cd $PKG10
+-  /sbin/makepkg -l y -c n $TMP/gcc-gdc-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz )
+ ( cd $PKG11
+   /sbin/makepkg -l y -c n $TMP/gcc-gm2-${VERSION}${VERTAG}-$ARCH-${BUILD}${TAG}.txz )
+ ( cd $PKG12

@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -107,4 +107,6 @@
+ tar xf $CWD/qtwebengine-everywhere-src-$VERSION.tar.?z || exit 1
+ cd qtwebengine-everywhere-src-$PKGSRC || exit 1
++# 6.140 source calls a Qt 6.140-only SBOM helper; drop the call for a 6.12 base:
++perl -0pi -e "s/_qt_internal_sbom_verify_deps_for_generate_tag_value_spdx_document\\([^)]*\\)//s" configure.cmake
+ 
+ chown -R root:root .

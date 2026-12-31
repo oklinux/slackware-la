@@ -1,0 +1,10 @@
+--- a/qt5.SlackBuild
++++ b/qt5.SlackBuild
+@@ -213,6 +213,7 @@
+ export LD_LIBRARY_PATH="${QTDIR}/qtbase/lib:${QTDIR}/qttools/lib:${LD_LIBRARY_PATH}"
+ export QT_PLUGIN_PATH="${QTDIR}/qtbase/plugins"
+ ./configure -v \
++  -skip qtscript \
+   -confirm-license \
+   -opensource \
+   -prefix /usr \

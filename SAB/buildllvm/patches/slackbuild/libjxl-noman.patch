@@ -1,0 +1,10 @@
+--- a/libjxl.SlackBuild
++++ b/libjxl.SlackBuild
+@@ -102,6 +102,7 @@
+     -DJPEGXL_FORCE_SYSTEM_GTEST:BOOL=ON \
+     -DJPEGXL_FORCE_SYSTEM_HWY:BOOL=ON \
+     -DJPEGXL_INSTALL_JARDIR:STRING='/usr/share/java' \
++    -DJPEGXL_ENABLE_MANPAGES=OFF \
+     -DBUILD_TESTING=OFF \
+     .. || exit 1
+   make $NUMJOBS || exit 1

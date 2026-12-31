@@ -1,0 +1,11 @@
+--- a/elogind.SlackBuild
++++ b/elogind.SlackBuild
+@@ -131,7 +131,7 @@
+   -Ddocdir="/usr/doc/$PKGNAM-$VERSION" \
+   -Dhtmldir="/usr/doc/$PKGNAM-$VERSION/html" \
+   -Dmandir="/usr/man" \
+-  -Dman=enabled \
++  -Dman=disabled \
+   -Dhtml=disabled \
+   -Dbashcompletiondir="/usr/share/bash-completion/completions" \
+   -Dnobody-user=nobody \

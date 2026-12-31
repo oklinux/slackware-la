@@ -1,0 +1,11 @@
+--- a/cdparanoia.SlackBuild
++++ b/cdparanoia.SlackBuild
+@@ -66,6 +66,8 @@
+ rm -rf cdparanoia-${VERSION}
+ tar xvf $CWD/cdparanoia-$VERSION.src.tar.gz || exit 1
+ cd cdparanoia-$VERSION || exit 1
++cp /usr/share/automake-1.17/config.sub configure.sub || exit 1
++cp /usr/share/automake-1.17/config.guess configure.guess || exit 1
+ # Patch for changes in cdda headers:
+ zcat $CWD/cdparanoia-III-10.2_cdda_private.patch.gz | patch -p3 --verbose --backup --suffix=.orig || exit 1
+ 

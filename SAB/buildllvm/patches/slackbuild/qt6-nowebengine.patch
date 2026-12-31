@@ -1,0 +1,10 @@
+--- a/qt6.SlackBuild
++++ b/qt6.SlackBuild
+@@ -220,6 +220,7 @@
+   -DFEATURE_system_openxr:BOOL=OFF \
+   $PROTOBUF \
+   -DQT_GENERATE_SBOM=OFF \
++  -DBUILD_qtwebengine=OFF \
+   -DQT_BUILD_EXAMPLES=OFF || exit 1
+ #cmake --build build-${PKGNAM} --parallel $NINJAJOBS || cmake --build build-${PKGNAM} || exit 1
+ # Don't try again non-parallel... it just makes you wait a long time to see

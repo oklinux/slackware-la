@@ -1,0 +1,9 @@
+--- a/ffmpeg.SlackBuild
++++ b/ffmpeg.SlackBuild
+@@ -156,5 +156,5 @@
+ libcdio=""    ; [ "${LIBCDIO:-yes}" != "no" ]     && libcdio="--enable-libcdio"
+ libdav1d=""   ; [ "${DAV1D:-yes}" != "no" ]        && libdav1d="--enable-libdav1d"
+-libjxl=""     ; [ "${JXL:-yes}" != "no" ]         && libjxl="--enable-libjxl"
++libjxl=""     ; [ "${JXL:-no}" != "no" ]         && libjxl="--enable-libjxl"
+ libssh=""     ; [ "${LIBSSH:-yes}" != "no" ]      && libssh="--enable-libssh"
+ libtheora=""  ; [ "${THEORA:-yes}" != "no" ]      && libtheora="--enable-libtheora"

@@ -1,0 +1,11 @@
+--- a/util-linux.SlackBuild
++++ b/util-linux.SlackBuild
+@@ -80,7 +80,7 @@
+  -exec chmod 644 {} \+
+ 
+ # Choose correct options depending on whether PAM is installed:
+-if [ -L /lib${LIBDIRSUFFIX}/libpam.so.? ]; then
++if [ -L /lib${LIBDIRSUFFIX}/libpam.so.? ] || [ -L /lib64/libpam.so.? ]; then
+   LOGIN_OPTIONS=""
+   # By default, don't use the util-linux version of /bin/su:
+   SHIP_SU=${SHIP_SU:-NO}

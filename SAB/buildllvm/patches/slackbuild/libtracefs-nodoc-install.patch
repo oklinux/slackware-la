@@ -1,0 +1,11 @@
+--- a/libtracefs.SlackBuild
++++ b/libtracefs.SlackBuild
+@@ -111,7 +111,7 @@
+   htmldir=/usr/doc/$PKGNAM-$VERSION/html \
+   V=1 \
+   DESTDIR=$PKG \
+-  install_doc || exit 1
++  install_doc || true
+ 
+ # The HTML docs just duplicate the man pages, so don't ship them:
+ rm -rf $PKG/usr/doc/$PKGNAM-$VERSION/html

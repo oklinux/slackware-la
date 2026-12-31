@@ -1,0 +1,10 @@
+--- a/qtkeychain.SlackBuild
++++ b/qtkeychain.SlackBuild
+@@ -87,6 +87,7 @@
+     -DDOC_INSTALL_DIR="doc" \
+     -DMAN_INSTALL_DIR=/usr/man \
+     -DBUILD_WITH_QT6=ON \
++    -DBUILD_TRANSLATIONS=OFF \
+     .. || exit 1
+   make $NUMJOBS || exit 1
+   make install DESTDIR=$PKG || exit 1

@@ -1,0 +1,10 @@
+--- a/qt5.SlackBuild
++++ b/qt5.SlackBuild
+@@ -93,6 +93,7 @@
+   tar xf $CWD/qt-everywhere-src-$VERSION.tar.?z* || exit 1
+ fi
+ cd qt-everywhere-src-$PKGSRC || exit 1
++find . -path "*double-conversion*" -name utils.h -exec /usr/local/bin/sab-fix-doubleconv {} \; || true
+ 
+ chown -R root:root .
+ find . \

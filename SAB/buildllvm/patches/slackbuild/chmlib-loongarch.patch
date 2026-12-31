@@ -1,0 +1,11 @@
+--- a/chmlib.SlackBuild
++++ b/chmlib.SlackBuild
+@@ -70,6 +70,8 @@
+ rm -rf chmlib-$VERSION
+ tar xvf $CWD/chmlib-$VERSION.tar.?z* || exit 1
+ cd chmlib-$VERSION || exit 1 || exit 1
++sed -i -e '/^#elif __x86_64__ .. __ia64__$/s//#elif __x86_64__ || __ia64__ || defined(__loongarch__)/' \
++  src/chm_lib.c
+ chown -R root:root .
+ find . \
+  \( -perm 777 -o -perm 775 -o -perm 711 -o -perm 555 -o -perm 511 \) \

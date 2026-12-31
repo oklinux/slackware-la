@@ -1,0 +1,11 @@
+--- a/polkit.SlackBuild
++++ b/polkit.SlackBuild
+@@ -102,7 +102,7 @@
+   -Dauthfw=pam \
+   -Dpam_module_dir=/lib${LIBDIRSUFFIX}/security \
+   -Dpam_prefix=/etc/pam.d \
+-  -Dman=true \
++  -Dman=false \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1
+   DESTDIR=$PKG $NINJA install || exit 1

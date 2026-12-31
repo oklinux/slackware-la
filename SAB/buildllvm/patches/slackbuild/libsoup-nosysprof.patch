@@ -1,0 +1,9 @@
+--- a/libsoup.SlackBuild
++++ b/libsoup.SlackBuild
+@@ -77,4 +77,6 @@
+ cd meson-build
+ meson setup \
++  -Dsysprof=disabled \
++  -Dvapi=disabled \
+   --prefix=/usr \
+   --libdir=lib${LIBDIRSUFFIX} \

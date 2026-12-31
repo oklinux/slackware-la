@@ -1,0 +1,12 @@
+--- a/rust.SlackBuild
++++ b/rust.SlackBuild
+@@ -178,7 +178,8 @@
+ [llvm]
+ link-shared = true
+ download-ci-llvm = false
+-libzstd = true
++# 根里只提供共享 libzstd，LLVM 默认强制静态 zstd 会配置失败
++libzstd = false
+ 
+ [build]
+ build = "$BARCH-unknown-linux-$BABI"

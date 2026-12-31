@@ -121,6 +121,21 @@ type Config struct {
 	RustPkgName string // 默认 rust
 	RustLibDir  string // lib 落到 usr/<libdir>，默认 lib64
 
+	// --buildllvm：用 Go 原生构建 llvm 包（见 buildllvm.go）
+	BuildLLVMRun  bool
+	LLVMSrcDir    string   // llvmorg-*.tar.* 所在目录，或已解开的 llvm-project 源码目录
+	LLVMVersion   string   // 默认从源码文件名解析
+	LLVMBuild     string   // 包构建号，默认 2（与 llvm.SlackBuild 一致）
+	LLVMJobs      int      // 并发数，默认 Jobs
+	LLVMProjects  []string // 默认 clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly
+	LLVMRuntimes  []string // 默认 compiler-rt;openmp;libcxx;libcxxabi
+	LLVMOut       string   // 可选输出 txz 路径
+	LLVMKeep      bool     // 保留构建目录
+	LLVMDry       bool     // 只打印构建步骤，不执行
+	LLVMNoPackage bool     // 只编译安装，不打成 txz
+	LLVMClean     bool     // 清理 work/buildllvm 后退出
+	LLVMPkg       string   // 组内单包：llvm|qt6|...（默认 llvm）
+
 	// --newpkg：外部项目导入源码树并生成 SlackBuild（见 newpkg.go）
 	NewPkgRun   bool
 	NewPkgSrc   string
@@ -240,6 +255,7 @@ func defaultConfig(root string) *Config {
 		RustBuild:    "1",
 		RustPkgName:  "rust",
 		RustLibDir:   "lib64",
+		LLVMBuild:    "2",
 		AddPkgs:      map[string]bool{},
 		SkipPkgs: map[string]bool{
 			"aaa_libraries": true, "aaa_elflibs": true, "devs": true, "kernel-firmware": true,

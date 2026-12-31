@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -121,4 +121,6 @@
+   cat $CWD/patches/qt6-webengine_32bit_compressing_files.patch | patch -p1 --verbose || exit 1
+ cat $CWD/patches/nodejs-allow-32bit.patch | patch -p2 --verbose || exit 1
++# GCC rejects the clang-only =all suffix:
++grep -rl "flax-vector-conversions=all" src/3rdparty/chromium 2>/dev/null | xargs -r sed -i "s/-flax-vector-conversions=all/-flax-vector-conversions/g"
+ 
+ # Patch header issue that causes the compile to fail with "x11 not defined"

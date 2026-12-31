@@ -1,0 +1,120 @@
+[  10/1151] 本10个: AMF-headers,Cython,GConf,Imath,LibRaw,MPlayer,Mako,ModemManager,NetworkManager,NetworkManager-openvpn | 已套用SlackBuild补丁的包累计 1
+[  20/1151] 本10个: OpenCC,PyQt-builder,PyQt5,PyQt5_sip,PyQt6,PyQt6_sip,SDL2,SDL2_gfx,SDL2_image,SDL2_mixer | 已套用SlackBuild补丁的包累计 1
+[  30/1151] 本10个: SDL2_net,SDL2_ttf,SDL3,SDL3_ttf,a2ps,a52dec,aaa_base,aaa_terminfo,aalib,abseil-cpp | 已套用SlackBuild补丁的包累计 1
+[  40/1151] 本10个: accountsservice,acct,acl,acpi,acpid,adwaita-fonts-ttf,adwaita-icon-theme,adwaita-icon-theme-legacy,aha,alpine | 已套用SlackBuild补丁的包累计 1
+[  50/1151] 本10个: alsa-lib,alsa-oss,alsa-plugins,alsa-utils,amp,anthy-unicode,aom,appstream,apr,apr-util | 已套用SlackBuild补丁的包累计 1
+[  60/1151] 本10个: argon2,aspell,at,at-spi2-core,atkmm,atkmm2,attr,audacious,audacious-plugins,audiofile | 已套用SlackBuild补丁的包累计 1
+[  70/1151] 本10个: autoconf,autoconf-archive,autofs,automake,avahi,babl,bash,bc,bcachefs-tools,bdf2psf | 已套用SlackBuild补丁的包累计 1
+[  80/1151] 本10个: biff+comsat,bin,bind,binutils,bison,blackbox,blake3,blueman,bluez,bluez-firmware | 已套用SlackBuild补丁的包累计 2
+[  90/1151] 本10个: boost,bootp,bpe,bridge-utils,brotli,bsd-finger,bstring,btop,btrfs-progs,bzip2 | 已套用SlackBuild补丁的包累计 4
+[ 100/1151] 本10个: c-ares,ca-certificates,cairo,cairomm,cairomm1,cargo-c,cargo-vendor-filterer,cbindgen,ccache,ccid | 已套用SlackBuild补丁的包累计 4
+[ 110/1151] 本10个: cdparanoia,cdrdao,cdrtools,cfitsio,check,chmlib,cifs-utils,cjson,cldr-emoji-annotation,clinfo | 已套用SlackBuild补丁的包累计 6
+[ 120/1151] 本10个: clisp,clucene,cmake,cmark,cmark-gfm,colord,compiz,conntrack-tools,coreutils,corrosion | 已套用SlackBuild补丁的包累计 6
+[ 130/1151] 本10个: cpio,cpufetch,cpufrequtils,cracklib,cryfs,cryptopp,cryptsetup,cscope,cups,cups-browsed | 已套用SlackBuild补丁的包累计 7
+[ 140/1151] 本10个: cups-filters,curl,cvs,cxxopts,cyrus-sasl,daemon,dash,dav1d,db48,dbus | 已套用SlackBuild补丁的包累计 9
+[ 150/1151] 本10个: dbus-glib,dbus-python,dc3dd,dconf,dconf-editor,dcron,ddcutil,ddd,ddrescue,dehydrated | 已套用SlackBuild补丁的包累计 9
+[ 160/1151] 本10个: dejavu-fonts-ttf,desktop-file-utils,dev86,devs,dhcpcd,dialog,diffstat,diffutils,distcc,djvulibre | 已套用SlackBuild补丁的包累计 9
+[ 170/1151] 本10个: dkms,dmapi,dmidecode,dnsmasq,dosfstools,dotconf,dovecot,doxygen,dracut,dtc | 已套用SlackBuild补丁的包累计 9
+[ 180/1151] 本10个: duktape,dvd+rw-tools,dvdauthor,e2fsprogs,easytag,ebook-tools,ebtables,ed,editorconfig-core-c,efibootmgr | 已套用SlackBuild补丁的包累计 10
+[ 190/1151] 本10个: efivar,egl-wayland,eglexternalplatform,eigen,electricsheep,elfutils,elilo,elm,elogind,elvis | 已套用SlackBuild补丁的包累计 11
+[ 200/1151] 本10个: emacs,emacspeak,enchant,enscript,epic5,esound,espeak-ng,etc,ethtool,eudev | 已套用SlackBuild补丁的包累计 12
+[ 210/1151] 本10个: exfatprogs,exiv2,expat,expect,f2fs-tools,f3,farstream,fast_float,fcitx5,fcitx5-anthy | 已套用SlackBuild补丁的包累计 13
+[ 220/1151] 本10个: fcitx5-chinese-addons,fcitx5-gtk,fcitx5-hangul,fcitx5-kkc,fcitx5-m17n,fcitx5-qt,fcitx5-sayura,fcitx5-table-extra,fcitx5-table-other,fcitx5-unikey | 已套用SlackBuild补丁的包累计 13
+[ 230/1151] 本10个: fetchmail,ffmpeg,ffmpegthumbnailer,fftw,fig2dev,file,findutils,flac,flex,floppy | 已套用SlackBuild补丁的包累计 15
+[ 240/1151] 本10个: fluidsynth,fluxbox,fmt,font-adobe-source-code-pro-otf,fontconfig,fonts-uw-ttyp0,fprintd,freecell-solver,freeglut,freerdp | 已套用SlackBuild补丁的包累计 15
+[ 250/1151] 本10个: freetype,frei0r-plugins,fribidi,fuse,fuse3,fvwm,fwupd,fwupd-efi,gawk,gc | 已套用SlackBuild补丁的包累计 16
+[ 260/1151] 本10个: gcc,gcr,gcr4,gd,gdb,gdbm,gdk-pixbuf2,gdk-pixbuf2-xlib,geeqie,gegl | 已套用SlackBuild补丁的包累计 17
+[ 270/1151] 本10个: getmail,gettext,gettext-tools,gexiv2,gftp,ghostscript,ghostscript-fonts-std,gi-docgen,giflib,gimp | 已套用SlackBuild补丁的包累计 17
+[ 280/1151] 本10个: git,gjs,gkrellm,glade,glew,glib,glib-networking,glib2,glibc,glibc-zoneinfo | 已套用SlackBuild补丁的包累计 18
+[ 290/1151] 本10个: glibmm,glibmm2,glu,gmime,gmm,gmp,gnome-keyring,gnome-themes-extra,gnu-efi,gnuchess | 已套用SlackBuild补丁的包累计 18
+[ 300/1151] 本10个: gnucobol,gnupg,gnupg2,gnuplot,gnutls,gobject-introspection,google-go-lang,googletest,gpa,gparted | 已套用SlackBuild补丁的包累计 18
+[ 310/1151] 本10个: gperf,gpgme,gpgmepp,gphoto2,gpm,gptfdisk,graphene,graphite2,graphviz,grep | 已套用SlackBuild补丁的包累计 18
+[ 320/1151] 本10个: groff,grub,gsettings-desktop-schemas,gsl,gspell,gst-plugins-bad-free,gst-plugins-base,gst-plugins-good,gst-plugins-libav,gstreamer | 已套用SlackBuild补丁的包累计 20
+[ 330/1151] 本10个: gtk+,gtk+2,gtk+3,gtk-layer-shell,gtk4,gtkmm2,gtkmm3,gtkmm4,gtksourceview4,gtkspell | 已套用SlackBuild补丁的包累计 22
+[ 340/1151] 本10个: gucharmap,guile,gutenprint,gv,gvfs,gyp,gzip,hack-fonts-ttf,harfbuzz,haveged | 已套用SlackBuild补丁的包累计 23
+[ 350/1151] 本10个: hdparm,help2man,hexchat,hfsutils,hicolor-icon-theme,highway,hostname,hplip,htdig,htop | 已套用SlackBuild补丁的包累计 24
+[ 360/1151] 本10个: httpd,hunspell,hwdata,hyphen,ibus,ibus-anthy,ibus-hangul,ibus-kkc,ibus-libpinyin,ibus-m17n | 已套用SlackBuild补丁的包累计 24
+[ 370/1151] 本10个: ibus-table,ibus-unikey,icecream,icmpinfo,icon-naming-utils,icu4c,id3lib,iftop,imagemagick,immer | 已套用SlackBuild补丁的包累计 24
+[ 380/1151] 本10个: indent,inetd,infozip,inih,iniparser,inotify-tools,intel-gmmlib,intel-media-driver,intel-microcode,intel-vaapi-driver | 已套用SlackBuild补丁的包累计 24
+[ 390/1151] 本10个: intltool,inxi,iproute2,ipset,iptables,iptraf-ng,iputils,ipw2100-fw,ipw2200-fw,irssi | 已套用SlackBuild补丁的包累计 24
+[ 400/1151] 本10个: isapnptools,isl,iso-codes,ispell,itstool,iucode_tool,iw,jansson,jasper,jed | 已套用SlackBuild补丁的包累计 24
+[ 410/1151] 本10个: jemalloc,jfsutils,jmtpfs,joe,jove,jq,json-c,json-glib,judy,kbd | 已套用SlackBuild补丁的包累计 24
+[ 420/1151] 本10个: kdsoap,kea,kernel-firmware,kexec-tools,keybinder3,keyutils,kmod,kmscon,krb5,ksh93 | 已套用SlackBuild补丁的包累计 25
+[ 430/1151] 本10个: labwc,lager,lame,lbzip2,lcms,lcms2,lensfun,leptonica,less,lftp | 已套用SlackBuild补丁的包累计 25
+[ 440/1151] 本10个: lhasa,libQuotient,libXaw3dXft,libXcm,libadwaita,libaio,libao,libappindicator,libarchive,libass | 已套用SlackBuild补丁的包累计 25
+[ 450/1151] 本10个: libassuan,libasyncns,libatasmart,libblockdev,libbluray,libburn,libbytesize,libcaca,libcacard,libcanberra | 已套用SlackBuild补丁的包累计 25
+[ 460/1151] 本10个: libcap,libcap-ng,libcbor,libcddb,libcdio,libcdio-paranoia,libcec,libcgroup,libclc,libcue | 已套用SlackBuild补丁的包累计 25
+[ 470/1151] 本10个: libcupsfilters,libdaemon,libdbusmenu,libdbusmenu-qt,libdecor,libdeflate,libdiscid,libdisplay-info,libdmtx,libdrm | 已套用SlackBuild补丁的包累计 26
+[ 480/1151] 本10个: libdvdnav,libdvdread,libedit,libei,libepoxy,liberation-fonts-ttf,libev,libevdev,libevent,libexif | 已套用SlackBuild补丁的包累计 26
+[ 490/1151] 本10个: libfakekey,libffi,libfido2,libfprint,libfyaml,libgccjit,libgcrypt,libgee,libgit2,libglade | 已套用SlackBuild补丁的包累计 26
+[ 500/1151] 本10个: libglvnd,libgnome-keyring,libgnt,libgpg-error,libgphoto2,libgpod,libgsf,libgtop,libgudev,libgusb | 已套用SlackBuild补丁的包累计 26
+[ 510/1151] 本10个: libhandy,libhangul,libical,libid3tag,libidl,libidn,libidn2,libieee1284,libime,libimobiledevice | 已套用SlackBuild补丁的包累计 27
+[ 520/1151] 本10个: libimobiledevice-glue,libindicator,libinput,libiodbc,libjpeg-turbo,libjxl,libkarma,libkkc,libkkc-data,libksba | 已套用SlackBuild补丁的包累计 28
+[ 530/1151] 本10个: libmad,libmaxminddb,libmbim,libmcrypt,libmilter,libmng,libmnl,libmpc,libmtp,libmypaint | 已套用SlackBuild补丁的包累计 28
+[ 540/1151] 本10个: libndp,libnetfilter_acct,libnetfilter_conntrack,libnetfilter_cthelper,libnetfilter_cttimeout,libnetfilter_log,libnetfilter_queue,libnfnetlink,libnftnl,libnice | 已套用SlackBuild补丁的包累计 28
+[ 550/1151] 本10个: libnih,libnjb,libnl,libnl3,libnma,libnotify,libnsl,libnss_nis,libnvme,libodfgen | 已套用SlackBuild补丁的包累计 28
+[ 560/1151] 本10个: libogg,liboggz,libopusenc,libpaper,libpcap,libpinyin,libplacebo,libplist,libpng,libportal | 已套用SlackBuild补丁的包累计 28
+[ 570/1151] 本10个: libppd,libproxy,libpsl,libptytty,libpwquality,libqalculate,libqmi,libqrtr-glib,libraw1394,librevenge | 已套用SlackBuild补丁的包累计 28
+[ 580/1151] 本10个: librsvg,libsamplerate,libsass,libseccomp,libsecret,libsfdo,libsigc++,libsigc++3,libsigsegv,libslirp | 已套用SlackBuild补丁的包累计 28
+[ 590/1151] 本10个: libsndfile,libsodium,libsoup,libsoup3,libspectre,libssh,libssh2,libtasn1,libtatsu,libtheora | 已套用SlackBuild补丁的包累计 29
+[ 600/1151] 本10个: libtiff,libtirpc,libtool,libtraceevent,libtracefs,libtsm,libunibreak,libunistring,libunwind,liburing | 已套用SlackBuild补丁的包累计 30
+[ 610/1151] 本10个: libusb,libusb-compat,libusbmuxd,libuv,libva,libva-utils,libvdpau,libvips,libvisio,libvisual | 已套用SlackBuild补丁的包累计 30
+[ 620/1151] 本10个: libvisual-plugins,libvncserver,libvorbis,libvpx,libwacom,libwebp,libwmf,libwnck,libwnck3,libwpd | 已套用SlackBuild补丁的包累计 30
+[ 630/1151] 本10个: libwpg,libx86,libxkbcommon,libxklavier,libxml2,libxmlb,libxslt,libyaml,libzip,lilo | 已套用SlackBuild补丁的包累计 30
+[ 640/1151] 本10个: links,linuxdoc-tools,llvm,lm_sensors,lmdb,localed,log4cplus,logrotate,loudmouth,lrzip | 已套用SlackBuild补丁的包累计 31
+[ 650/1151] 本10个: lsof,lsscsi,lua,luajit,luajit-lgi,lvm2,lxc,lynx,lz4,lzip | 已套用SlackBuild补丁的包累计 32
+[ 660/1151] 本10个: lzlib,lzo,m17n-lib,m4,madplay,make,man-db,man-pages,mariadb,marisa | 已套用SlackBuild补丁的包累计 32
+[ 670/1151] 本10个: mc,mcabber,mcelog,mdadm,media-player-info,mercurial,mesa,meson,meson-python,metamail | 已套用SlackBuild补丁的包累计 33
+[ 680/1151] 本10个: mhash,minicom,mkinitrd,mlocate,mlt,mm,mobile-broadband-provider-info,moc,mold,moreutils | 已套用SlackBuild补丁的包累计 34
+[ 690/1151] 本10个: mosh,most,motif,movit,mozilla-firefox,mozilla-nss,mozilla-thunderbird,mozjs140,mpfr,mpg123 | 已套用SlackBuild补丁的包累计 35
+[ 700/1151] 本10个: mpv,mpv-mpris,mt-st,mtdev,mtr,mtx,mujs,mutt,mypaint-brushes,nano | 已套用SlackBuild补丁的包累计 35
+[ 710/1151] 本10个: nasm,nc,ncftp,ncompress,ncurses,ndctl,neofetch,neon,net-snmp,net-tools | 已套用SlackBuild补丁的包累计 35
+[ 720/1151] 本10个: netatalk,netdate,netkit-bootparamd,netkit-ftp,netkit-ntalk,netkit-routed,netkit-rsh,netkit-rusers,netkit-rwall,netkit-rwho | 已套用SlackBuild补丁的包累计 35
+[ 730/1151] 本10个: netkit-timed,netpbm,netpipes,nettle,netwatch,network-manager-applet,network-scripts,netwrite,newspost,newt | 已套用SlackBuild补丁的包累计 35
+[ 740/1151] 本10个: nfacct,nfs-utils,nftables,nghttp2,nghttp3,ngtcp2,ninja,nlohmann-json,nmap,nn | 已套用SlackBuild补丁的包累计 35
+[ 750/1151] 本10个: nodejs,normalize,noto-cjk-fonts-ttf,noto-emoji,noto-fonts-ttf,npth,nss,nss-mdns,nss-pam-ldapd,ntfs-3g | 已套用SlackBuild补丁的包累计 35
+[ 760/1151] 本10个: ntp,nut,nv-codec-headers,nvi,nvme-cli,obexftp,ocl-icd,olm,oniguruma,openal-soft | 已套用SlackBuild补丁的包累计 36
+[ 770/1151] 本10个: openblas,opencl-headers,opencv,openexr,openjpeg,openjph,openldap,openobex,openresolv,openrsync | 已套用SlackBuild补丁的包累计 36
+[ 780/1151] 本10个: opensc,openssh,openssl,opentimelineio,openvpn,oprofile,opus,opus-tools,opusfile,orc | 已套用SlackBuild补丁的包累计 39
+[ 790/1151] 本10个: os-prober,p11-kit,p2c,p8-platform,pahole,pam,pam-krb5,pamixer,pan,pango | 已套用SlackBuild补丁的包累计 40
+[ 800/1151] 本10个: pangomm,pangomm2,parallel,parted,patch,patchelf,pavucontrol,pcaudiolib,pciutils,pcmciautils | 已套用SlackBuild补丁的包累计 40
+[ 810/1151] 本10个: pcre,pcre2,pcsc-lite,pdfio,perl,phonon,phonon-backend-gstreamer,phonon-backend-mpv,php,pidentd | 已套用SlackBuild补丁的包累计 42
+[ 820/1151] 本10个: pidgin,pilot-link,pinentry,pipewire,pkgconf,pkgtools,plzip,pmake,poke,polkit | 已套用SlackBuild补丁的包累计 43
+[ 830/1151] 本10个: polkit-gnome,polkit-qt-1,popa3d,poppler,poppler-data,popt,postfix,potrace,powertop,ppp | 已套用SlackBuild补丁的包累计 44
+[ 840/1151] 本10个: procmail,procps-ng,proftpd,protobuf,pssh,pulseaudio,pycairo,pycups,pycurl,pygobject3 | 已套用SlackBuild补丁的包累计 44
+[ 850/1151] 本10个: pyparsing,python-Jinja2,python-MarkupSafe,python-PyYAML,python-accessible-pygments,python-alabaster,python-appdirs,python-attrs,python-babel,python-build | 已套用SlackBuild补丁的包累计 44
+[ 860/1151] 本10个: python-calver,python-certifi,python-cffi,python-chardet,python-charset-normalizer,python-distro,python-dnspython,python-docutils,python-doxypypy,python-doxyqml | 已套用SlackBuild补丁的包累计 44
+[ 870/1151] 本10个: python-editables,python-flit-core,python-future,python-glad2,python-hatch-fancy-pypi-readme,python-hatch-vcs,python-hatchling,python-html5lib,python-idna,python-imagesize | 已套用SlackBuild补丁的包累计 44
+[ 880/1151] 本10个: python-importlib_metadata,python-installer,python-lxml,python-markdown,python-notify2,python-numpy,python-packaging,python-pathspec,python-pbr,python-pillow | 已套用SlackBuild补丁的包累计 44
+[ 890/1151] 本10个: python-pip,python-pluggy,python-ply,python-poetry-core,python-psutil,python-pybind11,python-pycparser,python-pygments,python-pyproject-hooks,python-pyproject_metadata | 已套用SlackBuild补丁的包累计 44
+[ 900/1151] 本10个: python-pysol_cards,python-random2,python-requests,python-roman-numerals,python-sane,python-scikit-build-core,python-setuptools,python-setuptools-gettext,python-setuptools_scm,python-six | 已套用SlackBuild补丁的包累计 44
+[ 910/1151] 本10个: python-smartypants,python-snowballstemmer,python-sphinx,python-sphinx_rtd_theme,python-tomli-w,python-tomlkit,python-trove-classifiers,python-typogrify,python-urllib3,python-vcs_versioning | 已套用SlackBuild补丁的包累计 44
+[ 920/1151] 本10个: python-versioneer,python-webencodings,python-wheel,python-zipp,python2,python3,pyxdg,qalculate-gtk,qalculate-qt,qemu | 已套用SlackBuild补丁的包累计 45
+[ 930/1151] 本10个: qpdf,qrencode,qt5,qt6,qt6-webengine,qtkeychain,quazip,quota,radeontool,range-v3 | 已套用SlackBuild补丁的包累计 49
+[ 940/1151] 本10个: rcs,rdesktop,rdfind,rdist,re2c,readline,readstat,rinutils,rnnoise,rp-pppoe | 已套用SlackBuild补丁的包累计 51
+[ 950/1151] 本10个: rpcbind,rpcsvc-proto,rpm,rpm2tgz,rsync,rttr,ruby,rubygem-asciidoctor,rust,rust-bindgen | 已套用SlackBuild补丁的包累计 52
+[ 960/1151] 本10个: rxvt-unicode,rzip,s-nail,samba,sane,sassc,sazanami-fonts-ttf,sbc,sc,sc-im | 已套用SlackBuild补丁的包累计 52
+[ 970/1151] 本10个: scdoc,scons,screen,sddm,sdl,sdparm,seamonkey,seatd,sed,seejpeg | 已套用SlackBuild补丁的包累计 53
+[ 980/1151] 本10个: serf,seyon,sg3_utils,shadow,shared-mime-info,sharutils,simdutf,sinhala_lklug-font-ttf,sip,skkdic | 已套用SlackBuild补丁的包累计 54
+[ 990/1151] 本10个: slackpkg,slacktrack,slang,slang1,slrn,smartmontools,snownews,socat,sof-firmware,soma | 已套用SlackBuild补丁的包累计 54
+[1000/1151] 本10个: sound-theme-freedesktop,sox,spdlog,speech-dispatcher,speex,speexdsp,spice,spice-protocol,spirv-llvm-translator,spleen | 已套用SlackBuild补丁的包累计 55
+[1010/1151] 本10个: splitvt,sqlite,squashfs-tools,sshfs,ssr,startup-notification,stb,stow,strace,stunnel | 已套用SlackBuild补丁的包累计 55
+[1020/1151] 本10个: subversion,sudo,suitesparse,svgalib,swig,sysfsutils,sysklogd,syslinux,sysstat,system-config-printer | 已套用SlackBuild补丁的包累计 56
+[1030/1151] 本10个: sysvinit,sysvinit-functions,sysvinit-scripts,t1lib,taglib,talloc,tango-icon-theme,tango-icon-theme-extras,tar,tcl | 已套用SlackBuild补丁的包累计 56
+[1040/1151] 本10个: tclx,tcp_wrappers,tcpdump,tcsh,tdb,telnet,terminus-font,tesseract,tevent,texinfo | 已套用SlackBuild补丁的包累计 57
+[1050/1151] 本10个: texlive,tftp-hpa,thin-provisioning-tools,tibmachuni-font-ttf,tidy-html5,time,timedated,tin,tix,tk | 已套用SlackBuild补丁的包累计 57
+[1060/1151] 本10个: tmux,traceroute,tree,tree-sitter,ttf-indic-fonts,ttf-tlwg,udisks2,ulogd,unarj,undervolt | 已套用SlackBuild补丁的包累计 58
+[1070/1151] 本10个: unicode-ucd,universal-ctags,upower,urw-core35-fonts-otf,usb_modeswitch,usbmuxd,usbredir,usbutils,userspace-rcu,utempter | 已套用SlackBuild补丁的包累计 59
+[1080/1151] 本10个: utf8proc,util-linux,uucp,v4l-utils,vala,valgrind,vbetool,vde2,vid.stab,vim | 已套用SlackBuild补丁的包累计 60
+[1090/1151] 本10个: vim-gvim,virglrenderer,vlan,volume_key,vorbis-tools,vsftpd,vte,vulkan-sdk,wasm-component-ld,wavpack | 已套用SlackBuild补丁的包累计 61
+[1100/1151] 本10个: wayland,wayland-protocols,wayland-utils,wget,wget2,which,whois,windowmaker,wireguard-tools,wireless-regdb | 已套用SlackBuild补丁的包累计 61
+[1110/1151] 本10个: wireless_tools,wireplumber,wlroots,woff2,wpa_supplicant,wqy-zenhei-font-ttf,wsdd2,x11,x11-skel,x11-ssh-askpass | 已套用SlackBuild补丁的包累计 61
+[1120/1151] 本10个: x3270,xaos,xapian-core,xcb-imdkit,xcm,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-user-dirs,xdg-utils,xfig | 已套用SlackBuild补丁的包累计 63
+[1130/1151] 本10个: xfsdump,xfsprogs,xgames,xine-lib,xine-ui,xlockmore,xmltoman,xmms,xorg-server-xwayland,xorriso | 已套用SlackBuild补丁的包累计 64
+[1140/1151] 本10个: xpaint,xpdf,xsane,xscreensaver,xsnow,xterm,xxHash,xz,yasm,yptools | 已套用SlackBuild补丁的包累计 64
+[1150/1151] 本10个: ytalk,zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug | 已套用SlackBuild补丁的包累计 65
+[1151/1151] 本10个: zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug,zxing-cpp | 已套用SlackBuild补丁的包累计 65
+
+总计: 文件 1155 个 SlackBuild，去重后唯一包 1151 个，套用补丁的包 65 个
+工具分布: autoconf=577, cmake=130, custom=148, make=127, meson=169
+Complex 标记: 296

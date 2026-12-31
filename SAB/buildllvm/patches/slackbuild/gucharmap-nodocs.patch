@@ -1,0 +1,10 @@
+--- a/gucharmap.SlackBuild
++++ b/gucharmap.SlackBuild
+@@ -91,6 +91,7 @@
+   --localstatedir=/var \
+   --buildtype=release \
+   -Ducd_path=/usr/share/unicode \
++  -Ddocs=false \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1
+   DESTDIR=$PKG $NINJA install || exit 1

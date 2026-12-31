@@ -1,0 +1,74 @@
+#!/bin/bash
+#
+# SlackBuild for cjson 1.7.18
+# 由 SAB --newpkg 生成（构建系统：cmake）。这是骨架，首次编译大概率要按上游调。
+# 后续改动请走 patch/slackbuild/cjson*.patch，别直接改这份生成物。
+#
+cd $(dirname $0) ; CWD=$(pwd)
+
+PRGNAM=cjson
+VERSION=${VERSION:-1.7.18}
+BUILD=${BUILD:-1}
+TAG=${TAG:-}
+PKGTYPE=${PKGTYPE:-txz}
+
+SRCNAM=cJSON-1.7.18
+TARBALL=cJSON-1.7.18.tar.xz
+
+if [ -z "$ARCH" ]; then
+  case "$( uname -m )" in
+    loongarch64) ARCH=loongarch64 ;;
+    *) ARCH=$( uname -m ) ;;
+  esac
+fi
+
+if [ "$ARCH" = "loongarch64" ]; then
+  SLKCFLAGS="-O2"
+  LIBDIRSUFFIX="64"
+else
+  SLKCFLAGS="-O2"
+  LIBDIRSUFFIX=""
+fi
+
+set -e
+PKG=$TMP/package-$PRGNAM
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+cd $TMP
+rm -rf $SRCNAM
+tar xf $CWD/$TARBALL
+
+cd $SRCNAM
+chown -R root:root . 2>/dev/null || true
+find -L . -perm /111 -a \! -perm 755 -a -exec chmod 755 {} \+ -o \
+ \! -perm /111 -a \! -perm 644 -a -exec chmod 644 {} \+
+
+mkdir -p build
+cd build
+  cmake \
+    -DCMAKE_C_FLAGS:STRING="$SLKCFLAGS" \
+    -DCMAKE_CXX_FLAGS:STRING="$SLKCFLAGS" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib${LIBDIRSUFFIX} \
+    -DCMAKE_BUILD_TYPE=Release \
+    ..
+  make
+  make install/strip DESTDIR=$PKG || make install DESTDIR=$PKG
+cd ..
+
+find $PKG -print0 | xargs -0 file 2>/dev/null | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null || true
+
+mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
+cp -a README* INSTALL* COPYING* LICENSE* AUTHORS* ChangeLog* NEWS* TODO* \
+  $PKG/usr/doc/$PRGNAM-$VERSION 2>/dev/null || true
+cat $CWD/$PRGNAM.SlackBuild > $PKG/usr/doc/$PRGNAM-$VERSION/$PRGNAM.SlackBuild
+
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+if [ -s $CWD/doinst.sh ]; then
+  cat $CWD/doinst.sh > $PKG/install/doinst.sh
+fi
+
+cd $PKG
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE

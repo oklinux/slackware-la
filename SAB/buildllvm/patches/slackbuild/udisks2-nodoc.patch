@@ -1,0 +1,10 @@
+--- a/udisks2.SlackBuild
++++ b/udisks2.SlackBuild
+@@ -101,6 +101,7 @@
+   --enable-btrfs \
+   --enable-bcache \
+   --build=$ARCH-slackware-linux || exit 1
++sed -i 's| modules po doc$| modules po|' Makefile
+ make $NUMJOBS || exit 1
+ make install DESTDIR=$PKG || exit 1
+ 

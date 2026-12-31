@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -32,6 +33,10 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
                             --rust-version V --rust-triple T --rust-mirror URL
                             --rust-with 组件,组件 --rust-src DIR --rust-clean
                             --rust-build N --rust-libdir lib64 --install 装根
+  ./sab --buildllvm         Go 原生构建 llvm 包（llvm.SlackBuild 的 Go 翻译）
+                            --llvm-src DIR --llvm-version V --llvm-build N
+                            --llvm-jobs N --llvm-projects A;B --llvm-runtimes A;B
+                            --llvm-out FILE --llvm-keep --llvm-dry --llvm-clean
   ./sab --newpkg SRC        把外部项目导进源码树并生成 SlackBuild（tar/目录/URL）
                             --pkgname N --pkgver V --to-group n
                             --buildsystem auto|autotools|cmake|meson|cargo|go|make|python
@@ -128,6 +133,47 @@ func main() {
 				cfg.CleanMode = rest[i+1]
 				i++
 			}
+		case "--buildllvm":
+			cfg.BuildLLVMRun = true
+		case "--llvm-src", "--llvm-version", "--llvm-build", "--llvm-jobs",
+			"--llvm-projects", "--llvm-runtimes", "--llvm-out", "--llvm-pkg":
+			if i+1 >= len(rest) {
+				fmt.Fprintf(os.Stderr, "%s 后面要跟值\n", rest[i])
+				os.Exit(2)
+			}
+			v := rest[i+1]
+			switch rest[i] {
+			case "--llvm-src":
+				cfg.LLVMSrcDir = v
+			case "--llvm-version":
+				cfg.LLVMVersion = v
+			case "--llvm-build":
+				cfg.LLVMBuild = v
+			case "--llvm-jobs":
+				n, err := strconv.Atoi(v)
+				if err != nil || n <= 0 {
+					fmt.Fprintf(os.Stderr, "--llvm-jobs 要跟正整数：%q\n", v)
+					os.Exit(2)
+				}
+				cfg.LLVMJobs = n
+			case "--llvm-projects":
+				cfg.LLVMProjects = splitLLVMList(v)
+			case "--llvm-runtimes":
+				cfg.LLVMRuntimes = splitLLVMList(v)
+			case "--llvm-out":
+				cfg.LLVMOut = v
+			case "--llvm-pkg":
+				cfg.LLVMPkg = v
+			}
+			i++
+		case "--llvm-keep":
+			cfg.LLVMKeep = true
+		case "--llvm-dry":
+			cfg.LLVMDry = true
+		case "--llvm-clean":
+			cfg.LLVMClean = true
+		case "--llvm-no-package":
+			cfg.LLVMNoPackage = true
 		case "--newpkg", "--importsrc":
 			cfg.NewPkgRun = true
 			if i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
@@ -376,6 +422,12 @@ func main() {
 		log := newLogger(cfg.LogFile)
 		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
 		os.Exit(app.runRustPkg())
+	}
+
+	if cfg.BuildLLVMRun {
+		log := newLogger(cfg.LogFile)
+		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		os.Exit(app.runBuildLLVM())
 	}
 
 	if cfg.Clean {

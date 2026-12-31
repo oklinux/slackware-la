@@ -1,0 +1,9 @@
+--- a/openssh.SlackBuild
++++ b/openssh.SlackBuild
+@@ -98,5 +98,5 @@
+   --with-privsep-path=/var/empty \
+   --with-privsep-user=sshd \
+-  --with-security-key-builtin \
++  --without-security-key-builtin \
+   --build=$ARCH-slackware-linux || exit 1
+ 

@@ -1,0 +1,13 @@
+--- a/glibc.SlackBuild
++++ b/glibc.SlackBuild
+@@ -372,7 +372,9 @@
+   mv *so* incoming
+   cd incoming
+   # These ones don't need to stay in incoming:
+-  mv libcrypt* libmemusage.so libpcprofile.so ..
++  mv libcrypt* ..
++  [ -e libmemusage.so ] && mv libmemusage.so .. || true
++  [ -e libpcprofile.so ] && mv libpcprofile.so .. || true
+ ) || exit 1
+ 
+ ##################################

@@ -1,0 +1,9 @@
+--- a/qt6.SlackBuild
++++ b/qt6.SlackBuild
+@@ -199,5 +199,5 @@
+   -DCMAKE_CXX_FLAGS_RELEASE:STRING="$SLKCFLAGS" \
+   -DCMAKE_INSTALL_PREFIX=/usr \
+-  -DBUILD_qtquick3dphysics:BOOL=${DO_PHYSX3D} \
++  -DBUILD_qtquick3dphysics:BOOL=OFF \
+   -DINSTALL_BINDIR=/usr/lib${LIBDIRSUFFIX}/qt6/bin \
+   -DINSTALL_PUBLICBINDIR=/usr/bin \

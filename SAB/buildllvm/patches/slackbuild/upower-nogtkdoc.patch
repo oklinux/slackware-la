@@ -1,0 +1,11 @@
+--- a/upower.SlackBuild
++++ b/upower.SlackBuild
+@@ -103,6 +103,8 @@
+   --buildtype=release \
+   -Dsystemdsystemunitdir=no \
+   -Dudevhwdbdir=/lib/udev/hwdb.d \
++  -Dgtk-doc=false \
++  -Dman=false \
+   -Dudevrulesdir=/lib/udev/rules.d \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1

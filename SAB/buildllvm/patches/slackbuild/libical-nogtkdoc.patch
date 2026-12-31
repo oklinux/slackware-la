@@ -1,0 +1,10 @@
+--- a/libical.SlackBuild
++++ b/libical.SlackBuild
+@@ -97,6 +97,7 @@
+   -DCMAKE_INSTALL_LIBDIR=lib${LIBDIRSUFFIX} \
+   -DGOBJECT_INTROSPECTION=true \
+   -DICAL_GLIB_VAPI=true \
++  -DENABLE_GTK_DOC=OFF \
+   -DSHARED_ONLY:BOOL=true \
+   .. || exit 1
+ make $NUMJOBS || exit 1

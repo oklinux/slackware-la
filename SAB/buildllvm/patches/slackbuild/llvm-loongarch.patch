@@ -1,0 +1,30 @@
+--- a/llvm.SlackBuild
++++ b/llvm.SlackBuild
+@@ -44,7 +44,7 @@
+   # bolt and flang are not available on 32-bit
+   LLVM_ENABLE_PROJECTS=${LLVM_ENABLE_PROJECTS:-"clang;clang-tools-extra;lld;lldb;llvm;mlir;polly"}
+ else
+-  LLVM_ENABLE_PROJECTS=${LLVM_ENABLE_PROJECTS:-"bolt;clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly"}
++  LLVM_ENABLE_PROJECTS=${LLVM_ENABLE_PROJECTS:-"clang;clang-tools-extra;flang;lld;lldb;llvm;mlir;polly"}
+ fi
+ 
+ # Select runtimes to build:
+@@ -115,8 +115,8 @@
+   cmake -GNinja \
+     -DCMAKE_C_COMPILER="clang" \
+     -DCMAKE_CXX_COMPILER="clang++" \
+-    -DCMAKE_C_FLAGS:STRING="$SLKCFLAGS" \
+-    -DCMAKE_CXX_FLAGS:STRING="$SLKCFLAGS" \
++    -DCMAKE_C_FLAGS:STRING="$SLKCFLAGS --gcc-install-dir=/usr/lib/gcc/loongarch64-slackware-linux/14.2.0" \
++    -DCMAKE_CXX_FLAGS:STRING="$SLKCFLAGS --gcc-install-dir=/usr/lib/gcc/loongarch64-slackware-linux/14.2.0" \
+     -DCMAKE_INSTALL_PREFIX=/usr \
+     -DLLVM_LIBDIR_SUFFIX=${LIBDIRSUFFIX} \
+     -DCMAKE_BUILD_TYPE=Release \
+@@ -127,6 +127,7 @@
+     -DLLVM_ENABLE_PROJECTS="$LLVM_ENABLE_PROJECTS" \
+     -DLLVM_ENABLE_RUNTIMES="$LLVM_ENABLE_RUNTIMES" \
+     -DLLVM_ENABLE_RTTI=ON \
++    -DTreeSitter_BINARY=TreeSitter_BINARY-NOTFOUND \
+     -DLLVM_ENABLE_FFI=ON \
+     -DLLVM_ENABLE_ZLIB=ON \
+     -DLLVM_ENABLE_ZSTD=ON \

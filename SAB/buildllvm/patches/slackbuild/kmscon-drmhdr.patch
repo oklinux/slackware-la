@@ -1,0 +1,19 @@
+--- a/kmscon.SlackBuild
++++ b/kmscon.SlackBuild
+@@ -80,7 +80,7 @@
+   -exec chmod 644 {} \+
+ 
+ # Configure, build, and install:
+-export CFLAGS="$SLKCFLAGS"
++export CFLAGS="$SLKCFLAGS -I/usr/include/libdrm"
+ export CXXFLAGS="$SLKCFLAGS"
+ mkdir meson-build
+ cd meson-build
+@@ -96,6 +96,7 @@
+   --sysconfdir=/etc \
+   --localstatedir=/var \
+   --buildtype=release \
++  -Dc_args=-I/usr/include/libdrm \
+   .. || exit 1
+   "${NINJA:=ninja}" $NUMJOBS || exit 1
+   DESTDIR=$PKG $NINJA install || exit 1

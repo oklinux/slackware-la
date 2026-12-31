@@ -1,0 +1,15 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -82,10 +82,10 @@
+ # GCC 14 "fix":
+ # It seems this flag doesn't carry through to qtwebengine where most of the
+ # warnings are, but we'll leave it here anyway.
+-SLKCFLAGS="$SLKCFLAGS -Wno-error=template-id-cdtor"
++# SAB: GCC14 没有这个告警名，去掉：SLKCFLAGS="$SLKCFLAGS -Wno-error=template-id-cdtor"
+ 
+ # LLVM22 hack:
+-SLKCFLAGS="$SLKCFLAGS -Wno-error=template-body"
++# SAB: GCC14 没有这个告警名，去掉：SLKCFLAGS="$SLKCFLAGS -Wno-error=template-body"
+ 
+ case "$ARCH" in
+     arm*) TARGET=$ARCH-slackware-linux-gnueabi ;;

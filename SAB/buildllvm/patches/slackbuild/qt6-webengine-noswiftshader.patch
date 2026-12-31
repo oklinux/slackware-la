@@ -1,0 +1,9 @@
+--- a/qt6-webengine.SlackBuild
++++ b/qt6-webengine.SlackBuild
+@@ -120,4 +120,6 @@
+   # Thanks Debian! See https://salsa.debian.org/qt-kde-team/qt6/qt6-webengine/-/tree/master/debian/patches
+   cat $CWD/patches/qt6-webengine_32bit_compressing_files.patch | patch -p1 --verbose || exit 1
++# swiftshader bundled LLVM 10 has no loongarch backend; it is disabled anyway:
++perl -0pi -e 's/\} else \{\n    assert\(false, "Unsupported current_cpu"\)\n  \}/} else {\n  }/' src/3rdparty/chromium/third_party/swiftshader/third_party/llvm-10.0/BUILD.gn
+ cat $CWD/patches/nodejs-allow-32bit.patch | patch -p2 --verbose || exit 1
+ 

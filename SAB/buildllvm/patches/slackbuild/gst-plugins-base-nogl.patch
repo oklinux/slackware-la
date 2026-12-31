@@ -1,0 +1,10 @@
+--- a/gst-plugins-base.SlackBuild
++++ b/gst-plugins-base.SlackBuild
+@@ -99,6 +99,7 @@
+   --localstatedir=/var \
+   --buildtype=release \
+   -Dexamples=disabled \
++  -Dgl=disabled \
+   .. || exit 1
+ 
+   # If there's no gst-plugins-base-subprojects.tar.lz in $CWD, let's try to make one:
