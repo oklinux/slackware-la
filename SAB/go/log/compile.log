@@ -11,3 +11,1432 @@
 2026-12-31 15:52:45 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
 2026-12-31 15:52:45 [build ] 编译器：gcc（CC=gcc CXX=g++）
 2026-12-31 15:52:45 [RESULT] gcc                OK   rc=0
+2026-12-31 16:02:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:47 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:47 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:47 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:47 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:47 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] xorg 整组 1/353：applewmproto
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] xorg 整组 2/353：bigreqsproto
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] xorg 整组 3/353：compositeproto
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] xorg 整组 4/353：damageproto
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [build ] xorg 整组 5/353：dmxproto
+2026-12-31 16:02:51 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:51 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 6/353：dri2proto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 7/353：dri3proto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 8/353：evieext
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 9/353：fixesproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 10/353：fontcacheproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 11/353：fontsproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 12/353：glproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 13/353：inputproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 14/353：kbproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 15/353：presentproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 16/353：printproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 17/353：randrproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 18/353：recordproto
+2026-12-31 16:02:52 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:52 [build ] xorg 整组 19/353：renderproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 20/353：resourceproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 21/353：scrnsaverproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 22/353：trapproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 23/353：videoproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 24/353：windowswmproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 25/353：xcb-proto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 26/353：xcmiscproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 27/353：xextproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 28/353：xf86bigfontproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 29/353：xf86dgaproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 30/353：xf86driproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 31/353：xf86miscproto
+2026-12-31 16:02:53 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:53 [build ] xorg 整组 32/353：xf86rushproto
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 33/353：xf86vidmodeproto
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 34/353：xineramaproto
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 35/353：xorgproto
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 36/353：xproto
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 37/353：xproxymanagementprotocol
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 38/353：bdftopcf
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 39/353：gccmakedep
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 40/353：imake
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 41/353：lndir
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 42/353：makedepend
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 43/353：util-macros
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:54 [build ] xorg 整组 44/353：xorg-cf-files
+2026-12-31 16:02:54 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:54 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 45/353：libpthread-stubs
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 46/353：libxcb
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 47/353：xcb-demo
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 48/353：xcb-util
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 49/353：xcb-util-cursor
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 50/353：xcb-util-errors
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 51/353：xcb-util-image
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 52/353：xcb-util-keysyms
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 53/353：xcb-util-renderutil
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 54/353：xcb-util-wm
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 55/353：xpyb
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 56/353：hsakmt
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:55 [build ] xorg 整组 57/353：libAppleWM
+2026-12-31 16:02:55 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 58/353：libFS
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 59/353：libICE
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 60/353：libSM
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 61/353：libWindowsWM
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 62/353：libX11
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 63/353：libXScrnSaver
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 64/353：libXTrap
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 65/353：libXau
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 66/353：libXaw
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 67/353：libXaw3d
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 68/353：libXcomposite
+2026-12-31 16:02:56 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:56 [build ] xorg 整组 69/353：libXcursor
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 70/353：libXdamage
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 71/353：libXdmcp
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 72/353：libXevie
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 73/353：libXext
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 74/353：libXfixes
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 75/353：libXfont
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 76/353：libXfont2
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 77/353：libXfontcache
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 78/353：libXft
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 79/353：libXi
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 80/353：libXinerama
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 81/353：libXmu
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:57 [build ] xorg 整组 82/353：libXp
+2026-12-31 16:02:57 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 83/353：libXpm
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 84/353：libXpresent
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 85/353：libXprintAppUtil
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 86/353：libXprintUtil
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 87/353：libXrandr
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 88/353：libXrender
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 89/353：libXres
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 90/353：libXt
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 91/353：libXtst
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 92/353：libXv
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 93/353：libXvMC
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 94/353：libXxf86dga
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:58 [build ] xorg 整组 95/353：libXxf86misc
+2026-12-31 16:02:58 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:58 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 96/353：libXxf86vm
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 97/353：libdmx
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 98/353：libfontenc
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 99/353：liblbxutil
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 100/353：liboldX
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 101/353：libpciaccess
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 102/353：libxcvt
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 103/353：libxkbfile
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 104/353：libxkbui
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 105/353：libxshmfence
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 106/353：pixman
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 107/353：xtrans
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:02:59 [build ] xorg 整组 108/353：xbitmaps
+2026-12-31 16:02:59 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:02:59 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 109/353：xcursor-themes
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 110/353：xkbdata
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 111/353：xkeyboard-config
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 112/353：encodings
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 113/353：font-adobe-100dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 114/353：font-adobe-75dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 115/353：font-adobe-utopia-100dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 116/353：font-adobe-utopia-75dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 117/353：font-adobe-utopia-type1
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 118/353：font-alias
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 119/353：font-arabic-misc
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 120/353：font-bh-100dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:00 [build ] xorg 整组 121/353：font-bh-75dpi
+2026-12-31 16:03:00 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:00 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 122/353：font-bh-lucidatypewriter-100dpi
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 123/353：font-bh-lucidatypewriter-75dpi
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 124/353：font-bh-ttf
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 125/353：font-bh-type1
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 126/353：font-bitstream-100dpi
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 127/353：font-bitstream-75dpi
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 128/353：font-bitstream-speedo
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 129/353：font-bitstream-type1
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 130/353：font-cronyx-cyrillic
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 131/353：font-cursor-misc
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 132/353：font-daewoo-misc
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 133/353：font-dec-misc
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:01 [build ] xorg 整组 134/353：font-ibm-type1
+2026-12-31 16:03:01 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 135/353：font-isas-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 136/353：font-jis-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 137/353：font-micro-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 138/353：font-misc-cyrillic
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 139/353：font-misc-ethiopic
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 140/353：font-misc-meltho
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 141/353：font-misc-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 142/353：font-mutt-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 143/353：font-schumacher-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 144/353：font-screen-cyrillic
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 145/353：font-sony-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 146/353：font-sun-misc
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:02 [build ] xorg 整组 147/353：font-util
+2026-12-31 16:03:02 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:02 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 148/353：font-winitzki-cyrillic
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 149/353：font-xfree86-type1
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 150/353：appres
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 151/353：beforelight
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 152/353：bitmap
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 153/353：compiz
+2026-12-31 16:03:03 [ERR   ] "compiz" 不是 X.Org 项目配方
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 154/353：constype
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 155/353：editres
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 156/353：fonttosfnt
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 157/353：fslsfonts
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 158/353：fstobdf
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 159/353：grandr
+2026-12-31 16:03:03 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:03 [build ] xorg 整组 160/353：iceauth
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 161/353：ico
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 162/353：igt-gpu-tools
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 163/353：intel-gpu-tools
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 164/353：lbxproxy
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 165/353：listres
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 166/353：luit
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 167/353：mkcfm
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 168/353：mkcomposecache
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 169/353：mkfontdir
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 170/353：mkfontscale
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 171/353：oclock
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [build ] xorg 整组 172/353：proxymngr
+2026-12-31 16:03:04 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:04 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 173/353：rendercheck
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 174/353：rgb
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 175/353：rstart
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 176/353：scripts
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 177/353：sessreg
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 178/353：setxkbmap
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 179/353：showfont
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 180/353：smproxy
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 181/353：transset
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 182/353：twm
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:05 [build ] xorg 整组 183/353：viewres
+2026-12-31 16:03:05 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:05 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 184/353：x11perf
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 185/353：xauth
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 186/353：xbacklight
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 187/353：xbiff
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 188/353：xcalc
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 189/353：xclipboard
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 190/353：xclock
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 191/353：xcmsdb
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 192/353：xcompmgr
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 193/353：xconsole
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 194/353：xcursorgen
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 195/353：xdbedizzy
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:06 [build ] xorg 整组 196/353：xditview
+2026-12-31 16:03:06 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:06 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 197/353：xdm
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 198/353：xdpyinfo
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 199/353：xdriinfo
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 200/353：xedit
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 201/353：xev
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 202/353：xeyes
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 203/353：xf86dga
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 204/353：xfd
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 205/353：xfindproxy
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 206/353：xfontsel
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 207/353：xfs
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 208/353：xfsinfo
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 209/353：xfwp
+2026-12-31 16:03:07 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:07 [build ] xorg 整组 210/353：xgamma
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 211/353：xgc
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 212/353：xhost
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 213/353：xinit
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 214/353：xinput
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 215/353：xinput_calibrator
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 216/353：xisxwayland
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 217/353：xkbcomp
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 218/353：xkbevd
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 219/353：xkbprint
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 220/353：xkbutils
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 221/353：xkill
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 222/353：xload
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:08 [build ] xorg 整组 223/353：xlogo
+2026-12-31 16:03:08 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 224/353：xlsatoms
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 225/353：xlsclients
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 226/353：xlsfonts
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 227/353：xmag
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 228/353：xman
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 229/353：xmessage
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 230/353：xmh
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 231/353：xmodmap
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 232/353：xmore
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 233/353：xphelloworld
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 234/353：xplsprinters
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 235/353：xpr
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:09 [build ] xorg 整组 236/353：xprehashprinterlist
+2026-12-31 16:03:09 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:09 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 237/353：xprop
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 238/353：xrandr
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 239/353：xrdb
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 240/353：xrefresh
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 241/353：xrestop
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 242/353：xrx
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 243/353：xscope
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 244/353：xset
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 245/353：xsetmode
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 246/353：xsetpointer
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 247/353：xsetroot
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 248/353：xsm
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:10 [build ] xorg 整组 249/353：xstdcmap
+2026-12-31 16:03:10 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:10 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 250/353：xtrap
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 251/353：xvidtune
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 252/353：xvinfo
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 253/353：xwd
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 254/353：xwininfo
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 255/353：xwud
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 256/353：glamor-egl
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 257/353：xf86-input-acecad
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 258/353：xf86-input-aiptek
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 259/353：xf86-input-calcomp
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 260/353：xf86-input-citron
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 261/353：xf86-input-digitaledge
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:11 [build ] xorg 整组 262/353：xf86-input-dmc
+2026-12-31 16:03:11 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:11 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 263/353：xf86-input-dynapro
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 264/353：xf86-input-elo2300
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 265/353：xf86-input-elographics
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 266/353：xf86-input-evdev
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 267/353：xf86-input-fpit
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 268/353：xf86-input-hyperpen
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 269/353：xf86-input-jamstudio
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 270/353：xf86-input-joystick
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 271/353：xf86-input-keyboard
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 272/353：xf86-input-libinput
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 273/353：xf86-input-magellan
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 274/353：xf86-input-magictouch
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 275/353：xf86-input-microtouch
+2026-12-31 16:03:12 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:12 [build ] xorg 整组 276/353：xf86-input-mouse
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 277/353：xf86-input-mutouch
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 278/353：xf86-input-palmax
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 279/353：xf86-input-penmount
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 280/353：xf86-input-spaceorb
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 281/353：xf86-input-summa
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 282/353：xf86-input-synaptics
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 283/353：xf86-input-tek4957
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 284/353：xf86-input-ur98
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 285/353：xf86-input-vmmouse
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 286/353：xf86-input-void
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 287/353：xf86-video-amd
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 288/353：xf86-video-amdgpu
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:13 [build ] xorg 整组 289/353：xf86-video-apm
+2026-12-31 16:03:13 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 290/353：xf86-video-ark
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 291/353：xf86-video-ast
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 292/353：xf86-video-ati
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 293/353：xf86-video-chips
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 294/353：xf86-video-cirrus
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 295/353：xf86-video-cyrix
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 296/353：xf86-video-dummy
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 297/353：xf86-video-fbdev
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 298/353：xf86-video-freedreno
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 299/353：xf86-video-geode
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 300/353：xf86-video-glide
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 301/353：xf86-video-glint
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:14 [build ] xorg 整组 302/353：xf86-video-i128
+2026-12-31 16:03:14 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 303/353：xf86-video-i740
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 304/353：xf86-video-i810
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 305/353：xf86-video-impact
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 306/353：xf86-video-imstt
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 307/353：xf86-video-intel
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 308/353：xf86-video-mach64
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 309/353：xf86-video-mga
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 310/353：xf86-video-modesetting
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 311/353：xf86-video-neomagic
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 312/353：xf86-video-newport
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 313/353：xf86-video-nouveau
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 314/353：xf86-video-nsc
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:15 [build ] xorg 整组 315/353：xf86-video-nv
+2026-12-31 16:03:15 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 316/353：xf86-video-omap
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 317/353：xf86-video-openchrome
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 318/353：xf86-video-opentegra
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 319/353：xf86-video-qxl
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 320/353：xf86-video-r128
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 321/353：xf86-video-radeonhd
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 322/353：xf86-video-rendition
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 323/353：xf86-video-s3
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 324/353：xf86-video-s3virge
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 325/353：xf86-video-savage
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 326/353：xf86-video-siliconmotion
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 327/353：xf86-video-sis
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:16 [build ] xorg 整组 328/353：xf86-video-sisusb
+2026-12-31 16:03:16 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 329/353：xf86-video-sunbw2
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 330/353：xf86-video-suncg14
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 331/353：xf86-video-suncg3
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 332/353：xf86-video-suncg6
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 333/353：xf86-video-sunffb
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 334/353：xf86-video-sunleo
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 335/353：xf86-video-suntcx
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 336/353：xf86-video-tdfx
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 337/353：xf86-video-tga
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 338/353：xf86-video-trident
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 339/353：xf86-video-tseng
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 340/353：xf86-video-v4l
+2026-12-31 16:03:17 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:17 [build ] xorg 整组 341/353：xf86-video-vboxvideo
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 342/353：xf86-video-vermilion
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 343/353：xf86-video-vesa
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 344/353：xf86-video-vga
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 345/353：xf86-video-via
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 346/353：xf86-video-vmware
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 347/353：xf86-video-voodoo
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 348/353：xf86-video-wsfb
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 349/353：xf86-video-xgi
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 350/353：xf86-video-xgixp
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 351/353：xorg-server
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 352/353：xwayland
+2026-12-31 16:03:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 16:03:18 [build ] xorg 整组 353/353：xorg-docs
+2026-12-31 16:03:18 [ERR   ] xorg 整组：失败 1 个：compiz
+2026-12-31 16:03:18 [RESULT] xorg               FAIL rc=1

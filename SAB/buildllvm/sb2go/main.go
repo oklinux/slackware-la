@@ -78,6 +78,13 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "-fetch-sources" {
 		os.Exit(sourcesCmd(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "-fetch-xorg" {
+		out := filepath.Join("..", "go", "x11_recipes_gen.go")
+		if len(os.Args) > 3 && os.Args[2] == "-out" {
+			out = os.Args[3]
+		}
+		os.Exit(fetchXorg(out))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "-derive" {
 		in, out := "sb2go/sources.map", "sb2go/sources.map"
 		rest := os.Args[2:]

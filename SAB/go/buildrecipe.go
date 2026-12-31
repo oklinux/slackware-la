@@ -25,6 +25,9 @@ func (a *App) runBuildRecipe() int {
 		a.log.Result("llvm", "FAIL", 2)
 		return 2
 	}
+	if r.Tool == "xorg" {
+		return a.runBuildXorg()
+	}
 	pkgDir := filepath.Join(c.Root, "work", "pkg", r.Dir)
 	if c.LLVMDry {
 		fmt.Printf("== Go 配方：%s（目录 work/pkg/%s）==\n", r.Name, r.Dir)

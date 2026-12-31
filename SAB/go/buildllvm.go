@@ -760,6 +760,27 @@ func (a *App) runBuildLLVM() int {
 	if c.LLVMPkg == "x11" {
 		return a.runBuildX11()
 	}
+	if c.LLVMPkg == "xorg" {
+		// 整组：按 proto → util → xcb → lib → data → font → app → driver → xserver → doc 逐个项目编
+		names := xorgBuildOrder()
+		fail := []string{}
+		for i, n := range names {
+			c.LLVMPkg = n
+			a.applyBuildTool()
+			a.log.Build("xorg 整组 %d/%d：%s", i+1, len(names), n)
+			if rc := a.runBuildXorg(); rc != 0 {
+				fail = append(fail, n)
+			}
+		}
+		c.LLVMPkg = ""
+		if len(fail) > 0 {
+			a.log.Err("xorg 整组：失败 %d 个：%s", len(fail), strings.Join(fail, " "))
+			a.log.Result("xorg", "FAIL", 1)
+			return 1
+		}
+		a.log.Result("xorg", "OK", 0)
+		return 0
+	}
 	if c.LLVMPkg != "llvm" {
 		if _, ok := SBRecipes[c.LLVMPkg]; ok {
 			return a.runBuildRecipe()
