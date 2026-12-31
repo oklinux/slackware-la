@@ -145,25 +145,6 @@ func logHasFatal(path string) bool {
 }
 
 // 数一下有几处子构建报错（多子包包体收下时要报给人看）
-func countFatal(path string) int {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return 0
-	}
-	s := string(b)
-	n := strings.Count(s, "configure: error:")
-	n += strings.Count(s, "No targets specified and no makefile found")
-	for _, line := range strings.Split(s, "\n") {
-		t := strings.TrimSpace(line)
-		if strings.HasPrefix(t, "*** [") && strings.Contains(t, "] Error ") {
-			n++
-		}
-	}
-	return n
-}
-
-// ---------- modularize 核对 ----------
-
 func (a *App) modularMissing(pkg, dir string) bool {
 	mod := filepath.Join(dir, "modularize")
 	b, err := os.ReadFile(mod)
@@ -450,50 +431,6 @@ func (a *App) installFails() []string {
 
 // applySBPatches 在解包目录里应用 patch/slackbuild/<包名>*.patch。
 // 上游 SlackBuild 跟随上游刷新，直接改会被冲掉，所以修改一律走补丁。
-func (a *App) applySBPatches(w, name string) error {
-	if a.cfg.PatchDir == "" {
-		return nil
-	}
-	// 名字前缀命中会连环误伤：glib 吃 glibc-*.patch，qt6 吃 qt6-webengine-*.patch。
-	// 光靠 <包名>-* 也不够（qt6- 也是 qt6-webengine 的前缀），所以改成看补丁头里的
-	// 目标文件名：必须正好是这个包的 <包名>.SlackBuild。
-	all, _ := filepath.Glob(filepath.Join(a.cfg.PatchDir, "slackbuild", name+"*.patch"))
-	files := []string{}
-	for _, f := range all {
-		base := filepath.Base(f)
-		if base != name+".patch" && !strings.HasPrefix(base, name+"-") {
-			continue
-		}
-		if targets, ok := slackBuildTargets(f); ok && len(targets) > 0 {
-			hit := false
-			for _, t := range targets {
-				if t == name+".SlackBuild" {
-					hit = true
-					break
-				}
-			}
-			if !hit {
-				a.log.Info("跳过不属于本包的补丁：%s ← %s", name, base)
-				continue
-			}
-		}
-		files = append(files, f)
-	}
-	for _, f := range files {
-		abs, err := filepath.Abs(f)
-		if err != nil {
-			continue
-		}
-		cmd := exec.Command("patch", "-p1", "--no-backup-if-mismatch", "-s", "-i", abs)
-		cmd.Dir = w
-		if out, err := cmd.CombinedOutput(); err != nil {
-			return fmt.Errorf("%s: %v %s", filepath.Base(f), err, strings.TrimSpace(string(out)))
-		}
-		a.log.Info("SlackBuild 补丁已应用：%s ← %s", name, filepath.Base(f))
-	}
-	return nil
-}
-
 func (a *App) buildOne(p Pkg) int {
 	c := a.cfg
 	w := filepath.Join(c.Work, "pkg", p.Name)
@@ -517,15 +454,9 @@ func (a *App) buildOne(p Pkg) int {
 	go a.sbx.watchAux(tmpDir, stopAux)
 	defer close(stopAux)
 
-	sb := findSlackBuild(w)
-	if sb == "" {
-		a.log.Err("没有 SlackBuild：%s", p.Name)
-		return 1
-	}
-	sbName := filepath.Base(sb)
-	// 上游 SlackBuild 每次刷新都会被覆盖，改动一律走 patch/slackbuild/<包名>*.patch
-	if err := a.applySBPatches(w, p.Name); err != nil {
-		a.log.Err("SlackBuild 补丁应用失败：%s（%v）", p.Name, err)
+	// 构建不再读 SlackBuild：配方里已经带全部参数与补丁，配方缺失就是硬错误
+	if _, ok := SBRecipes[p.Name]; !ok {
+		a.log.Err("没有 Go 配方：%s（配方表 sb_recipes_gen.go，由 sb2go 生成）", p.Name)
 		return 1
 	}
 
@@ -535,51 +466,33 @@ func (a *App) buildOne(p Pkg) int {
 		before[n] = true
 	}
 
-	// 多产物包（x11）：按源码类别分阶段，每阶段装进容器再进下一阶段
-	var stages []string
-	if c.StageBuild && exists(filepath.Join(w, "modularize")) {
-		stages = c.X11Stages
-	}
-
 	rc := 0
 	switch {
 	case c.DoDocker:
 		a.sbx.prebuildHook(p.Name)
-		if len(stages) > 0 {
-			rc = a.buildStaged(p, w, sbName, logf, stages)
-		} else {
-			rc = a.buildOnceDocker(p, w, sbName, logf)
-		}
+		rc = a.buildOnceDocker(p, w, logf)
 	case c.DoChroot:
-		rc = a.buildOnceChroot(p, w, sbName, logf)
+		rc = a.buildOnceChroot(p, w, logf)
 	default:
 		// 自举这条路不许退回宿主：宁可停，也不静默在本机编（f21sys 那样，内层没有第二条路）
 		if c.Bootstrap {
 			a.log.Err("自举期间禁止宿主构建（既没开 --docker 也没开 --chroot）：%s", p.Name)
 			return 1
 		}
-		rc = a.buildOnceHost(p, w, sbName, logf)
+		rc = a.buildOnceHost(p, w, logf)
 	}
 
 	// 超时：把容器里还在跑的编译进程清掉，避免污染下一个包
 	if rc == 124 {
 		if a.sbx.cid != "" {
-			a.sbx.docker("exec", a.sbx.cid, "pkill", "-f", sbName)
+			a.sbx.docker("exec", a.sbx.cid, "pkill", "-f", "sab --run-recipe")
 		}
 		a.log.Err("超时 %ds，已终止：%s", c.PkgTimeout, p.Name)
 	}
 
 	if rc == 0 && logHasFatal(logf) {
-		// 一个 SlackBuild 里塞几十个子包的（x11 这类带 modularize 的），
-		// 个别子包天生编不了（xf86-input-vmmouse 要 x86 的 ioperm）。
-		// 脚本自己没停、包也产出来了，就只记警告，别把整包判死。
-		if exists(filepath.Join(w, "modularize")) {
-			n := countFatal(logf)
-			a.log.Warn("%s 有 %d 处子构建报错，包体按已产出部分收下", p.Name, n)
-		} else {
-			a.log.Err("%s 返回 0 但日志有致命错误（子构建被吞）", p.Name)
-			rc = 4
-		}
+		a.log.Err("%s 返回 0 但日志有致命错误（子构建被吞）", p.Name)
+		rc = 4
 	}
 
 	if rc == 0 {
@@ -675,7 +588,7 @@ func withoutTmpEnv(env []string) []string {
 }
 
 // 单次构建（docker）
-func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
+func (a *App) buildOnceDocker(p Pkg, w, logf string) int {
 	c := a.cfg
 	if err := installRunner(c.Root); err != nil {
 		a.log.Err("%s：把执行入口放进容器挂载目录失败：%v", p.Name, err)
@@ -692,14 +605,13 @@ func (a *App) buildOnceDocker(p Pkg, w, sbName, logf string) int {
 		"-e", "OUTPUT=/__sai/out/packages",
 		"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
 		"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs), "-e", fmt.Sprintf("NUMJOBS=-j%d", c.Jobs),
-		a.sbx.cid, "/__sai/bin/sab", "--run-script",
-		fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName))
+		a.sbx.cid, "/__sai/bin/sab", "--run-recipe", p.Name, "--root", "/__sai")
 	cmd := exec.Command("docker", args...)
-	return a.runBuildCmd(cmd, logf, sbName)
+	return a.runBuildCmd(cmd, logf, p.Name)
 }
 
 // 单次构建（chroot）
-func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
+func (a *App) buildOnceChroot(p Pkg, w, logf string) int {
 	c := a.cfg
 	// 构建根里的执行入口是 Go 解释器本身：先把它放进根，后面不 exec 任何 shell
 	if err := installRunner(c.Sysroot); err != nil {
@@ -726,10 +638,9 @@ func (a *App) buildOnceChroot(p Pkg, w, sbName, logf string) int {
 		env = append(env, "MAKEINFO=true")
 	}
 	args := append([]string{"env", "-i"}, env...)
-	args = append(args, "chroot", c.Sysroot, "/bin/sab", "--run-script",
-		fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName))
+	args = append(args, "chroot", c.Sysroot, "/bin/sab", "--run-recipe", p.Name, "--root", "/__sai")
 	cmd := exec.Command(args[0], args[1:]...)
-	return a.runBuildCmd(cmd, logf, sbName)
+	return a.runBuildCmd(cmd, logf, p.Name)
 }
 
 // noMakeinfo：链前期、rootfs 里还没有可用 texinfo/perl 的包，屏蔽 makeinfo
@@ -742,14 +653,14 @@ func noMakeinfo(name string) bool {
 }
 
 // 单次构建（宿主，仅流程验证）
-func (a *App) buildOnceHost(p Pkg, w, sbName, logf string) int {
+func (a *App) buildOnceHost(p Pkg, w, logf string) int {
 	c := a.cfg
 	exe, err := os.Executable()
 	if err != nil {
 		a.log.Err("%s：取不到自身路径：%v", p.Name, err)
 		return 1
 	}
-	cmd := exec.Command(exe, "--run-script", sbName)
+	cmd := exec.Command(exe, "--run-recipe", p.Name, "--root", c.Root)
 	cmd.Dir = w
 	cmd.Env = append(withoutTmpEnv(os.Environ()), buildTmpEnv(filepath.Join(c.Work, "tmp", p.Name))...)
 	cmd.Env = append(cmd.Env,
@@ -760,73 +671,7 @@ func (a *App) buildOnceHost(p Pkg, w, sbName, logf string) int {
 		cmd.Env = append(cmd.Env, "http_proxy="+c.Proxy, "https_proxy="+c.Proxy,
 			"HTTP_PROXY="+c.Proxy, "HTTPS_PROXY="+c.Proxy, "no_proxy="+c.NoProxy)
 	}
-	return a.runBuildCmd(cmd, logf, sbName)
-}
-
-// 分阶段：每阶段单独起进程，编好一个装一个
-func (a *App) buildStaged(p Pkg, w, sbName, logf string, stages []string) int {
-	c := a.cfg
-	a.sbx.seedAclocalM4()
-
-	installed := map[string]bool{}
-	for _, one := range a.sbx.installedBase() {
-		installed[one] = true
-	}
-	// 当前 OUT 里已有但未装的包也纳入，避免重复 installpkg
-	os.Remove(filepath.Join(c.Work, ".install_fail"))
-
-	rc := 0
-	for _, st := range stages {
-		a.log.Pkg("%s 分阶段 %s", p.Name, st)
-		args := []string{"exec"}
-		args = append(args, a.sbx.proxyArgs()...)
-		args = append(args,
-			"-e", fmt.Sprintf("NUMJOBS=-j%d", c.Jobs),
-			"-e", "PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig")
-		for _, kv := range buildTmpEnv("/__sai/work/tmp/" + p.Name) {
-			args = append(args, "-e", kv)
-		}
-		args = append(args,
-			"-e", "OUTPUT=/__sai/out/packages",
-			"-e", "ARCH="+c.ArchOverride, "-e", "BUILD=1", "-e", "TAG=", "-e", "PKGTYPE=txz",
-			"-e", fmt.Sprintf("MAKEFLAGS=-j%d", c.Jobs),
-			a.sbx.cid, "/__sai/bin/sab", "--run-script",
-			fmt.Sprintf("/__sai/work/pkg/%s/%s", p.Name, sbName), st)
-		cmd := exec.Command("docker", args...)
-		f, err := os.OpenFile(logf, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
-		if err != nil {
-			return 1
-		}
-		cmd.Stdout = f
-		cmd.Stderr = f
-		if err := cmd.Start(); err != nil {
-			f.Close()
-			a.log.Err("%s 阶段 %s 启动失败：%v", p.Name, st, err)
-			return 1
-		}
-		done := make(chan error, 1)
-		go func() { done <- cmd.Wait() }()
-
-		// 多阶段包（x11）下一阶段要拿上一阶段的库，按阶段装是编译前提，不跟 --install 走
-		rc = a.waitWithInstall(done, logf, installed, true)
-		f.Close()
-
-		// 阶段产物从 TMP 收编
-		if m, _ := filepath.Glob(filepath.Join(c.Work, "tmp", p.Name, "*.txz")); len(m) > 0 {
-			for _, x := range m {
-				os.Rename(x, filepath.Join(c.Out, filepath.Base(x)))
-			}
-		}
-		a.installNewArtifacts(logf, installed)
-		if fails := a.installFails(); len(fails) > 0 {
-			a.log.Err("%s 阶段 %s 装包失败：%s", p.Name, st, strings.Join(headN(fails, 3), " "))
-			return 5
-		}
-		if rc != 0 {
-			return rc
-		}
-	}
-	return rc
+	return a.runBuildCmd(cmd, logf, p.Name)
 }
 
 func (a *App) waitWithInstall(done chan error, logf string, installed map[string]bool, doInstall bool) int {
@@ -847,7 +692,7 @@ func (a *App) waitWithInstall(done chan error, logf string, installed map[string
 }
 
 // 单次构建统一入口：带超时、带日志
-func (a *App) runBuildCmd(cmd *exec.Cmd, logf, sbName string) int {
+func (a *App) runBuildCmd(cmd *exec.Cmd, logf, name string) int {
 	c := a.cfg
 	f, err := os.OpenFile(logf, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {

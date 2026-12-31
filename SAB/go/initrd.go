@@ -1016,9 +1016,9 @@ func (r *mkRunner) report() {
 func mkinitrdMain(args []string) int {
 	var (
 		strict, doISO, updateBaseline, listOnly, checkOnly bool
-		only                                              string
-		refresh                                           = true
-		rootDir                                           = ""
+		only                                               string
+		refresh                                            = true
+		rootDir                                            = ""
 	)
 	for i := 0; i < len(args); i++ {
 		switch args[i] {

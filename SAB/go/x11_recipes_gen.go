@@ -4,12 +4,12 @@ package main
 // 数据来源：https://www.x.org/releases/individual/<分类>/ 各项目最新 tarball
 
 type xorgEntry struct {
-	Name string
-	Cat string
-	Version string
-	Git string
+	Name     string
+	Cat      string
+	Version  string
+	Git      string
 	Download string
-	Home string
+	Home     string
 }
 
 var xorgModules = []xorgEntry{

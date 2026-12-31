@@ -144,12 +144,12 @@ func (d *DepDB) Packages() ([]PkgRow, error) {
 // ---------- 依赖抽取 ----------
 
 var (
-	reNoPkg       = regexp.MustCompile(`No package '([^']+)' found`)
-	reReqBy       = regexp.MustCompile(`Package '([^']+)', required by`)
-	reLinkLib     = regexp.MustCompile(`cannot find -l([^ \t]+)`)
-	reHeader      = regexp.MustCompile(`fatal error: ([^ :]+): No such file`)
-	rePyModule    = regexp.MustCompile(`ModuleNotFoundError: No module named '([^']+)'`)
-	reProg        = regexp.MustCompile(`command not found: ([A-Za-z0-9_.+-]+)`)
+	reNoPkg    = regexp.MustCompile(`No package '([^']+)' found`)
+	reReqBy    = regexp.MustCompile(`Package '([^']+)', required by`)
+	reLinkLib  = regexp.MustCompile(`cannot find -l([^ \t]+)`)
+	reHeader   = regexp.MustCompile(`fatal error: ([^ :]+): No such file`)
+	rePyModule = regexp.MustCompile(`ModuleNotFoundError: No module named '([^']+)'`)
+	reProg     = regexp.MustCompile(`command not found: ([A-Za-z0-9_.+-]+)`)
 	// 反过来的语序：gtkdocize: command not found
 	reProgAlt = regexp.MustCompile(`(?m)^([A-Za-z0-9_.+-]+): command not found$`)
 	// configure 直说缺哪个包：libgpg-error is needed.

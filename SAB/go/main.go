@@ -69,12 +69,38 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
 退出码：0 全绿；20 仍有失败（看 out/FAILED.txt）`
 
 func main() {
-	// 构建根里的执行入口：Go 解释执行 SlackBuild，不依赖 /bin/bash
-	if len(os.Args) > 1 && os.Args[1] == "--run-script" {
-		os.Exit(runSlackBuild(os.Args[2:]))
+	// 装包阶段跑 doinst.sh：进程内 Go 解释器，不 exec shell
+	if len(os.Args) > 1 && os.Args[1] == "--run-doinst" {
+		os.Exit(runScriptGo(os.Args[2:]))
 	}
-	if len(os.Args) > 1 && os.Args[1] == "--run-call" {
-		os.Exit(runCall(os.Args[2:]))
+	// 构建根/容器里的执行入口：跑 Go 配方，不读 SlackBuild、不 exec shell
+	if len(os.Args) > 1 && os.Args[1] == "--run-recipe" && len(os.Args) > 2 {
+		root := ""
+		rest := []string{}
+		for i := 2; i < len(os.Args); i++ {
+			if os.Args[i] == "--root" && i+1 < len(os.Args) {
+				root = os.Args[i+1]
+				i++
+				continue
+			}
+			rest = append(rest, os.Args[i])
+		}
+		if root == "" {
+			root, _ = os.Getwd()
+		}
+		if r, err := filepath.Abs(root); err == nil {
+			root = r
+		}
+		cfg := defaultConfig(root)
+		cfg.LLVMPkg = rest[0]
+		if len(rest) > 1 && rest[1] == "--dry" {
+			cfg.LLVMDry = true
+		}
+		if v := os.Getenv("SAB_BUILD_TOOL"); v != "" {
+			cfg.BuildTool = v
+		}
+		log := newLogger(cfg.LogFile)
+		os.Exit((&App{cfg: cfg, log: log}).runBuildRecipe())
 	}
 	// initrd 追随流水线入口（原 build.sh 的 Go 版）
 	if len(os.Args) > 1 && os.Args[1] == "--mkinitrd" {

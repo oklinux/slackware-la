@@ -593,12 +593,12 @@ func runDoinst(root string) error {
 		// installpkg 跑 doinst.sh 时工作目录就是根，这里同样
 		os.Setenv("SAB_RUN_DIR", "/")
 		defer os.Unsetenv("SAB_RUN_DIR")
-		return exitStatusErr(runSlackBuild([]string{"/install/doinst.sh"}))
+		return exitStatusErr(runScriptGo([]string{"/install/doinst.sh"}))
 	}
 	if err := installRunner(root); err != nil {
 		return err
 	}
-	cmd := exec.Command("chroot", root, "/bin/sab", "--run-script", "/install/doinst.sh")
+	cmd := exec.Command("chroot", root, "/bin/sab", "--run-doinst", "/install/doinst.sh")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	return cmd.Run()
 }

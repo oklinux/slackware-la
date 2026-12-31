@@ -174,11 +174,13 @@ sudo SYSROOT=/srv/sysroot ./sab --chroot --group a
 
 `--mkimage` 从官方 loong 二进制树 rsync 下 a / d / l / ap / tcl 五组包，用 Go 版 installpkg 解成一个可用的种子系统，再补 `/bin/sh`、跑 `ldconfig`、自检 gcc/make/makepkg/lzip。
 
+构建只认 Go 配方（`go/sb_recipes_gen.go`，由 `buildllvm/sb2go` 从签到树的 SlackBuild 解析出 configure/cmake/meson 参数、变量表和补丁清单生成）。SlackBuild 脚本本身不参与编译：全量编译、`--buildllvm`/`--buildgcc` 工具链编译走的是同一个 `buildrecipe.go`。
+
 `--chroot` 做的事：
 
 1. `mount --bind $PWD /srv/sysroot/__sai`，源码、work、out 在沙箱里照常可见
 2. bind `/proc /sys /dev /dev/pts`
-3. 每个包用 `env -i ... chroot $SYSROOT /bin/sab --run-script xxx.SlackBuild` 执行（Go 解释器直接读脚本，不经 bash）
+3. 每个包用 `env -i ... chroot $SYSROOT /bin/sab --run-recipe <包名> --root /__sai` 执行（跑 Go 配方：参数、补丁、make 命令都在配方里，不读 SlackBuild，也不经 bash）
 4. 编完 `chroot $SYSROOT /bin/sab --upgradepkg` 装进沙箱本身，下一包的依赖直接从沙箱拿
 5. 退出时 `trap` 逆序 umount
 

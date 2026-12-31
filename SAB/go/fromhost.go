@@ -264,7 +264,6 @@ func (a *App) buildHostList() ([]string, int) {
 		}
 	}
 
-
 	// 用 readelf 的 NEEDED 做 BFS。ldd 在缺库时会自己失败（ld 就是这种），
 	// 拿不到它的依赖，结果镜像里 ld 一起跑不起来。
 	nlib := 0

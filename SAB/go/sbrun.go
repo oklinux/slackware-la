@@ -1,10 +1,10 @@
 package main
 
-// sbrun.go — 用 Go 解释执行 SlackBuild，全程不调用任何 shell。
+// sbrun.go — 用 Go 解释执行包的安装脚本（doinst.sh），全程不调用 shell。
 //
-// SlackBuild 原文逐字保留（参数、补丁、sed、strip、makepkg 一个都不删），
-// 但执行体是进程内的 Go 解释器：不 exec /bin/bash，也不拼 sh -c。
-// 这样构建链路上没有 shell 依赖，细节也没有被"翻译"打折。
+// 编译不再走这里：SlackBuild 已彻底退出构建链路，包体由 buildrecipe.go 的配方
+// 直接构建。这里只留下装包阶段的两件事：把 sab 自身放进构建根当执行入口，
+// 以及在装包时用进程内 Go 解释器跑 doinst.sh（不 exec /bin/bash）。
 
 import (
 	"context"
@@ -21,11 +21,11 @@ import (
 	"mvdan.cc/sh/v3/syntax"
 )
 
-// runSlackBuild 是 `sab --run-script <脚本> [参数...]` 的实现。
+// runScriptGo 是进程内执行一段 shell 脚本（当前只有 doinst.sh 用）。
 // 返回进程退出码，直接给 os.Exit 用。
-func runSlackBuild(argv []string) int {
+func runScriptGo(argv []string) int {
 	if len(argv) == 0 {
-		fmt.Fprintln(os.Stderr, "sab --run-script 要跟脚本路径")
+		fmt.Fprintln(os.Stderr, "sab --run-doinst 要跟脚本路径")
 		return 2
 	}
 	script := argv[0]
@@ -100,59 +100,6 @@ func pkgExecHandler(next interp.ExecHandlerFunc) interp.ExecHandlerFunc {
 		}
 		return next(ctx, args)
 	}
-}
-
-// runCall 是 `sab --run-call <脚本> <函数> [参数...]`：
-// 先把脚本整份读进来当作一段程序执行（相当于 shell 的 source），
-// 再调用脚本里定义的函数。x11 那类"函数库 + 调函数"的辅助脚本走这条路，
-// 同样不需要任何 shell。
-func runCall(argv []string) int {
-	if len(argv) < 2 {
-		fmt.Fprintln(os.Stderr, "sab --run-call 要跟脚本路径和函数名")
-		return 2
-	}
-	script, fn := argv[0], argv[1]
-	params := argv[2:]
-
-	src, err := os.ReadFile(script)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "sab: 读不了 %s：%v\n", script, err)
-		return 1
-	}
-	var b strings.Builder
-	b.Write(src)
-	b.WriteString("\n")
-	b.WriteString(fn)
-	for _, p := range params {
-		b.WriteString(" ")
-		b.WriteString(shellQuote(p))
-	}
-	b.WriteString("\n")
-
-	dir := filepath.Dir(script)
-	runner, err := interp.New(
-		interp.Env(expand.ListEnviron(os.Environ()...)),
-		interp.Dir(dir),
-		interp.StdIO(os.Stdin, os.Stdout, os.Stderr),
-		interp.ExecHandlers(pkgExecHandler),
-	)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "sab: 初始化解释器失败：%v\n", err)
-		return 1
-	}
-	prog, err := syntax.NewParser().Parse(strings.NewReader(b.String()), script)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "sab: 解析 %s 失败：%v\n", script, err)
-		return 1
-	}
-	if err := runner.Run(context.Background(), prog); err != nil {
-		if st, ok := interp.IsExitStatus(err); ok {
-			return int(st)
-		}
-		fmt.Fprintf(os.Stderr, "sab: 执行 %s %s 失败：%v\n", script, fn, err)
-		return 1
-	}
-	return 0
 }
 
 // absArgs：把非选项的相对路径按解释器当前目录补成绝对路径

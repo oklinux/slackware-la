@@ -103,18 +103,18 @@ func fetchXorg(out string) int {
 // 绝大多数是 xorg/<分类>/<项目>，少数几个历史上的单独归组，按实际仓库纠正。
 func gitlabForXorg(name, cat string) string {
 	special := map[string]string{
-		"xorgproto":         "xorg/proto/xorgproto",
-		"xkeyboard-config":  "xkeyboard-config/xkeyboard-config",
-		"xorg-docs":         "xorg/xorg-docs",
-		"pixman":            "pixman/pixman",
-		"libxcvt":           "xorg/lib/libxcvt",
-		"xwayland":          "xorg/xserver",
-		"xts":               "xorg/test/xts",
-		"xorg-gtest":        "xorg/test/xorg-gtest",
+		"xorgproto":          "xorg/proto/xorgproto",
+		"xkeyboard-config":   "xkeyboard-config/xkeyboard-config",
+		"xorg-docs":          "xorg/xorg-docs",
+		"pixman":             "pixman/pixman",
+		"libxcvt":            "xorg/lib/libxcvt",
+		"xwayland":           "xorg/xserver",
+		"xts":                "xorg/test/xts",
+		"xorg-gtest":         "xorg/test/xorg-gtest",
 		"xorg-sgml-doctools": "xorg/doc/xorg-sgml-doctools",
-		"util-macros":       "xorg/util/util-macros",
-		"xorg-server":       "xorg/xserver",
-		"xcursorgen":        "xorg/app/xcursorgen",
+		"util-macros":        "xorg/util/util-macros",
+		"xorg-server":        "xorg/xserver",
+		"xcursorgen":         "xorg/app/xcursorgen",
 	}
 	if p, ok := special[name]; ok {
 		return "https://gitlab.freedesktop.org/" + p + ".git"

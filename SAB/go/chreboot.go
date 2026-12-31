@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
-	"sort"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -176,9 +176,9 @@ var mergedToLibc = map[string]bool{
 // fixLibLinks 补 -l 用的 .so 链接。
 //
 // 两个坑都要躲：
-//  1) /usr/lib 里只有 .a，SlackBuild 一句 -L/usr/lib 让 ld 命中 libm.a，静态库缺定义直接炸（sqlite）；
+//  1. /usr/lib 里只有 .a，SlackBuild 一句 -L/usr/lib 让 ld 命中 libm.a，静态库缺定义直接炸（sqlite）；
 //     所以要在 /usr/lib 补 .so。
-//  2) 但绝对不能往 /lib64 里塞 .so 软链：ld 的搜索顺序是 /lib64 /usr/lib64 /lib /usr/lib，
+//  2. 但绝对不能往 /lib64 里塞 .so 软链：ld 的搜索顺序是 /lib64 /usr/lib64 /lib /usr/lib，
 //     glibc 的 libc.so 是**链接脚本**（GROUP(libc.so.6 libc_nonshared.a AS_NEEDED(ld.so))），
 //     脚本在 /usr/lib64；/lib64/libc.so 一旦被换成指向 libc.so.6 的软链，
 //     libc_nonshared.a 就被跳掉，atexit 这类符号立刻 undefined reference。
