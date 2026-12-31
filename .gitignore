@@ -1,5 +1,7 @@
 # Prerequisites
 *.d
+# profile.d 里的 shell 片段是 qt5/qt6 等包的正式内容，不能被 *.d 连带忽略
+!profile.d/
 
 # Compiled Object files
 *.slo
@@ -19,6 +21,8 @@
 # Fortran module files
 *.mod
 *.smod
+# Go 模块定义不是 Fortran 模块文件，必须进仓库（否则新克隆无法构建）
+!go.mod
 
 # Compiled Static libraries
 *.lai
@@ -34,5 +38,8 @@ SAI/sai
 SAB/sab
 SAB/sab-loong64
 
-# SAB embedded kernel patches (generated from patches/linux by go generate)
-SAB/go/kerneldata/oldworld/
+# SAB 内嵌内核补丁：源在 patches/linux，go generate 会刷新这些副本，
+# 但 go:embed 编译期必须有文件，因此随仓库提交，不再忽略
+SAB/go/kerneldata/oldworld/*.rej
+SAB/go/kerneldata/oldworld/*.orig
+SAB/buildllvm/sb2go/sb2go
