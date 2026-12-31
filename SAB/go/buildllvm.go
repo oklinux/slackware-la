@@ -733,6 +733,7 @@ func (a *App) runBuildLLVM() int {
 		order := []string{"glibc", "gcc", "llvm", "x11", "qt5", "qt6"}
 		for _, pkg := range order {
 			c.LLVMPkg = pkg
+			a.syncBuildEnvFor(pkg)
 			a.log.Build("--buildllvm 整组：开始 %s", pkg)
 			if rc := a.runBuildLLVM(); rc != 0 {
 				c.LLVMPkg = ""
@@ -743,6 +744,7 @@ func (a *App) runBuildLLVM() int {
 		a.log.Result("buildllvm", "OK", 0)
 		return 0
 	}
+	a.syncBuildEnvFor(c.LLVMPkg)
 	if c.LLVMPkg == "qt6" {
 		return a.runBuildQt6()
 	}

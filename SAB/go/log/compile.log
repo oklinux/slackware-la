@@ -1,0 +1,13 @@
+2026-12-31 15:52:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 15:52:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:18 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 15:52:18 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:18 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:18 [build ] 编译器：gcc（CC=gcc CXX=g++）
+2026-12-31 15:52:18 [build ] 编译器：gcc（CC=gcc CXX=g++）
+2026-12-31 15:52:45 [build ] 编译器：llvm（CC=clang CXX=clang++）
+2026-12-31 15:52:45 [warn  ] 选择的编译器 clang 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:45 [warn  ] 选择的编译器 clang++ 不在 PATH 上，构建会在用到它时报错
+2026-12-31 15:52:45 [build ] 编译器：gcc（CC=gcc CXX=g++）
+2026-12-31 15:52:45 [RESULT] gcc                OK   rc=0

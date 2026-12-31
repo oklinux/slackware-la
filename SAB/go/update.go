@@ -354,3 +354,45 @@ func refOrHead(ref string) string {
 	}
 	return ref
 }
+
+// syncBuildEnvFor：个别包自身就是用某个编译器做的，不能被选择覆盖。
+// gcc 要用 gcc 编、glibc 要用 gcc 编（clang 目前编不动），其余包按用户选的编译器走。
+func (a *App) syncBuildEnvFor(pkg string) {
+	switch pkg {
+	case "gcc", "glibc":
+		if a.cfg.BuildTool == "llvm" {
+			a.log.Warn("%s 必须用 gcc 编（clang 编不了），本包改用 CC=gcc CXX=g++", pkg)
+		}
+		os.Setenv("CC", "gcc")
+		os.Setenv("CXX", "g++")
+	case "llvm":
+		os.Setenv("CC", "clang")
+		os.Setenv("CXX", "clang++")
+	default:
+		// 其余包沿用 main 里按 --buildllvm/--buildgcc 设好的编译器
+	}
+}
+
+// applyBuildTool：按 --buildllvm / --buildgcc 选定编译器，导出到本进程环境。
+// 各构建计划都以 append(os.Environ(), ...) 组环境，所以这里设一次就全程生效，
+// 配方里的配置/编译/安装命令同样继承。
+func (a *App) applyBuildTool() {
+	switch a.cfg.BuildTool {
+	case "llvm":
+		os.Setenv("CC", "clang")
+		os.Setenv("CXX", "clang++")
+		a.log.Build("编译器：llvm（CC=clang CXX=clang++）")
+	case "gcc":
+		os.Setenv("CC", "gcc")
+		os.Setenv("CXX", "g++")
+		a.log.Build("编译器：gcc（CC=gcc CXX=g++）")
+	default:
+		return
+	}
+	cc, cxx := os.Getenv("CC"), os.Getenv("CXX")
+	for _, bin := range []string{cc, cxx} {
+		if _, err := exec.LookPath(bin); err != nil {
+			a.log.Warn("选择的编译器 %s 不在 PATH 上，构建会在用到它时报错", bin)
+		}
+	}
+}

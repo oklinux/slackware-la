@@ -33,8 +33,8 @@ const usage = `SAB —— Slackware Auto Builder（loongarch64 全量编译）
                             --rust-version V --rust-triple T --rust-mirror URL
                             --rust-with 组件,组件 --rust-src DIR --rust-clean
                             --rust-build N --rust-libdir lib64 --install 装根
-  ./sab --buildllvm [包名]   Go 原生构建 llvm 包（llvm.SlackBuild 的 Go 翻译）
-  ./sab --buildgcc  包名    同 --buildllvm，Linux 内核之外一律按配方编
+  ./sab --buildllvm [包名]   用 llvm/clang 编译并打包（CC=clang CXX=clang++）
+  ./sab --buildgcc  包名     用 gcc 编译并打包（CC=gcc CXX=g++），其余与 --buildllvm 相同
   ./sab --update             构建前先从官方 git / 官方下载地址拉该包最新源码
                              （gcc/glibc/llvm 与全部配方都支持；x11 是多模块合集，不适用）
                             --llvm-src DIR --llvm-version V --llvm-build N
@@ -174,8 +174,16 @@ func main() {
 				cfg.CleanMode = rest[i+1]
 				i++
 			}
-		case "--buildllvm", "--buildgcc":
+		case "--buildllvm":
 			cfg.BuildLLVMRun = true
+			cfg.BuildTool = "llvm"
+			if i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
+				cfg.LLVMPkg = rest[i+1]
+				i++
+			}
+		case "--buildgcc":
+			cfg.BuildLLVMRun = true
+			cfg.BuildTool = "gcc"
 			if i+1 < len(rest) && !strings.HasPrefix(rest[i+1], "-") {
 				cfg.LLVMPkg = rest[i+1]
 				i++
@@ -474,6 +482,7 @@ func main() {
 	if cfg.BuildLLVMRun {
 		log := newLogger(cfg.LogFile)
 		app := &App{cfg: cfg, log: log, st: loadState(cfg)}
+		app.applyBuildTool()
 		os.Exit(app.runBuildLLVM())
 	}
 
