@@ -108,13 +108,13 @@
 [1080/1151] 本10个: util-linux,uucp,v4l-utils,vala,valgrind,vbetool,vde2,vid.stab,vim, | 已套用SlackBuild补丁的包累计 59
 [1090/1151] 本10个: virglrenderer,vlan,volume_key,vorbis-tools,vsftpd,vte,vulkan-sdk,wasm-component-ld,wavpack, | 已套用SlackBuild补丁的包累计 60
 [1100/1151] 本10个: wayland-protocols,wayland-utils,wget,wget2,which,whois,windowmaker,wireguard-tools,wireless-regdb, | 已套用SlackBuild补丁的包累计 60
-[1110/1151] 本10个: wireplumber,wlroots,woff2,wpa_supplicant,wqy-zenhei-font-ttf,wsdd2,x11,x11-skel,x11-ssh-askpass, | 已套用SlackBuild补丁的包累计 60
-[1120/1151] 本10个: xaos,xapian-core,xcb-imdkit,xcm,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-user-dirs,xdg-utils,xfig, | 已套用SlackBuild补丁的包累计 62
-[1130/1151] 本10个: xfsprogs,xgames,xine-lib,xine-ui,xlockmore,xmltoman,xmms,xorg-server-xwayland,xorriso, | 已套用SlackBuild补丁的包累计 63
-[1140/1151] 本10个: xpdf,xsane,xscreensaver,xsnow,xterm,xxHash,xz,yasm,yptools, | 已套用SlackBuild补丁的包累计 63
-[1150/1151] 本10个: zd1211-firmware,zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug, | 已套用SlackBuild补丁的包累计 64
-[1151/1151] 本10个: zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug,zxing-cpp, | 已套用SlackBuild补丁的包累计 64
+[1110/1151] 本10个: wireplumber,wlroots,woff2,wpa_supplicant,wqy-zenhei-font-ttf,wsdd2,x11-skel,x11-ssh-askpass,, | 已套用SlackBuild补丁的包累计 60
+[1120/1151] 本10个: xapian-core,xcb-imdkit,xcm,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-user-dirs,xdg-utils,xfig,, | 已套用SlackBuild补丁的包累计 62
+[1130/1151] 本10个: xgames,xine-lib,xine-ui,xlockmore,xmltoman,xmms,xorg-server-xwayland,xorriso,, | 已套用SlackBuild补丁的包累计 63
+[1140/1151] 本10个: xsane,xscreensaver,xsnow,xterm,xxHash,xz,yasm,yptools,, | 已套用SlackBuild补丁的包累计 63
+[1150/1151] 本10个: zenity,zerofree,zint,zlib,zoo,zsh,zstd,zug,, | 已套用SlackBuild补丁的包累计 64
+[1151/1151] 本10个: zerofree,zint,zlib,zoo,zsh,zstd,zug,zxing-cpp,, | 已套用SlackBuild补丁的包累计 64
 
-总计: 文件 1155 个 SlackBuild，去重后唯一包 1150 个，套用补丁的包 64 个
-工具分布: autoconf=577, cmake=130, custom=147, make=127, meson=169
+总计: 文件 1155 个 SlackBuild，去重后唯一包 1149 个，套用补丁的包 64 个
+工具分布: autoconf=576, cmake=130, custom=147, make=127, meson=169
 Complex 标记: 295

@@ -737,6 +737,9 @@ func isExcluded(name string) bool {
 		return true
 	case "kernel", "kernel-generic", "kernel-modules", "kernel-source", "kernel-headers", "linux":
 		return true
+	case "x11":
+		// x11 不再是"一个大包"：X.Org 已按原始项目拆成 353 条配方（x11_recipes_gen.go）
+		return true
 	}
 	return false
 }
