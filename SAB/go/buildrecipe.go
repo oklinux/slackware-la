@@ -65,12 +65,13 @@ func (a *App) runBuildRecipe() int {
 	}
 
 	// 1) 源码：优先 --update 拉来的最新源码，其次配方指的 tarball
+	_ = os.MkdirAll(pkgDir, 0755)
 	tarball, updated, rc := a.recipeSource(&r, pkgDir, env)
 	if rc != 0 {
 		return rc
 	}
-	if tarball == "" {
-		a.log.Err("%s：在 %s 找不到源码 tarball（配方要 %q）", name, pkgDir, r.SourceHint)
+	if tarball == "" && r.Git == "" {
+		a.log.Err("%s：在 %s 找不到源码 tarball（配方要 %q），配方也没给 git", name, pkgDir, r.SourceHint)
 		a.log.Result("recipe", "FAIL", 1)
 		return 1
 	}
@@ -83,12 +84,24 @@ func (a *App) runBuildRecipe() int {
 		a.log.Err("创建构建目录失败：%v", err)
 		return 1
 	}
-	if err := a.execIn(srcRoot, env, "tar", "-xf", tarball); err != nil {
-		a.log.Err("解包 %s 失败：%v", tarball, err)
-		a.log.Result("recipe", "FAIL", 1)
-		return 1
+	workDir := ""
+	if tarball != "" {
+		if err := a.execIn(srcRoot, env, "tar", "-xf", tarball); err != nil {
+			a.log.Err("解包 %s 失败：%v", tarball, err)
+			a.log.Result("recipe", "FAIL", 1)
+			return 1
+		}
+		workDir = firstDir(srcRoot)
+	} else {
+		a.log.Build("%s：没有源码 tarball，按配方 git 拉取 %s", name, r.Git)
+		if err := a.execIn(srcRoot, env, "git", "clone", "--depth", "1", r.Git, "repo"); err != nil {
+			a.log.Err("git clone %s 失败：%v", r.Git, err)
+			a.log.Result("recipe", "FAIL", 1)
+			return 1
+		}
+		workDir = filepath.Join(srcRoot, "repo")
+		updated = ""
 	}
-	workDir := firstDir(srcRoot)
 	if workDir == "" {
 		a.log.Err("%s：解包后找不到源码目录", name)
 		return 1
@@ -101,6 +114,10 @@ func (a *App) runBuildRecipe() int {
 			a.log.Result("recipe", "FAIL", 1)
 			return 1
 		}
+	}
+
+	if r.InSrcRoot {
+		workDir = srcRoot
 	}
 
 	// 4) 打包根
@@ -364,19 +381,39 @@ func (a *App) execWithDestdir(dir string, env map[string]string, destdir, name s
 
 // stageRecipeMeta：放 slack-desc 与 doinst.sh；没有 slack-desc 不伪造包
 func (a *App) stageRecipeMeta(r *SBRecipe, pkgDir, pkgRoot string) error {
-	desc := filepath.Join(pkgDir, "slack-desc")
-	if !exists(desc) {
-		return fmt.Errorf("%s：缺少 slack-desc（%s），配方不伪造包", r.Name, desc)
-	}
 	if err := os.MkdirAll(filepath.Join(pkgRoot, "install"), 0755); err != nil {
 		return err
 	}
-	if err := copyRecipeFile(desc, filepath.Join(pkgRoot, "install", "slack-desc")); err != nil {
-		return err
+	desc := filepath.Join(pkgDir, "slack-desc")
+	switch {
+	case exists(desc):
+		if err := copyRecipeFile(desc, filepath.Join(pkgRoot, "install", "slack-desc")); err != nil {
+			return err
+		}
+	case r.SlackDesc != "":
+		// 自己的项目（go/ok-de/okuikit）没有上游 slack-desc，配方里自带一份
+		if err := os.WriteFile(filepath.Join(pkgRoot, "install", "slack-desc"), []byte(r.SlackDesc), 0644); err != nil {
+			return err
+		}
+	default:
+		return fmt.Errorf("%s：缺少 slack-desc（%s），配方不伪造包", r.Name, desc)
 	}
 	doinst := filepath.Join(pkgDir, "doinst.sh")
 	if exists(doinst) {
 		if err := copyRecipeFile(doinst, filepath.Join(pkgRoot, "install", "doinst.sh")); err != nil {
+			return err
+		}
+	}
+	// 配方自带文件：pkgconfig、doinst.sh 这类包内固定内容，按相对 $PKG 的路径写入
+	for rel, content := range r.Files {
+		if filepath.IsAbs(rel) || strings.Contains(rel, "..") {
+			return fmt.Errorf("%s：配方里的包内路径不合法：%q", r.Name, rel)
+		}
+		dst := filepath.Join(pkgRoot, rel)
+		if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(dst, []byte(content), 0644); err != nil {
 			return err
 		}
 	}

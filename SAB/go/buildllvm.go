@@ -66,12 +66,19 @@ func (a *App) runBuildLLVM() int {
 		a.log.Result("llvm", "FAIL", 2)
 		return 2
 	}
-	// 和全量编译同一条路：源码目录进 work/pkg → 配方构建 → 出包 → 装进构建根
+	// 和全量编译同一条路：源码目录进 work/pkg → 配方构建 → 出包 → 装进构建根。
+	// 上游树里没有的包（go / ok-de / okuikit 这类自己项目）直接跑配方：
+	// 源码靠 work/pkg/<包名> 里的 tarball 或配方里的 git 拉取。
 	p, ok := a.findPkg(name)
 	if !ok {
-		a.log.Err("%s：源码树里找不到包目录（先 --sync 同步上游源码）", name)
-		a.log.Result("llvm", "FAIL", 2)
-		return 2
+		a.log.Info("%s：上游源码树里没有这个包，直接跑配方（源码取 work/pkg/%s 或配方 git）", name, name)
+		rc := a.runBuildRecipe()
+		if rc == 0 {
+			a.log.Result("buildllvm", "OK", 0)
+		} else {
+			a.log.Result("buildllvm", "FAIL", rc)
+		}
+		return rc
 	}
 	rc := a.buildOne(p)
 	if rc == 0 {
