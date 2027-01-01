@@ -17,7 +17,7 @@ import (
 )
 
 // 完整安装的组顺序。
-var order = []string{"a", "ap", "d", "e", "f", "k", "l", "n", "t", "tcl", "x", "xap"}
+var order = []string{"a", "ap", "d", "e", "f", "k", "l", "n", "t", "tcl", "x", "xap", "extra"}
 
 // 精简基础安装只装这些。
 var baseGroups = []string{"a", "ap", "d", "l", "n"}
